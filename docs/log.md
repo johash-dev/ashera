@@ -323,3 +323,12 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - The room shell draws each Wall's skirting, Beam, window frames and glass as merged meshes (`WallMeshes`) instead of one mesh per piece. Wall pieces stay sharp so the seams around Openings do not show. The shared `MergedBoxes` component moved out of Items into its own file.
 - Draw calls in the Overview are 68 (gate: under 100); not compared with before.
 - Noticed, not fixed: the untracked `.agents/` and `.claude/skills/threejs-*` files fail Prettier and docs-check in a local `npm run verify`; the run was done with them moved aside.
+
+## [2026-12-03] feature | Diorama look slice 2: props with real shapes
+
+- The box merger now also draws cylinders, ellipsoids and arches next to rounded boxes (`mergeBoxes`; `cylinderIn`, `ellipsoidIn` and `archIn` fit one to an Item part's box). Still one mesh per material, so draw calls are unchanged.
+- Chair: round column and ball casters, softly rounded seat, back, headrest and wings. Headphones: a curved headband and round cups and ear pads (the flat band and arms boxes became one `arch` box). Keyboard: 75 single keys instead of five long rows. Mouse: egg-shaped hump. Sofa: puffy cushions and arms (larger edge round). Monitor: round foot.
+- Sizes, footprints and the Catalog are unchanged; every part still lies within its Item box (unit-tested). Colours untouched.
+- Not changed: the rug edge (its layers are only about 0.06 in thick, so the slice 1 round already softens it) and the TV stand and TV (already doors, handles and slanted legs). Say if either should change.
+- No new Room measurements, so no new "Measured values" rows.
+- Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` files still fail Prettier in a local `npm run verify`; lint, typecheck, docs-check, unit and e2e were run on their own and pass.
