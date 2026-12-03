@@ -1,4 +1,5 @@
 import { type Facing, inches, type ItemTypeId, type Item, itemBox } from '../editor';
+import { type DrawnBox } from './mergedBoxes';
 import { type Box } from './roomBoxes';
 
 /** Gap around and between the stand's doors, so they read as separate doors. */
@@ -327,12 +328,12 @@ export function shelfBoxes(item: Item): { board: Box; lip: Box; rail: Box } {
 }
 
 /**
- * Headphones on a hook: a headband across the top with a pad under its middle, an arm down each side to
- * a cup with an ear pad on its inner face, and the hook behind the band.
+ * Headphones on a hook: a headband arching from one cup to the other with a pad under its crown, a cup
+ * at each side with an ear pad on its inner face, and the hook behind the band. The arch is the box it
+ * is bent to fit: it spans the width, from the cups' tops to the full height.
  */
 export function headphonesBoxes(item: Item): {
-  band: Box;
-  arms: Box[];
+  arch: Box;
   cups: Box[];
   pads: Box[];
   headbandPad: Box;
@@ -342,16 +343,12 @@ export function headphonesBoxes(item: Item): {
   const bandHeight = inches(1);
   const cupWidth = inches(2);
   const cupHeight = inches(4.5);
-  const armWidth = inches(0.7);
   const padWidth = inches(0.5);
   const hookDepth = inches(1);
   const cupLateral = (width - cupWidth) / 2;
   const bandBottom = height - bandHeight;
   return {
-    band: part(item, 0, bandBottom, 0, [width, bandHeight, inches(1)]),
-    arms: [-1, 1].map((side) =>
-      part(item, side * cupLateral, cupHeight, 0, [armWidth, bandBottom - cupHeight, inches(1)]),
-    ),
+    arch: part(item, 0, cupHeight, 0, [width, height - cupHeight, inches(1)]),
     cups: [-1, 1].map((side) => part(item, side * cupLateral, 0, 0, [cupWidth, cupHeight, depth])),
     pads: [-1, 1].map((side) =>
       part(item, side * (cupLateral - cupWidth / 2 - padWidth / 2), inches(0.5), 0, [
@@ -454,24 +451,28 @@ export function towerBoxes(item: Item): {
   };
 }
 
-/** Rows of keys on a keyboard, and the gap between rows (feet). */
+/** Rows of keys on a keyboard, keys in each row, and the gap between neighbouring keys (feet). */
 const KEY_ROWS = 5;
-const KEY_ROW_GAP = inches(0.15);
+const KEY_COLUMNS = 15;
+const KEY_GAP = inches(0.15);
 
-/** A keyboard: a low body and five rows of keys on top, the gaps between rows showing the body. */
-export function keyboardBoxes(item: Item): { body: Box; rows: Box[] } {
+/** A keyboard: a low body and a grid of single keys on top, the gaps between them showing the body. */
+export function keyboardBoxes(item: Item): { body: Box; keys: Box[] } {
   const [width, height, depth] = item.size;
   const rim = inches(0.4);
   const bodyHeight = inches(1);
-  const rowDepth = (depth - 2 * rim - (KEY_ROWS - 1) * KEY_ROW_GAP) / KEY_ROWS;
+  const keyDepth = (depth - 2 * rim - (KEY_ROWS - 1) * KEY_GAP) / KEY_ROWS;
+  const keyWidth = (width - 2 * rim - (KEY_COLUMNS - 1) * KEY_GAP) / KEY_COLUMNS;
   return {
     body: part(item, 0, 0, 0, [width, bodyHeight, depth]),
-    rows: Array.from({ length: KEY_ROWS }, (_, i) =>
-      part(item, 0, bodyHeight, -depth / 2 + rim + rowDepth / 2 + i * (rowDepth + KEY_ROW_GAP), [
-        width - 2 * rim,
-        height - bodyHeight,
-        rowDepth,
-      ]),
+    keys: Array.from({ length: KEY_ROWS * KEY_COLUMNS }, (_, i) =>
+      part(
+        item,
+        -width / 2 + rim + keyWidth / 2 + (i % KEY_COLUMNS) * (keyWidth + KEY_GAP),
+        bodyHeight,
+        -depth / 2 + rim + keyDepth / 2 + Math.floor(i / KEY_COLUMNS) * (keyDepth + KEY_GAP),
+        [keyWidth, height - bodyHeight, keyDepth],
+      ),
     ),
   };
 }
@@ -515,6 +516,8 @@ export interface YawedBox extends Box {
 /** Legs in a chair's star base, and how far each reaches from the centre (feet). */
 const CHAIR_LEGS = 5;
 const CHAIR_LEG_REACH = inches(12.5);
+/** Edge round of the chair's padded parts (feet); a slim part gets as much as its thinnest side allows. */
+const CHAIR_PUFF = inches(1.5);
 
 /**
  * A gaming chair: a five-star base on casters, a column, a seat with side bolsters, a tall backrest with
@@ -524,11 +527,11 @@ export function chairBoxes(item: Item): {
   base: YawedBox[];
   casters: Box[];
   column: Box;
-  seat: Box;
-  bolsters: Box[];
-  back: Box;
-  headrest: Box;
-  wings: Box[];
+  seat: DrawnBox;
+  bolsters: DrawnBox[];
+  back: DrawnBox;
+  headrest: DrawnBox;
+  wings: DrawnBox[];
   stripes: Box[];
   arms: Box[];
 } {
@@ -574,19 +577,30 @@ export function chairBoxes(item: Item): {
       };
     }),
     column: part(item, 0, baseTop, 0, [inches(2.5), seatBottom - baseTop, inches(2.5)]),
-    seat: part(item, 0, seatBottom, inches(3), [seatWidth, seatThickness, seatDepth]),
-    bolsters: [-1, 1].map((side) =>
-      part(item, side * inches(8.75), seatTop, inches(3.5), [inches(2.5), inches(1.5), inches(17)]),
-    ),
-    back: part(item, 0, backBottom, backForward, [seatWidth - inches(1), backHeight, backDepth]),
-    headrest: part(item, 0, height - headrestHeight, backForward, [inches(10), headrestHeight, inches(3.5)]),
-    wings: [-1, 1].map((side) =>
-      part(item, side * inches(8.5), backBottom + inches(8), -depth / 2 + inches(3.5), [
+    seat: {
+      ...part(item, 0, seatBottom, inches(3), [seatWidth, seatThickness, seatDepth]),
+      radius: CHAIR_PUFF,
+    },
+    bolsters: [-1, 1].map((side) => ({
+      ...part(item, side * inches(8.75), seatTop, inches(3.5), [inches(2.5), inches(1.5), inches(17)]),
+      radius: CHAIR_PUFF,
+    })),
+    back: {
+      ...part(item, 0, backBottom, backForward, [seatWidth - inches(1), backHeight, backDepth]),
+      radius: CHAIR_PUFF,
+    },
+    headrest: {
+      ...part(item, 0, height - headrestHeight, backForward, [inches(10), headrestHeight, inches(3.5)]),
+      radius: CHAIR_PUFF,
+    },
+    wings: [-1, 1].map((side) => ({
+      ...part(item, side * inches(8.5), backBottom + inches(8), -depth / 2 + inches(3.5), [
         inches(3),
         inches(12),
         inches(7),
       ]),
-    ),
+      radius: CHAIR_PUFF,
+    })),
     stripes: [-1, 1].map((side) =>
       part(item, side * inches(3.5), backBottom + inches(1), -depth / 2 + backDepth + inches(0.075), [
         inches(0.8),
@@ -627,6 +641,8 @@ const CUSHION_WIDTH = 2.2;
 const SOFA_FOOT = inches(3);
 const SOFA_FOOT_SIZE = inches(2);
 const SOFA_FOOT_INSET = inches(1.5);
+/** Edge round of the soft parts (feet); a thin cushion gets as much as its thinnest side allows. */
+const SOFA_PUFF = inches(2);
 /** How far the back cushions stop short of the top of the back frame. */
 const SOFA_BACK_CUSHION_CLEARANCE = inches(2);
 
@@ -637,7 +653,7 @@ const SOFA_BACK_CUSHION_CLEARANCE = inches(2);
 export function sofaBoxes(
   item: Item,
   armSides: readonly ArmSide[],
-): { base: Box; back: Box; arms: Box[]; cushions: Box[]; backCushions: Box[]; feet: Box[] } {
+): { base: Box; back: Box; arms: DrawnBox[]; cushions: DrawnBox[]; backCushions: DrawnBox[]; feet: Box[] } {
   const [width, height, depth] = item.size;
   const baseHeight = inches(14);
   const armWidth = inches(5);
@@ -663,19 +679,26 @@ export function sofaBoxes(
       height - baseHeight,
       frameDepth,
     ]),
-    arms: armSides.map((side) =>
-      part(item, side * (width / 2 - armWidth / 2), baseHeight, 0, [armWidth, armHeight, depth]),
-    ),
-    cushions: Array.from({ length: cushionCount }, (_, i) =>
-      part(item, cushionLateral(i), baseHeight, backDepth / 2, [cushionWidth, cushionHeight, cushionDepth]),
-    ),
-    backCushions: Array.from({ length: cushionCount }, (_, i) =>
-      part(item, cushionLateral(i), baseHeight, -depth / 2 + frameDepth + (backDepth - frameDepth) / 2, [
+    arms: armSides.map((side) => ({
+      ...part(item, side * (width / 2 - armWidth / 2), baseHeight, 0, [armWidth, armHeight, depth]),
+      radius: SOFA_PUFF,
+    })),
+    cushions: Array.from({ length: cushionCount }, (_, i) => ({
+      ...part(item, cushionLateral(i), baseHeight, backDepth / 2, [
+        cushionWidth,
+        cushionHeight,
+        cushionDepth,
+      ]),
+      radius: SOFA_PUFF,
+    })),
+    backCushions: Array.from({ length: cushionCount }, (_, i) => ({
+      ...part(item, cushionLateral(i), baseHeight, -depth / 2 + frameDepth + (backDepth - frameDepth) / 2, [
         cushionWidth,
         backCushionHeight,
         backDepth - frameDepth,
       ]),
-    ),
+      radius: SOFA_PUFF,
+    })),
     feet: [-1, 1].flatMap((sx) =>
       [-1, 1].map((sz) =>
         part(
