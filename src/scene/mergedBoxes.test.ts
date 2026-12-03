@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeBoxes } from './mergedBoxes';
+import { archIn, cylinderIn, type DrawnShape, ellipsoidIn, mergeBoxes } from './mergedBoxes';
 
 describe('mergeBoxes', () => {
   it('joins sharp boxes into one geometry, 24 vertices each', () => {
@@ -60,5 +60,101 @@ describe('mergeBoxes', () => {
 
   it('refuses an empty list rather than drawing nothing silently', () => {
     expect(() => mergeBoxes([])).toThrow();
+  });
+});
+
+describe('mergeBoxes with round shapes', () => {
+  function boundsOf(shape: DrawnShape) {
+    const geometry = mergeBoxes([shape]);
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox;
+    if (!box) throw new Error('expected bounds');
+    return { min: box.min.toArray(), max: box.max.toArray() };
+  }
+
+  /** Round shapes are polygons, so their extreme points stop a hair short of the exact bounds. */
+  function expectBounds(actual: { min: number[]; max: number[] }, min: number[], max: number[]) {
+    min.forEach((c, i) => expect(actual.min[i]).toBeCloseTo(c, 1));
+    max.forEach((c, i) => expect(actual.max[i]).toBeCloseTo(c, 1));
+  }
+
+  it('draws a cylinder standing on its axis: the radius across, the height up', () => {
+    expectBounds(
+      boundsOf({ kind: 'cylinder', position: [1, 2, 3], radius: 0.5, height: 4, axis: 'y' }),
+      [0.5, 0, 2.5],
+      [1.5, 4, 3.5],
+    );
+  });
+
+  it('lays a cylinder along the x axis when asked', () => {
+    expectBounds(
+      boundsOf({ kind: 'cylinder', position: [0, 0, 0], radius: 1, height: 4, axis: 'x' }),
+      [-2, -1, -1],
+      [2, 1, 1],
+    );
+  });
+
+  it('fits an ellipsoid inside its box', () => {
+    expectBounds(
+      boundsOf({ kind: 'ellipsoid', position: [0, 1, 0], size: [2, 1, 4] }),
+      [-1, 0.5, -2],
+      [1, 1.5, 2],
+    );
+  });
+
+  it('bends an arch over its box: ends on the bottom, the top at the box top, within the width', () => {
+    const { min, max } = boundsOf({ kind: 'arch', position: [0, 1, 0], size: [4, 2, 0.2] });
+    expect(min[0]).toBeGreaterThanOrEqual(-2.001);
+    expect(max[0]).toBeLessThanOrEqual(2.001);
+    expect(min[1]).toBeGreaterThanOrEqual(-0.001);
+    expect(max[1]).toBeLessThanOrEqual(2.001);
+    expect(max[1]).toBeGreaterThan(1.9);
+  });
+
+  it('merges round shapes with boxes into one geometry', () => {
+    const geometry = mergeBoxes([
+      { position: [0, 0, 0], size: [1, 1, 1] },
+      { kind: 'cylinder', position: [5, 0, 0], radius: 0.5, height: 1, axis: 'y' },
+      { kind: 'ellipsoid', position: [0, 5, 0], size: [1, 1, 1] },
+      { kind: 'arch', position: [0, 0, 5], size: [2, 1, 0.2] },
+    ]);
+    expect(geometry.getAttribute('position').count).toBeGreaterThan(100);
+  });
+});
+
+describe('round shapes that fit a box', () => {
+  const BOX = { position: [1, 2, 3], size: [2, 6, 4] } as const;
+
+  it('stands a cylinder in the box on the axis asked for, as wide as the box is narrow across it', () => {
+    expect(cylinderIn(BOX, 'y')).toEqual({
+      kind: 'cylinder',
+      position: [1, 2, 3],
+      radius: 1,
+      height: 6,
+      axis: 'y',
+    });
+  });
+
+  it('lays the cylinder along the box’s thinnest side when no axis is given: a cup, not a post', () => {
+    const cup = cylinderIn({ position: [0, 0, 0], size: [3, 2, 0.5] });
+    expect(cup).toMatchObject({ axis: 'z', radius: 1, height: 0.5 });
+  });
+
+  it('fits an ellipsoid to the box and an arch to the box', () => {
+    expect(ellipsoidIn(BOX)).toEqual({ kind: 'ellipsoid', position: [1, 2, 3], size: [2, 6, 4] });
+    expect(archIn({ position: [1, 2, 3], size: [4, 6, 2] })).toEqual({
+      kind: 'arch',
+      position: [1, 2, 3],
+      size: [4, 6, 2],
+    });
+  });
+
+  it('turns the arch to run along the longer horizontal side, so it spans a box that faces east or west', () => {
+    expect(archIn({ position: [0, 0, 0], size: [1, 2, 6] })).toEqual({
+      kind: 'arch',
+      position: [0, 0, 0],
+      size: [6, 2, 1],
+      yawRad: Math.PI / 2,
+    });
   });
 });
