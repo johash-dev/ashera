@@ -477,6 +477,13 @@ describe('sofaBoxes', () => {
     expect([base, back, ...arms, ...cushions, ...backCushions, ...feet].length).toBeLessThanOrEqual(20);
   });
 
+  it('rounds the cushions and arms into soft puffy forms, rounder than the default edge', () => {
+    const { cushions, backCushions, arms } = sofaBoxes(SOFA, BOTH_ARMS);
+    for (const soft of [...cushions, ...backCushions, ...arms]) {
+      expect(soft.radius).toBeGreaterThan(0.1);
+    }
+  });
+
   it('gives a narrow seat one cushion', () => {
     const narrow: Item = { ...SOFA, size: [2, 2.5, 3] };
     expect(sofaBoxes(narrow, [-1]).cushions).toHaveLength(1);
@@ -645,30 +652,31 @@ describe('keyboardBoxes', () => {
   };
   const BOX = { position: KEYBOARD.position, size: [5.5 / 12, 1.5 / 12, 17.5 / 12] as const };
 
-  it('keeps the body and every row of keys within the Item box', () => {
-    const { body, rows } = keyboardBoxes(KEYBOARD);
-    for (const part of [body, ...rows]) expect(within(part, BOX)).toBe(true);
+  it('keeps the body and every key within the Item box', () => {
+    const { body, keys } = keyboardBoxes(KEYBOARD);
+    for (const part of [body, ...keys]) expect(within(part, BOX)).toBe(true);
   });
 
-  it('lays five rows of keys on the body, inset from its edges', () => {
-    const { body, rows } = keyboardBoxes(KEYBOARD);
-    expect(rows).toHaveLength(5);
-    for (const row of rows) {
-      expect(row.position[1] - row.size[1] / 2).toBeCloseTo(body.position[1] + body.size[1] / 2);
-      expect(row.size[2]).toBeLessThan(body.size[2]);
+  it('lays 75 keys, five rows of fifteen, on the body, inset from its edges', () => {
+    const { body, keys } = keyboardBoxes(KEYBOARD);
+    expect(keys).toHaveLength(75);
+    const rowPositions = new Set(keys.map((key) => key.position[0].toFixed(4)));
+    expect(rowPositions.size).toBe(5);
+    for (const key of keys) {
+      expect(key.position[1] - key.size[1] / 2).toBeCloseTo(body.position[1] + body.size[1] / 2);
+      expect(key.size[2]).toBeLessThan(body.size[2]);
     }
   });
 
-  it('leaves a gap between rows so the body shows through, back to front (east to west)', () => {
-    const { rows } = keyboardBoxes(KEYBOARD);
-    const ordered = [...rows].sort((a, b) => b.position[0] - a.position[0]);
-    for (let i = 1; i < ordered.length; i++) {
-      const behind = ordered[i - 1];
-      const ahead = ordered[i];
-      if (!behind || !ahead) throw new Error('expected rows');
-      const gap = behind.position[0] - behind.size[0] / 2 - (ahead.position[0] + ahead.size[0] / 2);
-      expect(gap).toBeGreaterThan(0.005);
-    }
+  it('keeps every key apart from the next, along the row and between rows, so the body shows through', () => {
+    const { keys } = keyboardBoxes(KEYBOARD);
+    keys.forEach((key, i) => {
+      for (const other of keys.slice(i + 1)) {
+        const gapX = Math.abs(key.position[0] - other.position[0]) - (key.size[0] + other.size[0]) / 2;
+        const gapZ = Math.abs(key.position[2] - other.position[2]) - (key.size[2] + other.size[2]) / 2;
+        expect(Math.max(gapX, gapZ)).toBeGreaterThan(0.003);
+      }
+    });
   });
 });
 
@@ -885,37 +893,39 @@ const HEADPHONES: Item = {
 
 describe('headphonesBoxes', () => {
   const BOX = { position: HEADPHONES.position, size: [3.5 / 12, 8 / 12, 7 / 12] as const };
+  const BAND = 1 / 12;
 
   it('keeps every part within the Item box', () => {
-    const { band, arms, cups, pads, headbandPad, hook } = headphonesBoxes(HEADPHONES);
-    for (const part of [band, ...arms, ...cups, ...pads, headbandPad, hook]) {
+    const { arch, cups, pads, headbandPad, hook } = headphonesBoxes(HEADPHONES);
+    for (const part of [arch, ...cups, ...pads, headbandPad, hook]) {
       expect(within(part, BOX)).toBe(true);
     }
   });
 
-  it('puts a cup at each side, hanging below the band, with the hook behind at the top', () => {
-    const { band, cups, hook } = headphonesBoxes(HEADPHONES);
+  it('puts a cup at each side, hanging below the headband, with the hook behind at the top', () => {
+    const { arch, cups, hook } = headphonesBoxes(HEADPHONES);
     expect(cups).toHaveLength(2);
     const [north, south] = cups.map((cup) => cup.position[2]).sort((a, b) => (a ?? 0) - (b ?? 0));
     expect((north ?? 0) + (south ?? 0)).toBeCloseTo(2 * HEADPHONES.position[2]);
-    for (const cup of cups) expect(cup.position[1] + cup.size[1] / 2).toBeLessThanOrEqual(band.position[1]);
-    expect(hook.position[0]).toBeGreaterThan(band.position[0]); // towards the wall (east)
+    for (const cup of cups) {
+      expect(cup.position[1] + cup.size[1] / 2).toBeLessThanOrEqual(
+        arch.position[1] - arch.size[1] / 2 + 1e-9,
+      );
+    }
+    expect(hook.position[0]).toBeGreaterThan(arch.position[0]); // towards the wall (east)
   });
 
-  it('joins each cup to the band with an arm that spans the gap between them', () => {
-    const { band, arms, cups } = headphonesBoxes(HEADPHONES);
-    expect(arms).toHaveLength(2);
-    arms.forEach((arm, i) => {
-      const cup = cups[i];
-      if (!cup) throw new Error('expected a cup');
-      expect(arm.position[2]).toBeCloseTo(cup.position[2]);
-      expect(arm.position[1] - arm.size[1] / 2).toBeCloseTo(cup.position[1] + cup.size[1] / 2);
-      expect(arm.position[1] + arm.size[1] / 2).toBeCloseTo(band.position[1] - band.size[1] / 2);
-    });
+  it('bends the headband over the cups: from their tops to the full height, the full width between them', () => {
+    const { arch, cups } = headphonesBoxes(HEADPHONES);
+    const cupTop = Math.max(...cups.map((cup) => cup.position[1] + cup.size[1] / 2));
+    expect(arch.position[1] - arch.size[1] / 2).toBeCloseTo(cupTop);
+    expect(arch.position[1] + arch.size[1] / 2).toBeCloseTo(BOX.position[1] + BOX.size[1] / 2);
+    expect(arch.size[2]).toBeCloseTo(BOX.size[2]);
+    expect(arch.position[2]).toBeCloseTo(HEADPHONES.position[2]);
   });
 
   it('puts an ear pad on the inner face of each cup, between the cups, and a pad under the headband', () => {
-    const { band, cups, pads, headbandPad } = headphonesBoxes(HEADPHONES);
+    const { cups, pads, headbandPad } = headphonesBoxes(HEADPHONES);
     expect(pads).toHaveLength(2);
     pads.forEach((pad, i) => {
       const cup = cups[i];
@@ -925,7 +935,7 @@ describe('headphonesBoxes', () => {
       expect(Math.abs(pad.position[2] - cup.position[2])).toBeGreaterThan(cup.size[2] / 2);
     });
     expect(headbandPad.position[1] + headbandPad.size[1] / 2).toBeCloseTo(
-      band.position[1] - band.size[1] / 2,
+      BOX.position[1] + BOX.size[1] / 2 - BAND,
     );
     expect(headbandPad.position[2]).toBeCloseTo(HEADPHONES.position[2]);
   });

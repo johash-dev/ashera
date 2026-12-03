@@ -22,6 +22,7 @@ import {
 } from './itemBoxes';
 import { ACCENT_GLOW, LOOK, TV_EDGE_GLOW } from './look';
 import { MergedBoxes } from './MergedBoxesMesh';
+import { archIn, cylinderIn, ellipsoidIn } from './mergedBoxes';
 
 type ItemMaterials = Record<
   | 'standBody'
@@ -150,9 +151,12 @@ function ShelfMeshes({ item, materials }: { item: Item; materials: ItemMaterials
 }
 
 function HeadphonesMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { band, arms, cups, pads, headbandPad, hook } = useMemo(() => headphonesBoxes(item), [item]);
-  const shell = useMemo(() => [band, ...arms, ...cups], [band, arms, cups]);
-  const soft = useMemo(() => [...pads, headbandPad, hook], [pads, headbandPad, hook]);
+  const { arch, cups, pads, headbandPad, hook } = useMemo(() => headphonesBoxes(item), [item]);
+  const shell = useMemo(() => [archIn(arch), ...cups.map((cup) => cylinderIn(cup))], [arch, cups]);
+  const soft = useMemo(
+    () => [...pads.map((pad) => cylinderIn(pad)), headbandPad, hook],
+    [pads, headbandPad, hook],
+  );
   return (
     <>
       <MergedBoxes boxes={shell} material={materials.deviceBody} />
@@ -175,7 +179,7 @@ function DeskMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
 
 function MonitorMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { foot, neck, panel, back, screen, led } = useMemo(() => monitorBoxes(item), [item]);
-  const body = useMemo(() => [foot, neck, panel, back], [foot, neck, panel, back]);
+  const body = useMemo(() => [cylinderIn(foot, 'y'), neck, panel, back], [foot, neck, panel, back]);
   const screenBoxes = useMemo(() => [screen], [screen]);
   const ledBoxes = useMemo(() => [led], [led]);
   return (
@@ -204,19 +208,19 @@ function TowerMeshes({ item, materials }: { item: Item; materials: ItemMaterials
 }
 
 function KeyboardMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { body, rows } = useMemo(() => keyboardBoxes(item), [item]);
+  const { body, keys } = useMemo(() => keyboardBoxes(item), [item]);
   const bodyBoxes = useMemo(() => [body], [body]);
   return (
     <>
       <MergedBoxes boxes={bodyBoxes} material={materials.deviceBody} />
-      <MergedBoxes boxes={rows} material={materials.deviceTrim} />
+      <MergedBoxes boxes={keys} material={materials.deviceTrim} />
     </>
   );
 }
 
 function MouseMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { shell, hump, buttons, wheel } = useMemo(() => mouseBoxes(item), [item]);
-  const shape = useMemo(() => [shell, hump, ...buttons], [shell, hump, buttons]);
+  const shape = useMemo(() => [shell, ellipsoidIn(hump), ...buttons], [shell, hump, buttons]);
   const wheelBoxes = useMemo(() => [wheel], [wheel]);
   return (
     <>
@@ -229,7 +233,12 @@ function MouseMeshes({ item, materials }: { item: Item; materials: ItemMaterials
 function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const parts = useMemo(() => chairBoxes(item), [item]);
   const body = useMemo(
-    () => [...parts.base, ...parts.casters, parts.column, ...parts.arms.filter((_, i) => i % 2 === 0)],
+    () => [
+      ...parts.base,
+      ...parts.casters.map(ellipsoidIn),
+      cylinderIn(parts.column, 'y'),
+      ...parts.arms.filter((_, i) => i % 2 === 0),
+    ],
     [parts],
   );
   const trim = useMemo(
