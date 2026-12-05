@@ -110,6 +110,13 @@ describe('validateRoom', () => {
           hinge: 'start',
           swingsInward: true,
           thickness: 0.125,
+          handle: ASHERS_ROOM.doors[0]?.handle ?? {
+            height: 3,
+            length: 0.4,
+            thickness: 0.05,
+            projection: 0.1,
+            inset: 0.25,
+          },
           placeholder: false,
         },
       ],
@@ -130,6 +137,22 @@ describe('validateRoom', () => {
   it('rejects a window frame that is not positive', () => {
     const room: Room = { ...ASHERS_ROOM, windowFrame: { ...ASHERS_ROOM.windowFrame, width: 0 } };
     expect(validateRoom(room).some((p) => p.includes('Window frame'))).toBe(true);
+  });
+
+  it('rejects a skirting cap, window sill, door frame or door handle that is not positive', () => {
+    const [door] = ASHERS_ROOM.doors;
+    if (!door) throw new Error('config has no door');
+    const bad: Room[] = [
+      { ...ASHERS_ROOM, skirting: { ...ASHERS_ROOM.skirting, cap: { height: 0, projection: 0.02 } } },
+      {
+        ...ASHERS_ROOM,
+        windowFrame: { ...ASHERS_ROOM.windowFrame, sill: { projection: 0.15, thickness: 0 } },
+      },
+      { ...ASHERS_ROOM, windowFrame: { ...ASHERS_ROOM.windowFrame, mullions: 1.5 } },
+      { ...ASHERS_ROOM, doorFrame: { ...ASHERS_ROOM.doorFrame, width: 0 } },
+      { ...ASHERS_ROOM, doors: [{ ...door, handle: { ...door.handle, length: 0 } }] },
+    ];
+    for (const room of bad) expect(validateRoom(room)).not.toEqual([]);
   });
 
   it('rejects a door thickness that is not positive', () => {

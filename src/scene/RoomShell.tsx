@@ -11,10 +11,19 @@ import {
   CEILING_LIGHT_RANGE,
   LOOK,
   TILE_LINE_OPACITY,
+  WINDOW_GLASS_OPACITY,
 } from './look';
 import { MergedBoxes } from './MergedBoxesMesh';
 import { type DrawnBox } from './mergedBoxes';
-import { beamBox, skirtingBoxes, wallBoxes, wallColour, windowBoxes } from './roomBoxes';
+import {
+  beamBox,
+  doorFrameBoxes,
+  skirtingBoxes,
+  skirtingCapBoxes,
+  wallBoxes,
+  wallColour,
+  windowBoxes,
+} from './roomBoxes';
 import { reportDrawCalls, reportFittingsDrawn, reportHiddenSurfaces } from './testHandle';
 
 /** Lifts the floor-tile joints just off the floor so they do not z-fight with it. */
@@ -38,7 +47,17 @@ function WallMeshes({ room, wall, materials }: { room: Room; wall: WallId; mater
     () => wallBoxes(room, wall).map((box): DrawnBox => ({ ...box, radius: 0 })),
     [room, wall],
   );
-  const skirting = useMemo(() => skirtingBoxes(room, wall), [room, wall]);
+  const skirting = useMemo(
+    () => [...skirtingBoxes(room, wall), ...skirtingCapBoxes(room, wall)],
+    [room, wall],
+  );
+  const doorTrim = useMemo(
+    () =>
+      room.openings
+        .filter((opening) => opening.wall === wall && opening.kind === 'doorway')
+        .flatMap((opening) => doorFrameBoxes(room, opening)),
+    [room, wall],
+  );
   const beam = useMemo(() => (room.beams.walls.includes(wall) ? [beamBox(room, wall)] : []), [room, wall]);
   const windows = useMemo(
     () =>
@@ -47,12 +66,16 @@ function WallMeshes({ room, wall, materials }: { room: Room; wall: WallId; mater
         .map((opening) => windowBoxes(room, opening)),
     [room, wall],
   );
-  const frames = useMemo(() => windows.flatMap(({ frame }) => frame), [windows]);
+  const frames = useMemo(
+    () => windows.flatMap(({ frame, mullions, sill }) => [...frame, ...mullions, sill]),
+    [windows],
+  );
   const glass = useMemo(() => windows.map((window) => window.glass), [windows]);
   return (
     <>
       <MergedBoxes boxes={pieces} material={materials[wallColour(wall)]} />
       <MergedBoxes boxes={skirting} material={materials.skirting} />
+      {doorTrim.length > 0 && <MergedBoxes boxes={doorTrim} material={materials.skirting} />}
       {beam.length > 0 && <MergedBoxes boxes={beam} material={materials.wall} />}
       {frames.length > 0 && <MergedBoxes boxes={frames} material={materials.windowFrame} />}
       {glass.length > 0 && <MergedBoxes boxes={glass} material={materials.windowGlass} />}
@@ -142,7 +165,12 @@ export function RoomShell({
         emissiveIntensity: CEILING_LIGHT_GLOW,
       }),
       windowFrame: new MeshStandardMaterial({ color: LOOK.windowFrame }),
-      windowGlass: new MeshStandardMaterial({ color: LOOK.windowGlass, roughness: 0.7 }),
+      windowGlass: new MeshStandardMaterial({
+        color: LOOK.windowGlass,
+        roughness: 0.1,
+        transparent: true,
+        opacity: WINDOW_GLASS_OPACITY,
+      }),
     }),
     [],
   );

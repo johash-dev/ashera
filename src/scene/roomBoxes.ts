@@ -77,6 +77,69 @@ export function skirtingBoxes(room: Room, wall: WallId): Box[] {
   );
 }
 
+/** World boxes for the cap strip on top of each run of a Wall's Skirting, standing a little proud of it. */
+export function skirtingCapBoxes(room: Room, wall: WallId): Box[] {
+  const frame = wallFrame(room, wall);
+  const { height, depth, cap } = room.skirting;
+  const capDepth = depth + cap.projection;
+  return skirtingRuns(room, wall).map(({ u0, u1 }) =>
+    boxOnWall(frame, (u0 + u1) / 2, -capDepth / 2, height + cap.height / 2, u1 - u0, cap.height, capDepth),
+  );
+}
+
+/**
+ * World boxes for the trim round a doorway on its Wall's Room side: a board up each side and one
+ * across the head. A board that would lie beyond the Wall's end (a doorway in the corner) is left out.
+ */
+export function doorFrameBoxes(room: Room, opening: Opening): Box[] {
+  const frame = wallFrame(room, opening.wall);
+  const length = wallLength(room, opening.wall);
+  const { width, projection } = room.doorFrame;
+  const left = opening.offset;
+  const right = opening.offset + opening.width;
+  const top = opening.sill + opening.height;
+  const board = (u0: number, u1: number, y0: number, y1: number): Box[] => {
+    const start = Math.max(u0, 0);
+    const end = Math.min(u1, length);
+    return end > start
+      ? [
+          boxOnWall(
+            frame,
+            (start + end) / 2,
+            -projection / 2,
+            (y0 + y1) / 2,
+            end - start,
+            y1 - y0,
+            projection,
+          ),
+        ]
+      : [];
+  };
+  return [
+    ...board(left - width, left, opening.sill, top),
+    ...board(right, right + width, opening.sill, top),
+    ...board(left - width, right + width, top, top + width),
+  ];
+}
+
+/** World box for the handle bar on the visible face of a Door leaf, near its free end. */
+export function doorHandleBox(room: Room, door: Door): Box {
+  const opening = room.openings.find((o) => o.id === door.openingId);
+  if (!opening) throw new Error(`Door "${door.id}" refers to missing opening "${door.openingId}".`);
+  const { height, length, thickness, projection, inset } = door.handle;
+  const hingeU = door.hinge === 'start' ? opening.offset : opening.offset + opening.width;
+  const towardFreeEnd = door.hinge === 'start' ? 1 : -1;
+  return boxOnWall(
+    wallFrame(room, opening.wall),
+    hingeU + towardFreeEnd * (door.thickness + projection / 2),
+    -(opening.width - inset - length / 2),
+    height,
+    projection,
+    thickness,
+    length,
+  );
+}
+
 /**
  * World box for a Door leaf fixed open 90°: it stands out from the hinge into the Room, flat
  * against the neighbouring Wall, with its thickness running back across the doorway.
@@ -101,7 +164,10 @@ export function doorLeafBox(room: Room, door: Door): Box {
 const GLASS_THICKNESS = 0.02;
 
 /** A window's four frame bars and its single pane, centred in the Wall thickness. */
-export function windowBoxes(room: Room, opening: Opening): { frame: Box[]; glass: Box } {
+export function windowBoxes(
+  room: Room,
+  opening: Opening,
+): { frame: Box[]; mullions: Box[]; sill: Box; glass: Box } {
   const frame = wallFrame(room, opening.wall);
   const { width: bar, depth } = room.windowFrame;
   const w = room.walls.thickness / 2;
@@ -112,6 +178,10 @@ export function windowBoxes(room: Room, opening: Opening): { frame: Box[]; glass
   const midU = (left + right) / 2;
   const midY = (bottom + top) / 2;
   const sideHeight = opening.height - 2 * bar;
+  const { sill, mullions } = room.windowFrame;
+  const frameFace = (room.walls.thickness - depth) / 2; // where the frame starts, from the interior face
+  const innerLeft = left + bar;
+  const gap = (opening.width - 2 * bar) / (mullions + 1);
   return {
     frame: [
       boxOnWall(frame, midU, w, bottom + bar / 2, opening.width, bar, depth),
@@ -119,6 +189,19 @@ export function windowBoxes(room: Room, opening: Opening): { frame: Box[]; glass
       boxOnWall(frame, left + bar / 2, w, midY, bar, sideHeight, depth),
       boxOnWall(frame, right - bar / 2, w, midY, bar, sideHeight, depth),
     ],
+    mullions: Array.from({ length: mullions }, (_, i) =>
+      boxOnWall(frame, innerLeft + gap * (i + 1), w, midY, bar, sideHeight, depth),
+    ),
+    // From the Room side up to the frame, along the whole opening and a little beyond it.
+    sill: boxOnWall(
+      frame,
+      midU,
+      (frameFace - sill.projection) / 2,
+      bottom + sill.thickness / 2,
+      opening.width + 2 * sill.projection,
+      sill.thickness,
+      frameFace + sill.projection,
+    ),
     glass: boxOnWall(frame, midU, w, midY, opening.width, opening.height, GLASS_THICKNESS),
   };
 }
