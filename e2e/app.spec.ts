@@ -300,3 +300,17 @@ test('overview with the L-shaped sofa matches baseline @visual', async ({ page }
   await page.waitForTimeout(500); // let the first frames settle
   await expect(page).toHaveScreenshot('overview-sofa-l.png');
 });
+
+test('switching the ceiling light off and on changes the picture', async ({ page }) => {
+  const errors = await openView(page, 'overview');
+  const canvas = page.getByTestId('scene-canvas');
+  const setCeilingLight = (on: boolean) =>
+    page.evaluate((value) => window.__ASHERA__?.setLight?.('ceiling-light', { on: value }), on);
+  // Frames are drawn on demand, so wait for the new frame by polling the picture until it differs.
+  const lit = await canvas.screenshot();
+  await setCeilingLight(false);
+  await expect.poll(async () => (await canvas.screenshot()).equals(lit)).toBe(false);
+  await setCeilingLight(true);
+  await expect.poll(async () => (await canvas.screenshot()).equals(lit)).toBe(true);
+  expect(errors).toEqual([]);
+});

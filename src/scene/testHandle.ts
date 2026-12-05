@@ -1,6 +1,7 @@
 import { type Item, type SofaChoice, type TvSize } from '../editor';
 import { type WallId } from '../room';
 import { type HiddenSurfaces } from './cutaway';
+import type { Light, LightChange } from './lightRig';
 import type { ViewId } from './views';
 
 /**
@@ -30,6 +31,10 @@ export interface SceneTestState {
   drawCalls: number;
   /** Current Cutaway; updated whenever the camera moves, null before the first frame. */
   hidden: HiddenSurfaces | null;
+  /** The light rig as drawn: every light's colour, brightness and on/off. */
+  lights: readonly Light[];
+  /** Changes one light by id, as the future device link will. */
+  setLight?: (id: string, change: LightChange) => void;
 }
 
 declare global {
@@ -69,4 +74,14 @@ export function reportItems(items: readonly Item[], tvSize: TvSize, sofa: SofaCh
 
 export function reportView(view: ViewId): void {
   if (import.meta.env.DEV && window.__ASHERA__) window.__ASHERA__.view = view;
+}
+
+export function reportLights(
+  lights: readonly Light[],
+  setLight: (id: string, change: LightChange) => void,
+): void {
+  if (import.meta.env.DEV && window.__ASHERA__) {
+    window.__ASHERA__.lights = lights;
+    window.__ASHERA__.setLight = setLight;
+  }
 }
