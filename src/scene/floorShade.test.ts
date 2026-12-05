@@ -14,8 +14,8 @@ describe('floorShade', () => {
     expect(floorShade(ASHERS_ROOM, -5 + FLOOR_SHADE_RANGE, 0)).toBe(1);
   });
 
-  it('darkens a corner no more than a Wall, and fades evenly between', () => {
-    expect(floorShade(ASHERS_ROOM, -5, 4.5)).toBeCloseTo(1 - FLOOR_SHADE_DEPTH);
+  it('darkens a corner more than a Wall, and fades evenly between', () => {
+    expect(floorShade(ASHERS_ROOM, -5, 4.5)).toBeCloseTo((1 - FLOOR_SHADE_DEPTH) ** 2);
     const halfway = floorShade(ASHERS_ROOM, -5 + FLOOR_SHADE_RANGE / 2, 0);
     expect(halfway).toBeGreaterThan(1 - FLOOR_SHADE_DEPTH);
     expect(halfway).toBeLessThan(1);

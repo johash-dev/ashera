@@ -19,6 +19,7 @@ import {
   wallColour,
   windowBoxes,
 } from './roomBoxes';
+import { useShadowFlags } from './useShadowFlags';
 import { reportDrawCalls, reportFittingsDrawn, reportHiddenSurfaces } from './testHandle';
 
 /** Lifts the floor-tile joints just off the floor so they do not z-fight with it. */
@@ -145,6 +146,7 @@ export function RoomShell({
   wallContents: Partial<Record<WallId, ReactNode>>;
 }) {
   const root = useRef<Group>(null);
+  useShadowFlags(root, { receive: true }, room);
   const walls = useRef<Partial<Record<WallId, Group>>>({});
   const ceiling = useRef<Group>(null);
 

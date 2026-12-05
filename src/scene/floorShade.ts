@@ -5,14 +5,19 @@ import { FLOOR_SHADE_DEPTH, FLOOR_SHADE_RANGE } from './look';
 /** Floor vertices per foot: enough to draw the fade smoothly. */
 const VERTICES_PER_FOOT = 4;
 
+/** How much of the floor's colour shows at `distance` feet from a Wall: full from the range outwards, dimmest at the Wall. */
+function shadeFromWall(distance: number): number {
+  const t = Math.min(Math.max(distance / FLOOR_SHADE_RANGE, 0), 1);
+  return 1 - FLOOR_SHADE_DEPTH * (1 - t * t * (3 - 2 * t));
+}
+
 /**
  * How much of the floor's colour shows at a spot (x, z in feet from the floor centre): full in the open,
- * dimming smoothly towards the Walls. It depends only on the Room, never on a light, so it is not baked light.
+ * dimming smoothly towards the Walls and twice over in a corner. It depends only on the Room, never on a light,
+ * so it is not baked light.
  */
 export function floorShade(room: Room, x: number, z: number): number {
-  const toWall = Math.min(room.width / 2 - Math.abs(x), room.depth / 2 - Math.abs(z));
-  const t = Math.min(Math.max(toWall / FLOOR_SHADE_RANGE, 0), 1);
-  return 1 - FLOOR_SHADE_DEPTH * (1 - t * t * (3 - 2 * t));
+  return shadeFromWall(room.width / 2 - Math.abs(x)) * shadeFromWall(room.depth / 2 - Math.abs(z));
 }
 
 /** The floor plane with a grey colour per vertex from `floorShade`, for a material with vertex colours. */

@@ -1,16 +1,18 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
-import { NeutralToneMapping, PerspectiveCamera, Vector3 } from 'three';
+import { NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Vector3 } from 'three';
 import { type Item, type SofaChoice, type TvSize } from '../editor';
 import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
+import { ContactShadows } from './ContactShadows';
 import { Items } from './Items';
 import { RoomShell } from './RoomShell';
 import { SlatPanel } from './SlatPanel';
 import { publishSceneState, reportItems, reportLights, reportView } from './testHandle';
-import { type LightChange, defaultLightRig, updateLight } from './lightRig';
+import { type Light, type LightChange, defaultLightRig, updateLight } from './lightRig';
+import { keyShadow } from './keyShadow';
 import { Lights } from './Lights';
-import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK } from './look';
+import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK, SHADOW_MAP_SIZE, SHADOW_SOFTNESS } from './look';
 import { type CameraView } from './views';
 
 /** True for orbit-style controls: a target to look at and an update() to apply it. */
@@ -42,6 +44,34 @@ function CameraRig({ view }: { view: CameraView }) {
     }
     invalidate(); // frames are drawn on demand
   }, [get, hasControls, view]);
+  return null;
+}
+
+/** The key light: one shadow map, sized from the Room. Only Items cast shadows. */
+function KeyLight({ room }: { room: Room }) {
+  const { position, extent, far } = keyShadow(room);
+  return (
+    <directionalLight
+      position={[...position]}
+      intensity={KEY_LIGHT_INTENSITY}
+      castShadow
+      shadow-mapSize={[SHADOW_MAP_SIZE, SHADOW_MAP_SIZE]}
+      shadow-radius={SHADOW_SOFTNESS}
+      shadow-bias={-0.0005}
+    >
+      <orthographicCamera attach="shadow-camera" args={[-extent, extent, extent, -extent, 0.1, far]} />
+    </directionalLight>
+  );
+}
+
+/** The shadow map is drawn only when something it shows has changed (an Item or a light), not every frame. */
+function ShadowRefresh({ items, rig }: { items: readonly Item[]; rig: readonly Light[] }) {
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    const { gl, invalidate } = get();
+    gl.shadowMap.needsUpdate = true;
+    invalidate();
+  }, [get, items, rig]);
   return null;
 }
 
@@ -106,6 +136,7 @@ export function SceneCanvas({
     <Canvas
       frameloop="demand"
       gl={{ toneMapping: NeutralToneMapping }}
+      shadows={{ type: PCFSoftShadowMap, autoUpdate: false }}
       data-testid="scene-canvas"
       camera={{ position: [...view.position], fov: view.fov, near: 0.1, far: 200 }}
       onCreated={() => {
@@ -114,10 +145,12 @@ export function SceneCanvas({
     >
       <color attach="background" args={[LOOK.background]} />
       <ambientLight intensity={AMBIENT_INTENSITY} />
-      <directionalLight position={[5, 12, 8]} intensity={KEY_LIGHT_INTENSITY} />
+      <KeyLight room={room} />
+      <ShadowRefresh items={items} rig={rig} />
       <Lights rig={rig} />
       <RoomShell room={room} lights={rig} wallContents={{ north: <SlatPanel room={room} /> }} />
       <Items items={items} />
+      <ContactShadows items={items} />
       <OrbitControls makeDefault />
       <CameraRig view={view} />
     </Canvas>
