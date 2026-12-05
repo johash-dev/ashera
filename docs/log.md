@@ -356,3 +356,12 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are still 68. Values were tuned by eye in the Overview, Entrance and Window; the floor still reads bright with the light off (key light and environment), so a light's effect is clearest on the walls.
 - Not done: environment bake is not awaited before the ready flag (the first frame draws it); the light cards are fixed, not part of the rig; the shared panel material follows the first panel light only (there is one).
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-05] feature | Diorama look slice 6: grounding
+
+- Soft shadows from the key light: one 1024 shadow map sized from the Room (`keyShadow`, unit-tested), cast only by Items, received by Items, floor and Walls, and redrawn only when the Items or the light rig change. The key light moved above and south of the Room (placed from the Room's size) and is now 0.15 strength as before.
+- Contact shadows: soft dark patches under every Item that stands on the floor or rug (`contactPatches`, unit-tested; from footprints only, so not baked light), one extra mesh. Floating or raised Items (TV stand, desk gear, wall decor) get none.
+- Corner darkening: the floor shade now multiplies the fade of both Walls, so a corner is darker than a Wall (was equal). The floor-shade test's old expectation ("a corner no more than a Wall") was changed to match this, on purpose.
+- Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
+- Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
+- Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
