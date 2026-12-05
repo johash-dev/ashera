@@ -34,6 +34,19 @@ export interface Door {
   readonly swingsInward: true;
   /** Thickness of the door leaf. */
   readonly thickness: number;
+  /** The handle bar on both faces of the leaf, near its free end. */
+  readonly handle: {
+    /** Height above the floor. */
+    readonly height: number;
+    /** Length along the leaf. */
+    readonly length: number;
+    /** Height and depth of the bar's section. */
+    readonly thickness: number;
+    /** How far it stands off the leaf face. */
+    readonly projection: number;
+    /** Gap between the bar's end and the leaf's free end. */
+    readonly inset: number;
+  };
   readonly placeholder: boolean;
 }
 
@@ -58,6 +71,8 @@ export interface Skirting {
   readonly height: number;
   /** How far its face stands off the wall. */
   readonly depth: number;
+  /** The cap strip along its top edge: how tall it is and how far it stands proud of the board. */
+  readonly cap: { readonly height: number; readonly projection: number };
   readonly placeholder: boolean;
 }
 
@@ -76,6 +91,19 @@ export interface WindowFrame {
   readonly width: number;
   /** How deep the frame is, centred in the Wall thickness. */
   readonly depth: number;
+  /** The sill ledge inside the Room: how far it projects from the Wall face and how thick it is. */
+  readonly sill: { readonly projection: number; readonly thickness: number };
+  /** Vertical bars dividing the window, evenly spaced; as wide as the frame bars. */
+  readonly mullions: number;
+  readonly placeholder: boolean;
+}
+
+/** The trim round a doorway on the Room side of its Wall: two side boards and a head board. */
+export interface DoorFrame {
+  /** Face width of each board. */
+  readonly width: number;
+  /** How far the boards stand off the Wall face. */
+  readonly projection: number;
   readonly placeholder: boolean;
 }
 
@@ -110,5 +138,6 @@ export interface Room {
   readonly skirting: Skirting;
   readonly floorTile: FloorTile;
   readonly windowFrame: WindowFrame;
+  readonly doorFrame: DoorFrame;
   readonly fittings: readonly Fitting[];
 }

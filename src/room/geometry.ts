@@ -51,11 +51,23 @@ export function validateRoom(room: Room): string[] {
   if (room.skirting.height <= 0 || room.skirting.depth <= 0) {
     problems.push('Skirting depth and height must be positive.');
   }
+  if (room.skirting.cap.height <= 0 || room.skirting.cap.projection <= 0) {
+    problems.push('Skirting cap height and projection must be positive.');
+  }
   if (room.floorTile.length <= 0 || room.floorTile.width <= 0) {
     problems.push('Floor tile length and width must be positive.');
   }
   if (room.windowFrame.width <= 0 || room.windowFrame.depth <= 0) {
     problems.push('Window frame width and depth must be positive.');
+  }
+  if (room.windowFrame.sill.projection <= 0 || room.windowFrame.sill.thickness <= 0) {
+    problems.push('Window sill projection and thickness must be positive.');
+  }
+  if (!Number.isInteger(room.windowFrame.mullions) || room.windowFrame.mullions < 0) {
+    problems.push('Window mullions must be a whole number, zero or more.');
+  }
+  if (room.doorFrame.width <= 0 || room.doorFrame.projection <= 0) {
+    problems.push('Door frame width and projection must be positive.');
   }
 
   const ids = new Set<string>();
@@ -89,6 +101,10 @@ export function validateRoom(room: Room): string[] {
 
   for (const door of room.doors) {
     if (door.thickness <= 0) problems.push(`Door "${door.id}" thickness must be positive.`);
+    const { height, length, thickness, projection, inset } = door.handle;
+    if (height <= 0 || length <= 0 || thickness <= 0 || projection <= 0 || inset < 0) {
+      problems.push(`Door "${door.id}" handle sizes must be positive.`);
+    }
     const opening = room.openings.find((o) => o.id === door.openingId);
     if (!opening) problems.push(`Door "${door.id}" refers to missing opening "${door.openingId}".`);
     else if (opening.kind !== 'doorway') {

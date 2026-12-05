@@ -2,6 +2,7 @@
 export type {
   Beams,
   Door,
+  DoorFrame,
   Fitting,
   FittingKind,
   FloorTile,

@@ -3,7 +3,8 @@ import { useEffect, useMemo } from 'react';
 import { MeshStandardMaterial } from 'three';
 import { doorSwing, type Room } from '../room';
 import { LOOK } from './look';
-import { doorLeafBox } from './roomBoxes';
+import { MergedBoxes } from './MergedBoxesMesh';
+import { doorHandleBox, doorLeafBox } from './roomBoxes';
 
 const SWING_COLOR = '#8a8fb0';
 /** Lifts the swing arc just off the floor so it does not z-fight with it. */
@@ -17,7 +18,17 @@ const ARC_LIFT = 0.01;
  */
 export function Doors({ room }: { room: Room }) {
   const leafMaterial = useMemo(() => new MeshStandardMaterial({ color: LOOK.doorWood, roughness: 0.6 }), []);
-  useEffect(() => () => leafMaterial.dispose(), [leafMaterial]);
+  const handleMaterial = useMemo(
+    () => new MeshStandardMaterial({ color: LOOK.doorHandle, metalness: 0.6, roughness: 0.4 }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      leafMaterial.dispose();
+      handleMaterial.dispose();
+    },
+    [leafMaterial, handleMaterial],
+  );
 
   return (
     <>
@@ -29,6 +40,7 @@ export function Doors({ room }: { room: Room }) {
             <mesh position={[...leaf.position]} material={leafMaterial}>
               <boxGeometry args={[...leaf.size]} />
             </mesh>
+            <MergedBoxes boxes={[doorHandleBox(room, door)]} material={handleMaterial} />
             <Line points={arc} color={SWING_COLOR} transparent opacity={0.4} lineWidth={1} />
           </group>
         );

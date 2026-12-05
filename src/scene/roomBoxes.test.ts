@@ -3,7 +3,10 @@ import { ASHERS_ROOM } from '../room';
 import {
   beamBox,
   type Box,
+  doorFrameBoxes,
+  doorHandleBox,
   doorLeafBox,
+  skirtingCapBoxes,
   skirtingBoxes,
   wallBoxes,
   wallColour,
@@ -69,6 +72,40 @@ describe('skirtingBoxes', () => {
   });
 });
 
+describe('skirtingCapBoxes', () => {
+  it('lies along the top edge of the Skirting, standing proud of it', () => {
+    expect(rounded(skirtingCapBoxes(ASHERS_ROOM, 'north'))).toEqual([
+      { position: [0, 0.32, -4.465], size: [10, 0.04, 0.07] },
+    ]);
+  });
+
+  it('stops where the Skirting does, at the doorway', () => {
+    expect(rounded(skirtingCapBoxes(ASHERS_ROOM, 'south'))).toEqual([
+      { position: [-1.5417, 0.32, 4.465], size: [6.9167, 0.04, 0.07] },
+    ]);
+  });
+});
+
+describe('doorFrameBoxes', () => {
+  const [DOORWAY] = ASHERS_ROOM.openings;
+  if (!DOORWAY) throw new Error('config has no doorway');
+
+  it('trims the far side and the head, and drops the side board that would lie inside the corner', () => {
+    expect(rounded(doorFrameBoxes(ASHERS_ROOM, DOORWAY))).toEqual([
+      { position: [1.8167, 3.5833, 4.48], size: [0.2, 7.1667, 0.04] }, // far side board
+      { position: [3.3583, 7.2667, 4.48], size: [3.2833, 0.2, 0.04] }, // head, from the corner
+    ]);
+  });
+});
+
+describe('doorHandleBox', () => {
+  it('stands off the visible face of the leaf, near its free end', () => {
+    expect(rounded([doorHandleBox(ASHERS_ROOM, DOOR)])).toEqual([
+      { position: [4.825, 3, 1.8667], size: [0.1, 0.05, 0.4] },
+    ]);
+  });
+});
+
 describe('doorLeafBox', () => {
   it('lies flat against the east Wall, from the hinge corner along the doorway width', () => {
     expect(rounded([doorLeafBox(ASHERS_ROOM, DOOR)])).toEqual([
@@ -95,6 +132,23 @@ describe('windowBoxes', () => {
       { position: [-5.25, 6.25, 2.825], size: [0.2, 5.3, 0.1] }, // south side
       { position: [-5.25, 6.25, -2.825], size: [0.2, 5.3, 0.1] }, // north side
     ]);
+  });
+
+  it('puts a sill ledge on the bottom bar, reaching into the Room past the Wall face', () => {
+    expect(rounded([windowBoxes(ASHERS_ROOM, WINDOW).sill])).toEqual([
+      { position: [-5, 3.54, 0], size: [0.3, 0.08, 6.05] },
+    ]);
+  });
+
+  it('divides the window with evenly spaced mullions between the side bars', () => {
+    expect(rounded(windowBoxes(ASHERS_ROOM, WINDOW).mullions)).toEqual([
+      { position: [-5.25, 6.25, 0], size: [0.2, 5.3, 0.1] },
+    ]);
+    const two = windowBoxes(
+      { ...ASHERS_ROOM, windowFrame: { ...ASHERS_ROOM.windowFrame, mullions: 2 } },
+      WINDOW,
+    );
+    expect(two.mullions.map(({ position }) => round(position[2]))).toEqual([0.925, -0.925]);
   });
 
   it('fills the opening with one thin pane', () => {

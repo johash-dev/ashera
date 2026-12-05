@@ -332,3 +332,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Not changed: the rug edge (its layers are only about 0.06 in thick, so the slice 1 round already softens it) and the TV stand and TV (already doors, handles and slanted legs). Say if either should change.
 - No new Room measurements, so no new "Measured values" rows.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` files still fail Prettier in a local `npm run verify`; lint, typecheck, docs-check, unit and e2e were run on their own and pass.
+
+## [2026-12-05] feature | Diorama look slice 3: room details
+
+- Window: a sill ledge inside the Room, one vertical middle bar (count set by `windowFrame.mullions`) and a see-through pale-blue pane instead of the dark opaque one. Doorway: trim boards up the far side and across the head (the side board in the corner is left out). Door: a metal handle bar on the visible face of the leaf. Skirting: a thin cap strip along its top edge.
+- New sizes live in `room.config.ts` as placeholders (`skirting.cap`, `windowFrame.sill`, `windowFrame.mullions`, `doorFrame`, `doors[].handle`) and are checked by `validateRoom`; listed as unmeasured in `room-spec.md`. All new boxes are pure functions in `roomBoxes.ts` with unit tests; trim joins the existing merged meshes (door trim and skirting cap share the skirting material), the handle is one extra draw call.
+- Not done from the spec's list: socket, switch and data plate depth, a vent, and ceiling beam edges (slice 1 already rounded them). No photo shows a vent, so none was invented. Say if the plates should get depth.
+- Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own instead.

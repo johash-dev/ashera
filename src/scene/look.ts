@@ -9,7 +9,9 @@ export const LOOK = {
   floor: '#e6e8ec',
   fitting: '#8a8fb0',
   windowFrame: '#5c6080',
-  windowGlass: '#10142a',
+  windowGlass: '#9db4d8',
+  /** Dull metal of the Door handle. */
+  doorHandle: '#6d7080',
   /** Brown wood of the Door leaf, as in docs/reference/photos. */
   doorWood: '#7a4a28',
   /** The floating TV stand: near-black body, its doors a shade lighter so the seams show. */
@@ -65,6 +67,8 @@ export const LOOK = {
 
 /** Opacity of the floor-tile joints; faint on purpose. */
 export const TILE_LINE_OPACITY = 0.18;
+/** How see-through the window pane is. */
+export const WINDOW_GLASS_OPACITY = 0.3;
 /** How strongly the TV's edge glows: not at all, the TV is full black. */
 export const TV_EDGE_GLOW = 0;
 /** How strongly small accent lights (tower strip, monitor light, mouse wheel) glow. */

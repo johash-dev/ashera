@@ -13,7 +13,8 @@ export const ASHERS_ROOM: Room = {
   skirting: {
     height: 0.3, // about 3½ in
     depth: 0.05, // ⅝ in
-    placeholder: true, // depth not measured yet
+    cap: { height: 0.04, projection: 0.02 }, // a thin strip on top; profile not measured
+    placeholder: true, // depth and cap not measured yet
   },
   floorTile: {
     length: 4,
@@ -24,6 +25,13 @@ export const ASHERS_ROOM: Room = {
   windowFrame: {
     width: 0.1, // about 1¼ in
     depth: 0.2, // about 2½ in
+    sill: { projection: 0.15, thickness: 0.08 }, // ledge inside the Room, about 1¾ in out, 1 in thick
+    mullions: 1, // one vertical bar down the middle
+    placeholder: true, // not measured yet
+  },
+  doorFrame: {
+    width: 0.2, // about 2½ in
+    projection: 0.04, // about ½ in
     placeholder: true, // not measured yet
   },
   walls: {
@@ -59,6 +67,7 @@ export const ASHERS_ROOM: Room = {
       hinge: 'start',
       swingsInward: true,
       thickness: 0.125, // 1½ in
+      handle: { height: 3, length: 0.4, thickness: 0.05, projection: 0.1, inset: 0.25 }, // a short bar; not measured
       placeholder: true, // thickness not measured yet
     },
   ],
