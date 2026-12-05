@@ -58,7 +58,7 @@ export const LOOK = {
   slat: '#17181f',
   slatBacking: '#050507',
   /** Soft white of the ceiling panel light and the light it casts. */
-  ceilingLight: '#e8e6ff',
+  ceilingLight: '#fff0dc',
   /** Faint grey grout between the floor tiles. */
   tileLine: '#8a8d94',
   /** The one accent colour, shared with the Header (--accent in styles.css): small glowing details. */
@@ -75,9 +75,8 @@ export const TV_EDGE_GLOW = 0;
 export const ACCENT_GLOW = 1.5;
 /** How strongly the ceiling panel glows. */
 export const CEILING_LIGHT_GLOW = 2.5;
-/** Brightness of the light cast from each ceiling light, and the distance (ft) at which it fades out. */
-export const CEILING_LIGHT_INTENSITY = 110;
-export const CEILING_LIGHT_RANGE = 16;
+/** Brightness of the soft light cast from each ceiling light panel. */
+export const CEILING_LIGHT_INTENSITY = 30;
 /** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
 export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
@@ -85,5 +84,7 @@ export const FLOOR_SHADE_RANGE = 2;
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;
 /** Faint fill so the shadowed side of the Room never goes fully black. */
-export const AMBIENT_INTENSITY = 0.6;
-export const KEY_LIGHT_INTENSITY = 0.5;
+export const AMBIENT_INTENSITY = 0.25;
+/** Strength of the code-made light-card environment that gives the TV, glass and floor something soft to reflect. */
+export const ENVIRONMENT_INTENSITY = 0.35;
+export const KEY_LIGHT_INTENSITY = 0.15;

@@ -347,3 +347,12 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Not done: darkening where Walls meet each other and the ceiling (would need vertex colours through the merged Wall boxes); the rim light is a fixed scene light, not yet part of the light rig (slice 5). Draw calls unchanged in count.
 - Updated tests that named the Overview's hidden Walls (unit and e2e): they now expect south and west.
 - Noticed, not fixed: the untracked `.agents/` and `.claude/skills/threejs-*` files still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-05] feature | Diorama look slice 5: light rig and tone
+
+- New `lightRig.ts`: every light is plain data (kind, position, colour, intensity, on/off) with pure `defaultLightRig` and `updateLight`, unit-tested. The scene draws its lights from it (`Lights`), and the ceiling panel's glow follows the same light, so switching it off darkens both the light and the glow. The rim light from slice 4 is now a rig light too. No device, network or saved state.
+- The ceiling light is a soft rectangular area light the size of its Fitting, replacing the point light. The panel colour is warmer (`#fff0dc`). Ambient dropped from 0.6 to 0.25, the key light from 0.5 to 0.15; a faint code-made environment of three light cards (no image file) is added at 0.35 strength; the tone curve is Neutral (was the default film curve). AgX was not tried.
+- Dev-only `window.__ASHERA__.setLight(id, change)` and `lights`; an e2e test switches the ceiling light off and on and checks the picture changes and returns.
+- Draw calls in the Overview are still 68. Values were tuned by eye in the Overview, Entrance and Window; the floor still reads bright with the light off (key light and environment), so a light's effect is clearest on the walls.
+- Not done: environment bake is not awaited before the ready flag (the first frame draws it); the light cards are fixed, not part of the rig; the shared panel material follows the first panel light only (there is one).
+- Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.

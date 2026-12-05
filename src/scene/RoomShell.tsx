@@ -6,14 +6,8 @@ import { hiddenSurfaces } from './cutaway';
 import { Doors } from './Doors';
 import { shadedFloorGeometry } from './floorShade';
 import { fittingPlate } from './fittingPlates';
-import {
-  CEILING_LIGHT_GLOW,
-  CEILING_LIGHT_INTENSITY,
-  CEILING_LIGHT_RANGE,
-  LOOK,
-  TILE_LINE_OPACITY,
-  WINDOW_GLASS_OPACITY,
-} from './look';
+import { CEILING_LIGHT_GLOW, LOOK, TILE_LINE_OPACITY, WINDOW_GLASS_OPACITY } from './look';
+import { type Light, lightIntensity } from './lightRig';
 import { MergedBoxes } from './MergedBoxesMesh';
 import { type DrawnBox } from './mergedBoxes';
 import {
@@ -29,8 +23,6 @@ import { reportDrawCalls, reportFittingsDrawn, reportHiddenSurfaces } from './te
 
 /** Lifts the floor-tile joints just off the floor so they do not z-fight with it. */
 const TILE_LINE_LIFT = 0.01;
-/** The cast light sits this far below the Beam undersides, so it lights them as well. */
-const LIGHT_BELOW_BEAMS = 1;
 /** Object name of every Fitting plate, so the test handle can count what is drawn. */
 const FITTING_PLATE = 'fitting-plate';
 
@@ -143,9 +135,12 @@ function FloorTileLines({ room }: { room: Room }) {
  */
 export function RoomShell({
   room,
+  lights,
   wallContents,
 }: {
   room: Room;
+  /** The light rig: the ceiling panel glows with its light. */
+  lights: readonly Light[];
   /** Things fixed to a Wall (the Slat panel), hidden by Cutaway together with it. */
   wallContents: Partial<Record<WallId, ReactNode>>;
 }) {
@@ -160,11 +155,6 @@ export function RoomShell({
       skirting: new MeshStandardMaterial({ color: LOOK.skirting }),
       floor: new MeshStandardMaterial({ color: LOOK.floor, roughness: 0.6, vertexColors: true }),
       fitting: new MeshStandardMaterial({ color: LOOK.fitting }),
-      light: new MeshStandardMaterial({
-        color: LOOK.ceilingLight,
-        emissive: LOOK.ceilingLight,
-        emissiveIntensity: CEILING_LIGHT_GLOW,
-      }),
       windowFrame: new MeshStandardMaterial({ color: LOOK.windowFrame }),
       windowGlass: new MeshStandardMaterial({
         color: LOOK.windowGlass,
@@ -182,11 +172,25 @@ export function RoomShell({
       materials.skirting.dispose();
       materials.floor.dispose();
       materials.fitting.dispose();
-      materials.light.dispose();
       materials.windowFrame.dispose();
       materials.windowGlass.dispose();
     },
     [materials],
+  );
+
+  // The panel glows with the first panel light's colour and on/off, so switching that light changes the glow too.
+  const panel = lights.find((light) => light.kind === 'panel');
+  const panelColour = panel?.colour ?? LOOK.ceilingLight;
+  const panelGlow = panel && lightIntensity(panel) > 0 ? CEILING_LIGHT_GLOW : 0;
+  const lightMaterial = useMemo(
+    () =>
+      new MeshStandardMaterial({ color: panelColour, emissive: panelColour, emissiveIntensity: panelGlow }),
+    [panelColour, panelGlow],
+  );
+  useEffect(() => () => lightMaterial.dispose(), [lightMaterial]);
+  const plateMaterials = useMemo(
+    () => ({ fitting: materials.fitting, light: lightMaterial }),
+    [materials, lightMaterial],
   );
 
   const floorGeometry = useMemo(() => shadedFloorGeometry(room), [room]);
@@ -218,25 +222,11 @@ export function RoomShell({
     <group ref={root}>
       <mesh rotation-x={-Math.PI / 2} material={materials.floor} geometry={floorGeometry} />
       <FloorTileLines room={room} />
-      {room.fittings
-        .filter((fitting) => fitting.kind === 'ceiling-light')
-        .map((fitting) => {
-          const [x, , z] = fittingPlate(room, fitting).position;
-          return (
-            <pointLight
-              key={fitting.id}
-              position={[x, room.ceilingHeight - room.beams.drop - LIGHT_BELOW_BEAMS, z]}
-              color={LOOK.ceilingLight}
-              intensity={CEILING_LIGHT_INTENSITY}
-              distance={CEILING_LIGHT_RANGE}
-            />
-          );
-        })}
       <group ref={ceiling}>
         <mesh position-y={room.ceilingHeight} rotation-x={Math.PI / 2} material={materials.wall}>
           <planeGeometry args={[room.width, room.depth]} />
         </mesh>
-        <FittingPlates room={room} surface="ceiling" materials={materials} />
+        <FittingPlates room={room} surface="ceiling" materials={plateMaterials} />
       </group>
       {WALLS.map((wall) => (
         <group
@@ -246,7 +236,7 @@ export function RoomShell({
           }}
         >
           <WallMeshes room={room} wall={wall} materials={materials} />
-          <FittingPlates room={room} surface={wall} materials={materials} />
+          <FittingPlates room={room} surface={wall} materials={plateMaterials} />
           {wallContents[wall]}
         </group>
       ))}
