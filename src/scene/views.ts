@@ -47,7 +47,13 @@ export function cameraViews(room: Room): Record<ViewId, CameraView> {
   const windowCentreZ = maxZ - windowOpening.offset - windowOpening.width / 2;
   const aim = EYE_HEIGHT - AIM_DROP;
   return {
-    overview: { id: 'overview', label: 'Overview', position: [15, 14, 19], target: [0, 3.5, 0], fov: 45 },
+    overview: {
+      id: 'overview',
+      label: 'Overview',
+      position: [-19.5, 13.5, 24.8],
+      target: [0, 3.5, 0],
+      fov: 30,
+    },
     top: { id: 'top', label: 'Top-down plan', position: [0, 30, 0.001], target: [0, 0, 0], fov: 40 },
     // entrance-view.jpeg: just inside the doorway, facing the TV wall.
     entrance: {

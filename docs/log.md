@@ -339,3 +339,11 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - New sizes live in `room.config.ts` as placeholders (`skirting.cap`, `windowFrame.sill`, `windowFrame.mullions`, `doorFrame`, `doors[].handle`) and are checked by `validateRoom`; listed as unmeasured in `room-spec.md`. All new boxes are pure functions in `roomBoxes.ts` with unit tests; trim joins the existing merged meshes (door trim and skirting cap share the skirting material), the handle is one extra draw call.
 - Not done from the spec's list: socket, switch and data plate depth, a vent, and ceiling beam edges (slice 1 already rounded them). No photo shows a vent, so none was invented. Say if the plates should get depth.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own instead.
+
+## [2026-12-05] feature | Diorama look slice 4: black-on-black separation and framing
+
+- Overview now looks from the south-west (was south-east) with a 30° lens (was 45°) and sits closer, so the Room fills more of the frame and the open Door lies against the far east Wall instead of covering the desk. Cutaway there now hides the south and west Walls (was east and south); the window wall is no longer shown in the Overview, the photo Views still show it. Owner chose the narrower lens.
+- A faint cool directional rim light from behind the TV wall (`RIM_LIGHT_*` in the look file, placed from the Room's size) catches the tops and rounded edges of black furniture against the dark Slat panel. The floor dims smoothly towards the Walls (`floorShade`, per-vertex colour, unit-tested); it depends only on the Room, not on any light.
+- Not done: darkening where Walls meet each other and the ceiling (would need vertex colours through the merged Wall boxes); the rim light is a fixed scene light, not yet part of the light rig (slice 5). Draw calls unchanged in count.
+- Updated tests that named the Overview's hidden Walls (unit and e2e): they now expect south and west.
+- Noticed, not fixed: the untracked `.agents/` and `.claude/skills/threejs-*` files still fail Prettier in a local `npm run verify`; each check was run on its own.

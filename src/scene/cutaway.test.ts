@@ -8,7 +8,7 @@ const VIEWS = cameraViews(ASHERS_ROOM);
 describe('hiddenSurfaces', () => {
   it('hides the walls and ceiling facing the overview camera', () => {
     expect(hiddenSurfaces(ASHERS_ROOM, VIEWS.overview.position)).toEqual({
-      walls: ['east', 'south'],
+      walls: ['south', 'west'],
       ceiling: true,
     });
   });

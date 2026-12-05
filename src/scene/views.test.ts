@@ -24,6 +24,22 @@ describe('VIEW_ORDER', () => {
   });
 });
 
+describe('overview', () => {
+  it('has a narrow, near-isometric lens', () => {
+    expect(VIEWS.overview.fov).toBeLessThanOrEqual(35);
+  });
+
+  it('looks from the side of the Room where the open Door lies against the far Wall, not in front of it', () => {
+    const [x, , z] = VIEWS.overview.position;
+    const [door] = ASHERS_ROOM.doors;
+    const doorway = ASHERS_ROOM.openings.find((o) => o.id === door?.openingId);
+    expect(doorway?.wall).toBe('south');
+    expect(door?.hinge).toBe('start'); // hinge at the south-east corner: the leaf lies on the east Wall
+    expect(x).toBeLessThan(0); // west of the middle, so the leaf is on the far side
+    expect(z).toBeGreaterThan(0); // south, so the TV (north) Wall faces the camera
+  });
+});
+
 describe('photo Views', () => {
   const facing = (
     views: Record<ViewId, { position: readonly number[]; target: readonly number[] }>,
