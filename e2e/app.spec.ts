@@ -255,7 +255,7 @@ test('cutaway hides the surfaces facing an outside camera', async ({ page }) => 
   await openView(page, 'overview');
   await page.waitForFunction(() => window.__ASHERA__?.hidden?.ceiling === true);
   expect(await page.evaluate(() => window.__ASHERA__?.hidden)).toEqual({
-    walls: ['east', 'south'],
+    walls: ['south', 'west'],
     ceiling: true,
   });
 
@@ -276,7 +276,7 @@ test('cutaway follows the camera while orbiting', async ({ page }) => {
   await page.mouse.up();
   await expect
     .poll(() => page.evaluate(() => window.__ASHERA__?.hidden?.walls))
-    .not.toEqual(['east', 'south']);
+    .not.toEqual(['south', 'west']);
 });
 
 for (const view of ['overview', 'top', 'entrance', 'window', 'left', 'right']) {

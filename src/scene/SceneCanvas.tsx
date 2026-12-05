@@ -8,7 +8,7 @@ import { Items } from './Items';
 import { RoomShell } from './RoomShell';
 import { SlatPanel } from './SlatPanel';
 import { publishSceneState, reportItems, reportView } from './testHandle';
-import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK } from './look';
+import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK, RIM_LIGHT_COLOUR, RIM_LIGHT_INTENSITY } from './look';
 import { type CameraView } from './views';
 
 /** True for orbit-style controls: a target to look at and an update() to apply it. */
@@ -94,6 +94,11 @@ export function SceneCanvas({
       <color attach="background" args={[LOOK.background]} />
       <ambientLight intensity={AMBIENT_INTENSITY} />
       <directionalLight position={[5, 12, 8]} intensity={KEY_LIGHT_INTENSITY} />
+      <directionalLight
+        position={[room.width, room.ceilingHeight, -room.depth]}
+        color={RIM_LIGHT_COLOUR}
+        intensity={RIM_LIGHT_INTENSITY}
+      />
       <RoomShell room={room} wallContents={{ north: <SlatPanel room={room} /> }} />
       <Items items={items} />
       <OrbitControls makeDefault />

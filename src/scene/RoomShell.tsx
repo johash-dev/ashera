@@ -4,6 +4,7 @@ import { type Group, MeshStandardMaterial, Vector3 } from 'three';
 import { type Fitting, floorTileLines, type Room, type WallId, WALLS } from '../room';
 import { hiddenSurfaces } from './cutaway';
 import { Doors } from './Doors';
+import { shadedFloorGeometry } from './floorShade';
 import { fittingPlate } from './fittingPlates';
 import {
   CEILING_LIGHT_GLOW,
@@ -157,7 +158,7 @@ export function RoomShell({
       wall: new MeshStandardMaterial({ color: LOOK.wall }),
       wallGrey: new MeshStandardMaterial({ color: LOOK.wallGrey }),
       skirting: new MeshStandardMaterial({ color: LOOK.skirting }),
-      floor: new MeshStandardMaterial({ color: LOOK.floor, roughness: 0.6 }),
+      floor: new MeshStandardMaterial({ color: LOOK.floor, roughness: 0.6, vertexColors: true }),
       fitting: new MeshStandardMaterial({ color: LOOK.fitting }),
       light: new MeshStandardMaterial({
         color: LOOK.ceilingLight,
@@ -188,6 +189,9 @@ export function RoomShell({
     [materials],
   );
 
+  const floorGeometry = useMemo(() => shadedFloorGeometry(room), [room]);
+  useEffect(() => () => floorGeometry.dispose(), [floorGeometry]);
+
   // Draw calls are counted after each frame is rendered (frames are drawn on demand only).
   const gl = useThree((state) => state.gl);
   useEffect(() => addAfterEffect(() => reportDrawCalls(gl.info.render.calls)), [gl]);
@@ -212,9 +216,7 @@ export function RoomShell({
 
   return (
     <group ref={root}>
-      <mesh rotation-x={-Math.PI / 2} material={materials.floor}>
-        <planeGeometry args={[room.width, room.depth]} />
-      </mesh>
+      <mesh rotation-x={-Math.PI / 2} material={materials.floor} geometry={floorGeometry} />
       <FloorTileLines room={room} />
       {room.fittings
         .filter((fitting) => fitting.kind === 'ceiling-light')
