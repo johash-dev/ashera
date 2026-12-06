@@ -88,3 +88,9 @@ export const AMBIENT_INTENSITY = 0.25;
 /** Strength of the code-made light-card environment that gives the TV, glass and floor something soft to reflect. */
 export const ENVIRONMENT_INTENSITY = 0.35;
 export const KEY_LIGHT_INTENSITY = 0.15;
+/** How far a soft contact shadow reaches past an Item's footprint (ft), and how dark it is at its centre (0 to 1). */
+export const CONTACT_SHADOW_MARGIN = 0.4;
+export const CONTACT_SHADOW_OPACITY = 0.8;
+/** Size (pixels) and blur of the key light's one shadow map. */
+export const SHADOW_MAP_SIZE = 1024;
+export const SHADOW_SOFTNESS = 4;

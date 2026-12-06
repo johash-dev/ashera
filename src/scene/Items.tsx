@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react';
-import { MeshStandardMaterial } from 'three';
+import { useEffect, useMemo, useRef } from 'react';
+import { type Group, MeshStandardMaterial } from 'three';
 import { type Item, TV_LEG_HEIGHT, TV_STAND_DOORS } from '../editor';
 import {
   chairBoxes,
@@ -22,6 +22,7 @@ import {
 } from './itemBoxes';
 import { ACCENT_GLOW, LOOK, TV_EDGE_GLOW } from './look';
 import { MergedBoxes } from './MergedBoxesMesh';
+import { useShadowFlags } from './useShadowFlags';
 import { archIn, cylinderIn, ellipsoidIn } from './mergedBoxes';
 
 type ItemMaterials = Record<
@@ -376,9 +377,16 @@ export function Items({ items }: { items: readonly Item[] }) {
   );
   useEffect(() => () => Object.values(materials).forEach((material) => material.dispose()), [materials]);
 
-  return items.map((item) => (
-    <group key={item.id}>
-      <ItemMeshes item={item} materials={materials} />
+  const root = useRef<Group>(null);
+  useShadowFlags(root, { cast: true, receive: true }, items);
+
+  return (
+    <group ref={root}>
+      {items.map((item) => (
+        <group key={item.id}>
+          <ItemMeshes item={item} materials={materials} />
+        </group>
+      ))}
     </group>
-  ));
+  );
 }

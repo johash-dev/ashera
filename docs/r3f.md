@@ -24,6 +24,8 @@ Target: smooth on Asher's PC; the Twin must not stutter while orbiting or draggi
 
 - Lights come from the light rig (`src/scene/lightRig.ts`): plain data (position, colour, intensity, on/off) that `Lights` draws and the ceiling panel's glow reads. Change a light by updating the rig, never a scene object. In dev, `window.__ASHERA__.setLight(id, change)` does it.
 - Tone curve is Neutral; a code-made light-card environment (drei `Lightformer`, no image file) gives soft reflections at low strength.
+- One shadow map from the key light (`keyShadow(room)` sizes it from the Room), only Items cast, floor, Walls and Items receive. It is redrawn only when the Items or the light rig change (`autoUpdate` is off, `ShadowRefresh` asks for a redraw).
+- Contact shadows are one mesh of soft patches under floor-standing Items (`contactPatches`), from footprints alone.
 - Few real-time lights; shadows only where they clearly add to the look, with small shadow maps.
 - Fake glow/accents with emissive materials and baked or environment lighting before reaching for post-processing.
 
