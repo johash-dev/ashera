@@ -38,6 +38,7 @@ One per feature, from [the template](specs/_template.md).
 - [wall-decor](specs/wall-decor.md) — roadmap feature 2: pegboard with headphones and shelf above the desk, three picture frames above the sofa, fixed in place
 - [object-detail](specs/object-detail.md) — detail pass: shapes, materials and small details for every existing Item, one group per slice
 - [real-colours](specs/real-colours.md) — real room colours: white floor and walls, grey PC wall, black desk and TV, charcoal sofa
+- [tv-console](specs/tv-console.md) — the TV stand redrawn as Asher's bought console (dark three-front cabinet, raised grey end with open shelf), TV at its left end, PS5 in the shelf
 
 - [photoreal-pass](specs/photoreal-pass.md) — draft, Phase 3: game-engine diorama look (live light rig, soft shadows, glow, bevels), not photoreal
 

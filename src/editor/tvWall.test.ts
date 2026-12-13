@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM, clearHeightAtWall, floorBounds } from '../room';
-import { CATALOG, type ItemTypeId, SLAT_PANEL } from './catalog';
+import { CATALOG, inches, type ItemTypeId, SLAT_PANEL, TV_STAND } from './catalog';
 import { clearOfDoorSwing, type Item, itemsIntersect } from './items';
-import { TV_SIZES, tvSizeFromSearch, tvWallItems, type TvSize } from './tvWall';
+import { standShelf, TV_SIZES, tvSizeFromSearch, tvWallItems, type TvSize } from './tvWall';
 
 const round = (n: number) => Math.round(n * 1e4) / 1e4;
 
@@ -14,6 +14,9 @@ function find(tvSize: TvSize, type: ItemTypeId): Item {
 const stand = () => find(55, 'tv-stand');
 const bottom = ({ position, size }: Item) => position[1] - size[1] / 2;
 const top = ({ position, size }: Item) => position[1] + size[1] / 2;
+const westEnd = ({ position, size }: Item) => position[0] - size[0] / 2;
+/** The cabinet's top, where the TV and soundbar stand: a little below the stand's top. */
+const cabinetTop = () => top(stand()) - TV_STAND.cabinetDrop;
 
 describe('tvWallItems: the stand', () => {
   it('has the TV stand at its Catalog size: 8 ft wide, 1.5 ft tall, 1 ft deep', () => {
@@ -45,12 +48,15 @@ describe('tvWallItems: the TV', () => {
     expect(tvWallItems(ASHERS_ROOM, 65).some((i) => i.type === 'tv-55')).toBe(false);
   });
 
-  it.each(TV_SIZES)('stands the %i″ TV on the stand top, centred, set back towards the Wall', (tvSize) => {
-    const tv = find(tvSize, tvSize === 55 ? 'tv-55' : 'tv-65');
-    expect(bottom(tv)).toBeCloseTo(top(stand()));
-    expect(tv.position[0]).toBe(stand().position[0]);
-    expect(tv.position[2]).toBeLessThan(stand().position[2]);
-  });
+  it.each(TV_SIZES)(
+    'stands the %i″ TV on the cabinet top, 3 in from the stand’s west end, set back towards the Wall',
+    (tvSize) => {
+      const tv = find(tvSize, tvSize === 55 ? 'tv-55' : 'tv-65');
+      expect(bottom(tv)).toBeCloseTo(cabinetTop());
+      expect(westEnd(tv)).toBeCloseTo(westEnd(stand()) + inches(3));
+      expect(tv.position[2]).toBeLessThan(stand().position[2]);
+    },
+  );
 });
 
 describe('tvWallItems: the PS5 and the soundbar', () => {
@@ -59,27 +65,45 @@ describe('tvWallItems: the PS5 and the soundbar', () => {
     expect(find(55, 'soundbar').size.map(round)).toEqual([2.5, 0.2167, 0.3333]);
   });
 
-  it.each(TV_SIZES)('stands the PS5 upright on the stand, 1 ft in from its west end (%i″)', (tvSize) => {
-    const ps5 = find(tvSize, 'ps5');
-    const s = stand();
-    expect(bottom(ps5)).toBeCloseTo(top(s));
-    expect(ps5.position[0] - ps5.size[0] / 2).toBeCloseTo(s.position[0] - s.size[0] / 2 + 1);
+  it('opens a shelf between the cabinet and the sleeve’s end panel, between its slabs', () => {
+    const shelf = standShelf(stand());
+    const { slab, cabinetLength } = TV_STAND;
+    expect(shelf.position[0] - shelf.size[0] / 2).toBeCloseTo(westEnd(stand()) + cabinetLength);
+    expect(shelf.position[0] + shelf.size[0] / 2).toBeCloseTo(westEnd(stand()) + 8 - slab);
+    expect(shelf.position[1] - shelf.size[1] / 2).toBeCloseTo(bottom(stand()) + slab);
+    expect(shelf.position[1] + shelf.size[1] / 2).toBeCloseTo(top(stand()) - slab);
+    expect(shelf.size[2]).toBe(1);
   });
 
   it.each(TV_SIZES)(
-    'stands the soundbar in front of the TV, centred, front flush with the stand (%i″)',
+    'stands the PS5 upright in the open shelf, centred, clear of every side (%i″)',
+    (tvSize) => {
+      const ps5 = find(tvSize, 'ps5');
+      const shelf = standShelf(stand());
+      expect(bottom(ps5)).toBeCloseTo(shelf.position[1] - shelf.size[1] / 2);
+      expect(top(ps5)).toBeLessThan(shelf.position[1] + shelf.size[1] / 2);
+      expect(ps5.position[0]).toBeCloseTo(shelf.position[0]);
+      expect(ps5.position[2]).toBeCloseTo(shelf.position[2]);
+      expect(ps5.size[0]).toBeLessThan(shelf.size[0]);
+      expect(ps5.size[2]).toBeLessThan(shelf.size[2]);
+    },
+  );
+
+  it.each(TV_SIZES)(
+    'stands the soundbar on the cabinet in front of the TV, centred, front flush with the stand (%i″)',
     (tvSize) => {
       const bar = find(tvSize, 'soundbar');
       const tv = find(tvSize, tvSize === 55 ? 'tv-55' : 'tv-65');
       const s = stand();
-      expect(bottom(bar)).toBeCloseTo(top(s));
+      expect(bottom(bar)).toBeCloseTo(cabinetTop());
+      expect(bar.position[0] + bar.size[0] / 2).toBeLessThan(westEnd(s) + TV_STAND.cabinetLength);
       expect(bar.position[0]).toBe(tv.position[0]);
       expect(bar.position[2] + bar.size[2] / 2).toBeCloseTo(s.position[2] + s.size[2] / 2);
       expect(bar.position[2]).toBeGreaterThan(tv.position[2]);
     },
   );
 
-  it.each(TV_SIZES)('keeps everything on the stand within its top (%i″)', (tvSize) => {
+  it.each(TV_SIZES)('keeps everything on or in the stand within its footprint (%i″)', (tvSize) => {
     const s = stand();
     for (const item of tvWallItems(ASHERS_ROOM, tvSize).filter((i) => i.type !== 'tv-stand')) {
       expect(item.position[0] - item.size[0] / 2).toBeGreaterThanOrEqual(s.position[0] - s.size[0] / 2);

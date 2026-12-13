@@ -1,17 +1,12 @@
-import { type Facing, inches, type ItemTypeId, type Item, itemBox } from '../editor';
+import { type Facing, inches, type ItemTypeId, type Item, itemBox, TV_STAND } from '../editor';
 import { type DrawnBox } from './mergedBoxes';
 import { type Box } from './roomBoxes';
 
-/** Gap around and between the stand's doors, so they read as separate doors. */
-const DOOR_GAP = 0.03;
-/** Thickness of each door, of the handle bar on its front, and of the stand's top slab (feet). */
-const DOOR_THICKNESS = 0.02;
-const HANDLE_THICKNESS = 0.01;
-const STAND_TOP = 0.05;
-/** Handle bar width and height, and how far it sits in from the door's inner edge. */
-const HANDLE_WIDTH = 0.03;
-const HANDLE_HEIGHT = 0.5;
-const HANDLE_INSET = 0.12;
+/** Gap around and between the stand's fronts, so the seams show, and each front's thickness (feet). */
+const FRONT_GAP = 0.02;
+const FRONT_THICKNESS = 0.02;
+/** How far the plinth under the cabinet's west end is set back from the front. */
+const PLINTH_SETBACK = inches(2);
 
 type Vec3 = Box['size'];
 
@@ -44,38 +39,34 @@ function part(item: Item, lateral: number, bottom: number, forward: number, size
 }
 
 /**
- * A stand: its body, a top slab over the whole footprint, the doors side by side on its front face,
- * and a handle bar on each door's inner edge. Everything lies within the Item's box; the doors and
- * handles are set into its front.
+ * The TV stand (`TV_STAND`): the near-black cabinet from the west end on a set-back plinth, its flat
+ * fronts side by side on its front, and the grey sleeve at the east end — top slab, end panel and
+ * bottom slab — around the open shelf. Everything lies within the Item's box.
  */
-export function standBoxes(
-  item: Item,
-  doorCount: number,
-): { body: Box; top: Box; doors: Box[]; handles: Box[] } {
+export function standBoxes(item: Item): { cabinet: Box; plinth: Box; fronts: Box[]; sleeve: Box[] } {
   const [width, height, depth] = item.size;
-  const doorWidth = (width - DOOR_GAP * (doorCount + 1)) / doorCount;
-  const doorHeight = height - STAND_TOP - 2 * DOOR_GAP;
-  const doorLateral = (i: number) => -width / 2 + DOOR_GAP + doorWidth / 2 + i * (doorWidth + DOOR_GAP);
-  const bodyDepth = depth - DOOR_THICKNESS - HANDLE_THICKNESS;
+  const { fronts, cabinetLength, cabinetDrop, slab, sleeveTopLength, sleeveBottomLength } = TV_STAND;
+  // A part running `from`–`to` feet along the stand from its west end (the Item's right, facing south).
+  const along = (from: number, to: number, bottom: number, forward: number, size: Vec3) =>
+    part(item, width / 2 - (from + to) / 2, bottom, forward, [to - from, size[1], size[2]]);
+  const cabinetHeight = height - cabinetDrop - slab;
+  const frontWidth = (cabinetLength - FRONT_GAP * (fronts + 1)) / fronts;
+  const frontFrom = (i: number) => FRONT_GAP + i * (frontWidth + FRONT_GAP);
   return {
-    body: part(item, 0, 0, -depth / 2 + bodyDepth / 2, [width, height - STAND_TOP, bodyDepth]),
-    top: part(item, 0, height - STAND_TOP, 0, [width, STAND_TOP, depth]),
-    doors: Array.from({ length: doorCount }, (_, i) =>
-      part(item, doorLateral(i), DOOR_GAP, depth / 2 - HANDLE_THICKNESS - DOOR_THICKNESS / 2, [
-        doorWidth,
-        doorHeight,
-        DOOR_THICKNESS,
+    cabinet: along(0, cabinetLength, slab, -FRONT_THICKNESS / 2, [0, cabinetHeight, depth - FRONT_THICKNESS]),
+    plinth: along(0, width - sleeveBottomLength, 0, -PLINTH_SETBACK / 2, [0, slab, depth - PLINTH_SETBACK]),
+    fronts: Array.from({ length: fronts }, (_, i) =>
+      along(frontFrom(i), frontFrom(i) + frontWidth, slab + FRONT_GAP, depth / 2 - FRONT_THICKNESS / 2, [
+        0,
+        cabinetHeight - 2 * FRONT_GAP,
+        FRONT_THICKNESS,
       ]),
     ),
-    handles: Array.from({ length: doorCount }, (_, i) =>
-      part(
-        item,
-        doorLateral(i) - Math.sign(doorLateral(i)) * (doorWidth / 2 - HANDLE_INSET),
-        DOOR_GAP + (doorHeight - HANDLE_HEIGHT) / 2,
-        depth / 2 - HANDLE_THICKNESS / 2,
-        [HANDLE_WIDTH, HANDLE_HEIGHT, HANDLE_THICKNESS],
-      ),
-    ),
+    sleeve: [
+      along(width - sleeveTopLength, width, height - slab, 0, [0, slab, depth]),
+      along(width - slab, width, slab, 0, [0, height - 2 * slab, depth]),
+      along(width - sleeveBottomLength, width, 0, 0, [0, slab, depth]),
+    ],
   };
 }
 
