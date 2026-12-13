@@ -436,7 +436,7 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Unit test: the chair model has texture coordinates.
 - Noticed, not fixed: the TV GLB has no texture coordinates either; it is small (about 2,100 vertices) and renders fine in CI.
 
-## [2026-12-13] test | Signature-trait tests for the TV, PS5 and chair models
+## [2026-12-13] chore | Signature-trait tests for the TV, PS5 and chair models
 
 - The box-built TV, PS5 and chair went with their geometry tests (a net drop of 11 test cases). Owner could not add the `gate-change` label, and asked to get `main` up to date.
 - Replaced them with checks on the real GLBs of the traits the sessions modelled: the TV's 48.4 in panel, two feet near its ends shaped as an upside-down V reaching about 4.5 in in front, panel held up on them; the PS5's white covers on both sides, black core, black stand under raised covers, glow at its back edge (so it faces north, which was only checked by eye before), the PS mark near the top of a cover; the chair being one mesh, its base about 0.7 m across and armrests on both sides.
