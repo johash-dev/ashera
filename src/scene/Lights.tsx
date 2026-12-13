@@ -105,6 +105,10 @@ function GlowCardMesh({ card, light }: { card: GlowCard; light: StripLight }) {
  * are drawn inside that Wall or the ceiling, so Cutaway hides them together.
  */
 export function GlowCards({ rig, surface }: { rig: readonly Light[]; surface: GlowSurface }) {
+  void rig;
+  void surface;
+  return null; // PROBE: no glow cards
+
   return (
     <>
       {rig.flatMap((light) =>
