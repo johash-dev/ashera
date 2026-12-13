@@ -59,6 +59,14 @@ export const LOOK = {
   tileLine: '#8a8d94',
   /** The one accent colour, shared with the Header (--accent in styles.css): small glowing details. */
   accent: '#7c5cff',
+  /** The warm amber (about 2000 K) of the planned LED strips (docs/specs/lighting-preview.md). */
+  accentAmber: '#ffa040',
+  /** Neutral white (6500 K): the TV's backlight. */
+  neutralWhite: '#f2f4ff',
+  /** Warm white (2700 K): the window lamp, the Beam uplight and the Slat wash. */
+  warmWhite: '#ffb46b',
+  /** The floor lamp's shade fabric when the lamp is off: off-white linen. */
+  lampShade: '#d9d3c6',
 } as const;
 
 /** Opacity of the floor-tile joints; faint on purpose. */
@@ -76,6 +84,19 @@ export const CEILING_LIGHT_INTENSITY = 30;
 /** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
 export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
+/**
+ * How strongly each LED strip's glow shows at 100 %: the opacity (0 to 1) of the soft glow cards it paints where it
+ * lands. Chosen for the look, not measured.
+ */
+export const TV_STAND_GLOW_INTENSITY = 0.6;
+export const TV_BACKLIGHT_INTENSITY = 0.3;
+export const MONITOR_GLOW_INTENSITY = 0.6;
+export const PEGBOARD_HALO_INTENSITY = 0.6;
+export const SOFA_GLOW_INTENSITY = 0.3;
+export const BEAM_UPLIGHT_INTENSITY = 0.35;
+export const SLAT_WASH_INTENSITY = 0.22;
+/** Strength (card opacity, 0 to 1) of the window lamp's glow on the floor and Wall: chosen for the look, not measured. */
+export const WINDOW_LAMP_INTENSITY = 0.5;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

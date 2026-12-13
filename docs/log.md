@@ -462,3 +462,49 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Six review rounds: every part rendered alone, then the whole beside each photo from the photo's angle, then in the app's own renderer; fixes between rounds (cover depth bug where the band was narrower than its corner, body height, vents through the top, slot placement, logo shape).
 - Signature-trait tests rewritten for the new traits (pinch, wide body with front bands, stand under covers starting above 0.6 in instead of 1 in, lights and ports on the front instead of a glow at the back).
 - Not done: no photo of the owner's own console. Stand is a 104 × 124 mm disc to stay within the Catalog width; the real one looks a little wider. The power button's spot is from one photo; no eject button, rear ports or rear vents. No View shows the PS5 clearly (it sits behind the chair), so it was checked in close-ups only.
+
+## [2026-12-13] feature | Lighting preview, slice 1: amber glow under the TV stand and a Lights panel
+
+- Spec: lighting-preview (slice 1, tracer bullet). The light rig gains a **strip** light; `tvStandGlow` places the amber (`LOOK.accentAmber`, `#ffa040`) `tv-stand-glow` under the floating stand from the stand Item's real position and size, hidden so only its glow shows on the floor and the Slat panel.
+- Each light now has a `maxIntensity` (what 100 % means) and an optional `label`. A new Lights panel (button bottom-right, works on phones) lists every labelled light with an on/off switch and a dimmer, through the existing `setLight` path; later slices only add lights. The rig's state moved from `SceneCanvas` to a `useLightRig` hook so the panel and the scene share it.
+- Drawn as one emissive bar plus one `rectAreaLight`: one more draw call and one more real-time light.
+- Not done in this slice: the other eight lights, ceiling dimmer, visual baselines (via the `update-snapshots` workflow). The Header does not yet fit a phone's width (View buttons run off the right edge); not touched here.
+
+## [2026-12-13] feature | TV backlight and a dimmable ceiling light
+
+- A neutral white (6500 K) bias light sits behind the TV panel and glows back onto the Slat panel round the TV's edges; placed from the TV Item, so it follows the TV. It never lights the screen. A strip light can now have an optional glow width (`spread`).
+- The ceiling light is named "Ceiling light", so the Lights panel has its switch and dimmer; it still starts at 100 %. Slice 2 of docs/specs/lighting-preview.md.
+
+## [2026-12-13] feature | Lighting preview, slice 3: amber glow behind the monitor and a halo round the pegboard
+
+- Spec: lighting-preview (slice 3, the desk wall). Two more amber (`LOOK.accentAmber`) strips in the light rig, `monitor-glow` ("Monitor glow") and `pegboard-halo` ("Pegboard halo"), each placed from its Item with `itemFrame` (`monitorGlow(monitor)`, `pegboardHalo(pegboard)`): hidden inside the Item near its back, level with its middle, as wide as it, facing the east Wall. Nothing lights the monitor's screen or the pegboard's front; they appear in the Lights panel by themselves.
+- A strip gains optional `spread` (glow width across it, ft) and `halo` (how far a soft glow on the Wall reaches past its ends). A strip with a `halo` also paints a glow card on the Wall behind it: a plane just off the Wall, as big as the Item plus 0.4 ft all round, in the strip's colour with an alpha map fading to nothing at its edges (made in code, no image), opacity following the on/dim state, so the halo fades out like a real LED strip. Its area light keeps only a small share (0.06) for the spill; area lights this close to a Wall otherwise give a crisp, projector-like patch. Brightness and card strength are chosen for the look, not measured. The pegboard stands flush against the Wall and its board is only 0.7 in deep, so the strip sits 0.3 in in front of the Wall to stay inside it.
+- Checked in the Right, Overview and Entrance Views: a soft amber frame on the east Wall round the pegboard and above the monitor, no bare bar shows.
+- Not done: the monitor sits behind the chair in most Views, so its glow mostly reads as the lower half of the pegboard's halo.
+
+## [2026-12-13] feature | Lighting preview, slice 4: amber glow behind the sofa and a floor lamp in the window corner
+
+- Spec: lighting-preview (slice 4). `sofa-glow`: an amber strip (`LOOK.accentAmber`) hidden inside the top of the sofa's back, running along all three seats (placed by `sofaGlow(sofa)` from the sofa Item's frame) and leaning up into the south wall, so the wall and the picture frames catch a warm wash.
+- `window-lamp`: a new light kind `lamp` (one shadowless point light inside a drum shade that glows softly) in warm white (`LOOK.warmWhite`, 2700 K), and a new Catalog Item, the floor lamp (about 5 ft, typical size, `placeholder`; code-built base and pole), placed on the floor in the window corner just north of the sofa's west end (`lampItems`). The Item rules (inside the Room, no overlap, Door swing) hold for it.
+- Costs: 3 more draw calls (base and pole, shade) and 2 more real-time lights (one area light, one point light).
+- Not done: visual baselines (via the `update-snapshots` workflow); the lamp's look is a plain placeholder, no product chosen; the amber wash fades before the top of the frames on a bright white wall; the other slices' lights.
+
+## [2026-12-13] feature | Lighting preview, slice 5: warm light over the Beams and grazing the Slat panel
+
+- Spec: lighting-preview (slice 5). Two warm white (`LOOK.warmWhite`, `#ffb46b`, 2700 K) lights in the rig, both in the Lights panel with no panel code: `beam-uplight` ("Beam uplight") and `slat-wash` ("Slat wash").
+- `beamUplight(room)` is one light with one line per Beam, placed from `room.config.ts` (the Beams' walls, drop and depth), hidden just inside each Beam's inner face under the ceiling and facing up, so a soft warm band shows on the ceiling beside it. `slatWash(room)` hides a strip at the ceiling line inside the north Slat panel's depth, facing down, so the ribs catch grazing light. Both stop short of the Beams' ends.
+- `StripLight` gained two optional things (other strips unchanged): `segments` (more lines sharing the one switch and dimmer) and `lightOnly` per line (no glowing bar). A first try drew the bars; Cutaway hides the near Walls' Beams but not the bars, which showed as bare orange lines across the overview, so these two draw only their light.
+- Four more real-time lights (three Beams, one wash); busiest View 72 draw calls (top-down). The ceiling band only shows where the ceiling is drawn (not in the overview or top-down Views, where Cutaway or the camera hides it); the slat wash shows in every View that shows the TV wall.
+- Not done: visual baselines (via the `update-snapshots` workflow); intensities are chosen by eye, not measured; the Beam depth is still a placeholder.
+
+## [2026-12-13] fix | Strips paint their glow instead of casting area lights
+
+- Cause: a real-time `rectAreaLight` per strip made CI's SwiftShader render (and phones) too slow: frames missed Playwright's 5 s polls and the light-switch tests failed.
+- Fix: strips cast no real-time light; each line carries `glow` cards (placement data in `lightRig.ts`) that `Lights` paints on the floor, Walls, Slat panel and ceiling. `spread`, `halo` and the spill light are gone; strip `intensity` is now glow opacity (0 to 1). Cutaway hides wall/ceiling cards with their surface.
+- Also: the dark square round the floor lamp was its contact shadow, sized from the lamp Item's wide shade footprint; the lamp now has none.
+
+## [2026-12-13] fix | The window lamp paints its light too, so CI can render the room
+
+- After the strips' area lights were replaced by glow cards, CI's `update-snapshots` run still could not settle the entrance and window Views. Two CI probes on throwaway branches: without the lamp's `pointLight` every View settled; without the glow cards (lamp light kept) it still failed. So the lamp's point light was the cost.
+- The lamp now casts no real-time light: a warm pool card on the floor round its foot (cut off at the Walls) and a fainter wash on its nearest Wall, plus the glowing shade. `glowCards(light)` lists any light's cards; the unit tests check every card of the rig (lamp included) lies on its surface inside the Room. The Beam uplight's ceiling band adds light instead of tinting (it looked brown).
+- Not done: the lamp's pool is fainter than the old point light's; judged on the Approval card.

@@ -5,6 +5,7 @@ import { boucleTexture } from './boucle';
 import { facingYaw, FEET_PER_METRE, type Models } from './models';
 import {
   deskBoxes,
+  floorLampBoxes,
   frameBoxes,
   headphonesBoxes,
   keyboardBoxes,
@@ -212,6 +213,12 @@ function ModelMesh({
   );
 }
 
+function FloorLampMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
+  const { base, pole } = useMemo(() => floorLampBoxes(item), [item]);
+  const parts = useMemo(() => [cylinderIn(base, 'y'), cylinderIn(pole, 'y')], [base, pole]);
+  return <MergedBoxes boxes={parts} material={materials.deviceBody} />;
+}
+
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { base, field, lines } = useMemo(() => rugBoxes(item), [item]);
   const baseBoxes = useMemo(() => [base], [base]);
@@ -247,6 +254,8 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
       return <MouseMeshes item={item} materials={materials} />;
     case 'sofa':
       return <ModelMesh item={item} geometry={models.sofa} material={materials.sofa} />;
+    case 'floor-lamp':
+      return <FloorLampMeshes item={item} materials={materials} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':

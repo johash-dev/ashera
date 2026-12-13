@@ -54,6 +54,11 @@ const FRONT: Record<Facing, readonly [number, number]> = {
   west: [-1, 0],
 };
 
+/** The way an Item's front points, as a unit vector (west�east, north�south). */
+export function frontDirection(facing: Facing): readonly [number, number] {
+  return FRONT[facing];
+}
+
 /**
  * The TV: its feet stand near its ends and reach past its screen, so an Item between them, wholly in front of
  * the screen, is clear of it.

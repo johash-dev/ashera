@@ -11,12 +11,12 @@ export interface ContactPatch {
 }
 
 /**
- * Soft patches under every Item that stands on the floor or the rug. They come from the Items' footprints alone, never
+ * Soft patches under every Item that stands on the floor or the rug. They come from the Items' footprints alone (not the floor lamp's: its footprint is its wide shade, high above a small round base), never
  * from a light, so they are not baked light.
  */
 export function contactPatches(items: readonly Item[]): ContactPatch[] {
   return items
-    .filter((item) => item.type !== 'rug')
+    .filter((item) => item.type !== 'rug' && item.type !== 'floor-lamp')
     .flatMap((item) => {
       const { position, size } = itemBox(item);
       const underside = position[1] - size[1] / 2;

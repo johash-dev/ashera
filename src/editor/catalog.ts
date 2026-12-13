@@ -13,6 +13,7 @@ export type ItemTypeId =
   | 'mouse'
   | 'gaming-chair'
   | 'sofa'
+  | 'floor-lamp'
   | 'rug'
   | 'pegboard'
   | 'headphones'
@@ -108,6 +109,12 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
     size: [3 * 1.9, 2.5, 3], // owner's photo: three armless bouclé seats, about 1.9 ft each (docs/specs/boucle-sofa.md)
     placeholder: true,
   },
+  'floor-lamp': {
+    id: 'floor-lamp',
+    name: 'Floor lamp',
+    size: [inches(15), 5, inches(15)], // typical slim floor lamp, about 5 ft tall with a 15 in shade; no product chosen yet
+    placeholder: true,
+  },
   rug: {
     id: 'rug',
     name: 'Rug',
@@ -156,6 +163,15 @@ export const TV_STAND = {
   /** Lengths of the sleeve's top and bottom slabs, from the east end. */
   sleeveTopLength: 3.5,
   sleeveBottomLength: 5.6,
+  placeholder: true,
+} as const;
+
+/** The floor lamp's parts (typical slim lamp, no product chosen yet): a round base, a thin pole and a drum shade at the top. */
+export const FLOOR_LAMP = {
+  baseRadius: inches(4.5),
+  baseHeight: inches(0.8),
+  poleRadius: inches(0.4),
+  shadeHeight: inches(11),
   placeholder: true,
 } as const;
 

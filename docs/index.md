@@ -45,6 +45,7 @@ One per feature, from [the template](specs/_template.md).
 - [phones-and-public-site](specs/phones-and-public-site.md) — PC, phone and tablet browsers; the Twin published at johash-dev.github.io/ashera on every merge
 
 - [photoreal-pass](specs/photoreal-pass.md) — draft, Phase 3: game-engine diorama look (live light rig, soft shadows, glow, bevels), not photoreal
+- [lighting-preview](specs/lighting-preview.md) — Phase 3: nine planned lights (amber strips, TV backlight, Beam uplight, lamp, Slat wash, ceiling dimmer) with a Lights panel
 
 ## History
 

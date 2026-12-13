@@ -1,4 +1,4 @@
-import { type Facing, inches, type Item, itemBox, TV_STAND } from '../editor';
+import { type Facing, FLOOR_LAMP, inches, type Item, itemBox, TV_STAND } from '../editor';
 import { type Box } from './roomBoxes';
 
 /** Gap around and between the stand's fronts, so the seams show, and each front's thickness (feet). */
@@ -447,5 +447,21 @@ export function rugBoxes(item: Item): { base: Box; field: Box; lines: Box[] } {
         size: [RUG_LINE, RUG_LAYER, alongZ],
       })),
     ],
+  };
+}
+
+/**
+ * A floor lamp without its shade (the lamp light draws that, glowing): a round base and a thin pole
+ * rising to the shade, both drawn as cylinders.
+ */
+export function floorLampBoxes(item: Item): { base: Box; pole: Box } {
+  const { baseRadius, baseHeight, poleRadius, shadeHeight } = FLOOR_LAMP;
+  return {
+    base: part(item, 0, 0, 0, [2 * baseRadius, baseHeight, 2 * baseRadius]),
+    pole: part(item, 0, baseHeight, 0, [
+      2 * poleRadius,
+      item.size[1] - shadeHeight - baseHeight,
+      2 * poleRadius,
+    ]),
   };
 }
