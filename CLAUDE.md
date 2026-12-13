@@ -30,7 +30,7 @@ Stylized dark 3D digital twin of Asher's gaming room: React + TypeScript + Vite 
 The owner designs; you do the engineering (docs/adr/0004-owner-approval-model.md). Ask the owner only for intent, the look, one-way doors, real-world facts and gate changes — never "review?", "commit?", "push?", "run the workflow?", "merge?".
 
 Feature: `/grill` → `/spec` (owner approves) → `/ship` per slice: implement → review → fix → PR → CI → Approval card → owner says "looks good" → you merge and start the next slice. First slice = tracer bullet.
-"What's next?": `/next`. Bug: `/diagnose`. Docs drift: `/docs-check`.
+"What's next?": `/next`. See the room, then pick: `/open`. Bug: `/diagnose`. Docs drift: `/docs-check`.
 
 - Never commit to `main`; branch `feat/…`, `fix/…`, `docs/…` or `chore/…`, conventional commits, PR to `main`.
 - One-way doors (saved-layout schema, device control, new dependencies, coordinate system) need an ADR in `docs/adr/` and the owner's explicit approval.
