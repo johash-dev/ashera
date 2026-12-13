@@ -365,3 +365,13 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
 - Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-13] feature | TV console: the stand redrawn as Asher's bought console
+
+- Owner shared a photo of the console he bought. Grill: same size and place as before (8 × 1.5 × 1 ft, hung 6 in off the floor, centred), only the design changes; TV at the west (left) end so the gaming chair does not block the view from the sofa. Spec `docs/specs/tv-console.md`, one slice.
+- The stand is now a near-black cabinet (5.8 ft from the west end, top 1¼ in below the stand's top) with three flat handle-less fronts, a set-back plinth under its west end, and a mid-grey sleeve at the east end: top slab (3.5 ft), end panel and bottom slab (5.6 ft) around an open shelf (`TV_STAND` in the Catalog; proportions estimated from the photo, `placeholder`). The old two doors and handles are gone.
+- TV: west edge 3 in from the stand's west end, standing on the cabinet top (1¼ in lower than before). Soundbar centred in front of it. PS5 upright, centred in the open shelf (owner's default, not objected to).
+- Items within the TV stand's footprint rest on or stand in it, so they no longer count as intersecting it (`itemsIntersect`; an Item reaching past its footprint still does).
+- With the 65″ TV its feet stand on the cabinet; only the screen's east end reaches over the grey top, above it.
+- Desk and rug unchanged (the stand's front did not move). No new Room measurements, so no new "Measured values" rows. Overview draw calls 70 (unchanged).
+- Noticed, not fixed: a local `npm run verify` fails at lint because another session's worktree (`.claude/worktrees/wall-rack`) gives ESLint two candidate project roots, and untracked `.agents/` and `.claude/skills/threejs-*` fail Prettier; each check was run on the project's own folders instead.
