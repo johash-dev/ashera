@@ -42,7 +42,7 @@ test('all five fittings are drawn', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.__ASHERA__?.fittings)).toBe(5);
 });
 
-test('the TV stand is drawn at its real size, hung on the TV wall, with the 55″ TV, PS5 and soundbar on it', async ({
+test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV and soundbar at its west end, the PS5 in its shelf', async ({
   page,
 }) => {
   await openView(page, 'overview');
@@ -73,9 +73,15 @@ test('the TV stand is drawn at its real size, hung on the TV wall, with the 55�
     position: [0, 1.25, -3.9375], // back on the ¾ in Slat panel face
     facing: 'south',
   });
-  expect(items?.[1]?.size[0]).toBeCloseTo(48.4 / 12);
-  expect(items?.[2]?.size[1]).toBeCloseTo(14.1 / 12); // PS5 upright
-  expect(items?.[3]?.size[0]).toBe(2.5); // soundbar
+  const [, tv, ps5, soundbar] = items ?? [];
+  expect(tv?.size[0]).toBeCloseTo(48.4 / 12);
+  expect((tv?.position[0] ?? 0) - (tv?.size[0] ?? 0) / 2).toBeCloseTo(-4 + 3 / 12); // 3 in from the stand's west end
+  expect(soundbar?.size[0]).toBe(2.5);
+  expect(soundbar?.position[0]).toBeCloseTo(tv?.position[0] ?? NaN); // centred in front of the TV
+  expect(ps5?.size[1]).toBeCloseTo(14.1 / 12); // PS5 upright
+  // In the open shelf: between the cabinet (5.8 ft from the west end) and the 1 in end panel, on the bottom slab.
+  expect(ps5?.position[0]).toBeCloseTo((-4 + 5.8 + 4 - 1 / 12) / 2);
+  expect((ps5?.position[1] ?? 0) - (ps5?.size[1] ?? 0) / 2).toBeCloseTo(0.5 + 1 / 12);
   expect(await page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(55);
 });
 
