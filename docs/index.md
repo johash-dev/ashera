@@ -28,6 +28,7 @@ Only for hard-to-reverse, surprising decisions with a real trade-off.
 - [0002 — Layouts in browser storage with JSON export](adr/0002-layouts-in-browser-storage.md)
 - [0003 — No backend until a phase needs one](adr/0003-no-backend-until-needed.md)
 - [0004 — The owner approves intent and the look; the agent does the engineering](adr/0004-owner-approval-model.md)
+- [0006 — Public site on GitHub Pages, phones and tablets supported](adr/0006-public-site-and-phones.md)
 
 ## Specs
 
@@ -41,6 +42,7 @@ One per feature, from [the template](specs/_template.md).
 - [real-colours](specs/real-colours.md) — real room colours: white floor and walls, grey PC wall, black desk and TV, charcoal sofa
 - [tv-console](specs/tv-console.md) — the TV stand redrawn as Asher's bought console (dark three-front cabinet, raised grey end with open shelf), TV at its left end, PS5 in the shelf
 - [boucle-sofa](specs/boucle-sofa.md) — three armless black bouclé seats on the south wall, built like the owner's photo
+- [phones-and-public-site](specs/phones-and-public-site.md) — PC, phone and tablet browsers; the Twin published at johash-dev.github.io/ashera on every merge
 
 - [photoreal-pass](specs/photoreal-pass.md) — draft, Phase 3: game-engine diorama look (live light rig, soft shadows, glow, bevels), not photoreal
 

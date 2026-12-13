@@ -1,6 +1,6 @@
 # ASHERA
 
-Stylized dark 3D digital twin of Asher's gaming room: React + TypeScript + Vite + React Three Fiber. PC browser only. Solo project, long-lived code — keep it clean; the codebase is the example you will follow.
+Stylized dark 3D digital twin of Asher's gaming room: React + TypeScript + Vite + React Three Fiber. PC, phone and tablet browsers; public at johash-dev.github.io/ashera (ADR 0006). Solo project, long-lived code — keep it clean; the codebase is the example you will follow.
 
 ## Commands
 
