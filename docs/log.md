@@ -375,3 +375,8 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - With the 65″ TV its feet stand on the cabinet; only the screen's east end reaches over the grey top, above it.
 - Desk and rug unchanged (the stand's front did not move). No new Room measurements, so no new "Measured values" rows. Overview draw calls 70 (unchanged).
 - Noticed, not fixed: a local `npm run verify` fails at lint because another session's worktree (`.claude/worktrees/wall-rack`) gives ESLint two candidate project roots, and untracked `.agents/` and `.claude/skills/threejs-*` fail Prettier; each check was run on the project's own folders instead.
+
+## [2026-12-13] decision | Likeness rule for real objects
+
+- The owner said Items keep coming out generic rather than like the real thing. New rule (CLAUDE.md "Likeness", wired into `/implement` steps 3 and 7): before building an Item modelled on a real object, list its 4–6 signature traits and rough measurements from the owner's photo and have the owner confirm them; before showing it, render it from the photo's angle beside the photo and adjust until every trait matches. The side-by-side image goes on the Approval card.
+- Considered and not adopted: a generic "no plain shapes, always detailed textures or ready-made models" rule. It clashes with the stylised look and doesn't fix proportions, which is where likeness comes from. Ready-made models stay a case-by-case one-way door.
