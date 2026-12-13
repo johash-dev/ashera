@@ -447,3 +447,8 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - GitHub Pages switched on for the repository (publish from a workflow), with the owner's OK.
 - Slice 1: `.github/workflows/pages.yml` builds with `--base=/ashera/` on every push to `main` and publishes; `scripts/pages-check.mjs` (unit-tested) fails the publish if a script, style or model would load from outside `/ashera/`. Confirmed it fails for a build without the base.
 - Noticed: on Windows Git Bash, `--base=/ashera/` is rewritten to a Windows path unless `MSYS_NO_PATHCONV=1` is set; the workflow runs on Linux, so it is unaffected.
+## [2026-12-13] chore | No more `gate-change` label: protected changes go on the Approval card
+
+- Owner: the label blocked every PR that touched a check (it held up the public-site PR), and they want as few clicks as possible. Agreed: drop the label, list the changes instead; keep "looks good" per slice.
+- `scripts/integrity-check.mjs` no longer fails; it lists protected changes (skipped/focused tests, fewer tests, touched gate files) as warnings on the PR. The ship skill puts them on the Approval card under "Protected changes". CI no longer re-runs on label changes. ADR 0004, CLAUDE.md and testing.md updated.
+- Left alone: git-guard still blocks the agent from adding a `gate-change` label (now unused), and the "looks good" merge guard; both are safety hooks on the agent's own actions, which the agent doesn't loosen.

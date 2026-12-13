@@ -37,7 +37,7 @@ Feature: `/grill` → `/spec` (owner approves) → `/ship` per slice: implement 
 - After any feature, bug fix or decision, append an entry to `docs/log.md`.
 - Likeness: any Item modelled on a real object is built to look like _that_ object, not a generic one. Before building, list its 4–6 signature traits and rough measurements, taken from the owner's photo, and have the owner confirm them in plain words. Before showing the owner, render it from the photo's angle and set it beside the photo; keep adjusting until every trait matches. If there's no photo, ask for one.
 - Visual changes: before/after screenshots of every View (`node scripts/screenshots.mjs`) go on the owner's Approval card. Baselines update only via the `update-snapshots` workflow artifact, committed by you (`docs/testing.md`).
-- Never weaken a gate (tests, thresholds, `verify`, workflows, hooks, settings) without the owner: CI's integrity check fails unless the owner adds the `gate-change` label.
+- Gates (tests, thresholds, `verify`, workflows, hooks, settings) change only when a slice needs it; CI's integrity check lists every such change and it goes on the owner's Approval card under "Protected changes".
 
 ## Topic docs
 
