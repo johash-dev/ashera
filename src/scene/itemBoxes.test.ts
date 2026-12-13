@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM } from '../room';
-import { type Item, starterArrangement } from '../editor';
+import { inches, type Item, starterArrangement } from '../editor';
 import {
   chairBoxes,
   deskBoxes,
@@ -13,7 +13,6 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
-  sofaArmSides,
   sofaBoxes,
   soundbarBoxes,
   standBoxes,
@@ -318,39 +317,6 @@ function itemBoxSize(item: Item): Box['size'] {
   return item.facing === 'east' || item.facing === 'west' ? [depth, height, width] : item.size;
 }
 
-describe('sofaArmSides', () => {
-  const armCentres = (choice: 'compact' | 'l') =>
-    starterArrangement(ASHERS_ROOM, 55, choice)
-      .filter((item) => item.type.startsWith('sofa'))
-      .map((item) => ({
-        item,
-        arms: sofaBoxes(item, sofaArmSides(item.type)).arms,
-      }));
-
-  it('puts arms at both ends of the compact sofa', () => {
-    const compact = armCentres('compact')[0];
-    if (!compact) throw new Error('no compact sofa');
-    const { item, arms } = compact;
-    expect(arms).toHaveLength(2);
-    expect(Math.min(...arms.map((a) => a.position[0]))).toBeLessThan(item.position[0]);
-    expect(Math.max(...arms.map((a) => a.position[0]))).toBeGreaterThan(item.position[0]);
-  });
-
-  it('puts the L’s long-side arm at its east end, away from the corner', () => {
-    const long = armCentres('l').find(({ item }) => item.type === 'sofa-l-long');
-    if (!long) throw new Error('no long side');
-    expect(long.arms).toHaveLength(1);
-    expect(long.arms[0]?.position[0]).toBeGreaterThan(long.item.position[0]);
-  });
-
-  it('puts the L’s short-side arm at its north end, away from the corner', () => {
-    const short = armCentres('l').find(({ item }) => item.type === 'sofa-l-short');
-    if (!short) throw new Error('no short side');
-    expect(short.arms).toHaveLength(1);
-    expect(short.arms[0]?.position[2]).toBeLessThan(short.item.position[2]);
-  });
-});
-
 describe('sofaBoxes', () => {
   // The compact sofa on the south wall, facing north: its back is on the south side.
   const SOFA: Item = {
@@ -361,102 +327,17 @@ describe('sofaBoxes', () => {
     facing: 'north',
   };
   const box = { position: SOFA.position, size: SOFA.size };
-  const BOTH_ARMS = [-1, 1] as const;
-
-  it('keeps every part within the Item box, the back reaching its full height', () => {
-    const { base, back, arms, cushions } = sofaBoxes(SOFA, BOTH_ARMS);
-    for (const part of [base, back, ...arms, ...cushions]) expect(within(part, box)).toBe(true);
-    expect(back.position[1] + back.size[1] / 2).toBeCloseTo(2.5);
-  });
-
-  it('puts the back behind the cushions (south), between the arms, and the arms lower than the back', () => {
-    const { back, arms, cushions } = sofaBoxes(SOFA, BOTH_ARMS);
-    for (const cushion of cushions) expect(back.position[2]).toBeGreaterThan(cushion.position[2]);
-    for (const arm of arms)
-      expect(arm.position[1] + arm.size[1] / 2).toBeLessThan(back.position[1] + back.size[1] / 2);
-    const [left, right] = arms;
-    if (!left || !right) throw new Error('expected two arms');
-    expect(left.position[0]).toBeLessThan(back.position[0]);
-    expect(right.position[0]).toBeGreaterThan(back.position[0]);
-  });
-
-  it('sits two cushions side by side on the base, between the arms', () => {
-    const { base, arms, cushions } = sofaBoxes(SOFA, BOTH_ARMS);
-    expect(cushions).toHaveLength(2);
-    for (const cushion of cushions) {
-      expect(cushion.position[1] - cushion.size[1] / 2).toBeCloseTo(base.position[1] + base.size[1] / 2);
-    }
-    const [left, right] = arms;
-    const [c1, c2] = cushions;
-    if (!left || !right || !c1 || !c2) throw new Error('expected two arms and two cushions');
-    const west = Math.min(c1.position[0], c2.position[0]) - c1.size[0] / 2;
-    expect(west).toBeGreaterThanOrEqual(left.position[0] + left.size[0] / 2 - 1e-9);
-  });
-
-  it('with one arm, puts it at that end and widens the seat to the other', () => {
-    const left = sofaBoxes(SOFA, [-1]);
-    const both = sofaBoxes(SOFA, BOTH_ARMS);
-    expect(left.arms).toHaveLength(1);
-    expect(left.back.size[0]).toBeGreaterThan(both.back.size[0]);
-    for (const part of [left.base, left.back, ...left.arms, ...left.cushions])
-      expect(within(part, box)).toBe(true);
-  });
-
-  it('keeps the feet and back cushions within the Item box too, for every arm arrangement', () => {
-    for (const arms of [BOTH_ARMS, [-1], [1], []] as const) {
-      const { backCushions, feet } = sofaBoxes(SOFA, arms);
-      for (const part of [...backCushions, ...feet]) expect(within(part, box)).toBe(true);
-    }
-  });
-
-  it('stands the base on four feet in its corners, from the floor to the base’s underside', () => {
-    const { base, feet } = sofaBoxes(SOFA, BOTH_ARMS);
-    expect(feet).toHaveLength(4);
-    for (const foot of feet) {
-      expect(foot.position[1] - foot.size[1] / 2).toBeCloseTo(0);
-      expect(foot.position[1] + foot.size[1] / 2).toBeCloseTo(base.position[1] - base.size[1] / 2);
-    }
-    expect(new Set(feet.map((foot) => `${foot.position[0]},${foot.position[2]}`)).size).toBe(4);
-  });
-
-  it('puts a back cushion in front of the back frame (north) behind each seat cushion, rising above the arms', () => {
-    const { back, arms, cushions, backCushions } = sofaBoxes(SOFA, BOTH_ARMS);
-    expect(backCushions).toHaveLength(cushions.length);
-    // The test sofa faces north, so its back is on the south side and the cushions lie to the north of it.
-    backCushions.forEach((backCushion, i) => {
-      const seat = cushions[i];
-      if (!seat) throw new Error('expected a seat cushion');
-      expect(backCushion.position[0]).toBeCloseTo(seat.position[0]);
-      expect(backCushion.size[0]).toBeCloseTo(seat.size[0]);
-      expect(backCushion.position[2]).toBeLessThan(back.position[2]); // north of the frame
-      expect(backCushion.position[2]).toBeGreaterThan(seat.position[2] + seat.size[2] / 2 - 1e-9); // behind the seat
-      for (const arm of arms)
-        expect(backCushion.position[1] + backCushion.size[1] / 2).toBeGreaterThan(
-          arm.position[1] + arm.size[1] / 2,
-        );
-    });
-  });
-
-  it('keeps the back cushions clear of the back frame and the seat cushions, so no faces overlap', () => {
-    const { back, cushions, backCushions } = sofaBoxes(SOFA, BOTH_ARMS);
-    const [cushion] = backCushions;
-    const [seat] = cushions;
-    if (!cushion || !seat) throw new Error('expected cushions');
-    // South face of the back cushion meets the frame's north face; its north face meets the seat's south face.
-    expect(cushion.position[2] + cushion.size[2] / 2).toBeCloseTo(back.position[2] - back.size[2] / 2);
-    expect(cushion.position[2] - cushion.size[2] / 2).toBeCloseTo(seat.position[2] + seat.size[2] / 2);
-  });
+  const top = (part: Box) => part.position[1] + part.size[1] / 2;
+  const bottom = (part: Box) => part.position[1] - part.size[1] / 2;
+  const sofaPieces = (choice: 'compact' | 'l') =>
+    starterArrangement(ASHERS_ROOM, 55, choice).filter((item) => item.type.startsWith('sofa'));
 
   it('keeps every part within the Item box for each sofa of both arrangements, as the editor places them', () => {
     for (const choice of ['compact', 'l'] as const) {
-      for (const item of starterArrangement(ASHERS_ROOM, 55, choice).filter((i) =>
-        i.type.startsWith('sofa'),
-      )) {
-        const { base, back, arms, cushions, backCushions, feet } = sofaBoxes(item, sofaArmSides(item.type));
+      for (const item of sofaPieces(choice)) {
+        const { plinth, seats, backs } = sofaBoxes(item);
         const itemBox = { position: item.position, size: itemBoxSize(item) };
-        for (const part of [base, back, ...arms, ...cushions, ...backCushions, ...feet]) {
-          expect(within(part, itemBox)).toBe(true);
-        }
+        for (const part of [plinth, ...seats, ...backs]) expect(within(part, itemBox)).toBe(true);
       }
     }
   });
@@ -464,29 +345,66 @@ describe('sofaBoxes', () => {
   it('keeps every part within the Item box whichever way the sofa faces', () => {
     for (const facing of ['north', 'south', 'east', 'west'] as const) {
       const item: Item = { ...SOFA, facing };
-      const { base, back, arms, cushions, backCushions, feet } = sofaBoxes(item, BOTH_ARMS);
+      const { plinth, seats, backs } = sofaBoxes(item);
       const itemBox = { position: item.position, size: itemBoxSize(item) };
-      for (const part of [base, back, ...arms, ...cushions, ...backCushions, ...feet]) {
-        expect(within(part, itemBox)).toBe(true);
-      }
+      for (const part of [plinth, ...seats, ...backs]) expect(within(part, itemBox)).toBe(true);
     }
   });
 
-  it('stays within a part budget: a piece is at most 20 boxes however wide', () => {
-    const { base, back, arms, cushions, backCushions, feet } = sofaBoxes(SOFA, BOTH_ARMS);
-    expect([base, back, ...arms, ...cushions, ...backCushions, ...feet].length).toBeLessThanOrEqual(20);
-  });
-
-  it('rounds the cushions and arms into soft puffy forms, rounder than the default edge', () => {
-    const { cushions, backCushions, arms } = sofaBoxes(SOFA, BOTH_ARMS);
-    for (const soft of [...cushions, ...backCushions, ...arms]) {
-      expect(soft.radius).toBeGreaterThan(0.1);
+  it('has no arms: a row of channels spans the full width, one roll wide each with a slim groove between', () => {
+    const { seats } = sofaBoxes(SOFA);
+    expect(seats).toHaveLength(6);
+    const west = Math.min(...seats.map((s) => s.position[0] - s.size[0] / 2));
+    const east = Math.max(...seats.map((s) => s.position[0] + s.size[0] / 2));
+    expect(west).toBeCloseTo(box.position[0] - box.size[0] / 2);
+    expect(east).toBeCloseTo(box.position[0] + box.size[0] / 2);
+    const xs = seats.map((s) => s.position[0]).sort((a, b) => a - b);
+    for (let i = 1; i < xs.length; i++) {
+      const gap = (xs[i] ?? 0) - (xs[i - 1] ?? 0) - (seats[0]?.size[0] ?? 0);
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(inches(1));
     }
   });
 
-  it('gives a narrow seat one cushion', () => {
-    const narrow: Item = { ...SOFA, size: [2, 2.5, 3] };
-    expect(sofaBoxes(narrow, [-1]).cushions).toHaveLength(1);
+  it('gives the L’s 2 ft short side two channels', () => {
+    const short = sofaPieces('l').find((item) => item.type === 'sofa-l-short');
+    if (!short) throw new Error('no short side');
+    expect(sofaBoxes(short).seats).toHaveLength(2);
+  });
+
+  it('pairs each seat roll with a full-height back roll behind it (south), meeting it face to face', () => {
+    const { seats, backs } = sofaBoxes(SOFA);
+    expect(backs).toHaveLength(seats.length);
+    backs.forEach((back, i) => {
+      const seat = seats[i];
+      if (!seat) throw new Error('expected a seat roll');
+      expect(back.position[0]).toBeCloseTo(seat.position[0]);
+      expect(back.size[0]).toBeCloseTo(seat.size[0]);
+      expect(top(back)).toBeCloseTo(top(box));
+      expect(top(seat)).toBeLessThan(top(back));
+      expect(back.position[2] + back.size[2] / 2).toBeCloseTo(box.position[2] + box.size[2] / 2); // against the wall
+      expect(back.position[2] - back.size[2] / 2).toBeCloseTo(seat.position[2] + seat.size[2] / 2);
+      expect(seat.position[2] - seat.size[2] / 2).toBeCloseTo(box.position[2] - box.size[2] / 2); // reaches the front
+    });
+  });
+
+  it('sits the rolls on a plinth set in from every side, so they seem to rest on the floor', () => {
+    const { plinth, seats, backs } = sofaBoxes(SOFA);
+    expect(bottom(plinth)).toBeCloseTo(bottom(box));
+    for (const roll of [...seats, ...backs]) expect(bottom(roll)).toBeCloseTo(top(plinth));
+    expect(plinth.size[0]).toBeLessThan(box.size[0]);
+    expect(plinth.size[2]).toBeLessThan(box.size[2]);
+    expect(top(plinth) - bottom(box)).toBeLessThan(inches(3));
+  });
+
+  it('rounds every roll into a fat pillow, much rounder than the default edge', () => {
+    const { seats, backs } = sofaBoxes(SOFA);
+    for (const roll of [...seats, ...backs]) expect(roll.radius).toBeGreaterThan(inches(4));
+  });
+
+  it('stays within a part budget: a piece is at most 20 boxes', () => {
+    const { plinth, seats, backs } = sofaBoxes(SOFA);
+    expect([plinth, ...seats, ...backs].length).toBeLessThanOrEqual(20);
   });
 });
 

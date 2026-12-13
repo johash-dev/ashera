@@ -13,7 +13,6 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
-  sofaArmSides,
   sofaBoxes,
   soundbarBoxes,
   standBoxes,
@@ -263,16 +262,12 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
 }
 
 function SofaMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { base, back, arms, cushions, backCushions, feet } = useMemo(
-    () => sofaBoxes(item, sofaArmSides(item.type)),
-    [item],
-  );
-  const frame = useMemo(() => [base, back, ...arms, ...feet], [base, back, arms, feet]);
-  const soft = useMemo(() => [...cushions, ...backCushions], [cushions, backCushions]);
+  const { plinth, seats, backs } = useMemo(() => sofaBoxes(item), [item]);
+  const frame = useMemo(() => [plinth, ...backs], [plinth, backs]);
   return (
     <>
       <MergedBoxes boxes={frame} material={materials.sofaFrame} />
-      <MergedBoxes boxes={soft} material={materials.sofaCushion} />
+      <MergedBoxes boxes={seats} material={materials.sofaCushion} />
     </>
   );
 }

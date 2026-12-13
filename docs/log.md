@@ -365,3 +365,8 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
 - Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-13] feature | Sofa redrawn channel-tufted, from the owner's reference photo
+
+- Both sofas (compact and the L's two sides) are now armless rows of fat rounded rolls, about 11 in each: a seat roll in front of a full-height back roll per channel, on a plinth set in underneath. Sizes, placement and colours unchanged (back rolls and plinth in the frame grey, seat rolls in the lighter cushion grey).
+- Owner asked for this design directly; inspiration photo shared in chat, not stored in `docs/reference/`.
