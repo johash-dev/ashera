@@ -140,6 +140,25 @@ test('three frames hang on the south wall above the sofa, in the same spot with 
   expect(await framesOnPage(page)).toEqual(compact);
 });
 
+test('the air conditioner hangs high in the window corner of the south wall, clear of every Item', async ({
+  page,
+}) => {
+  for (const sofa of ['compact', 'l']) {
+    await page.goto(`/?view=left&sofa=${sofa}`);
+    await page.waitForFunction(() => window.__ASHERA__?.ready === true);
+    await expect.poll(() => page.evaluate(() => window.__ASHERA__?.airConditioner.itemsClear)).toBe(true);
+    const unit = await page.evaluate(() => window.__ASHERA__?.airConditioner);
+    const [x = 0, y = 0, z = 0] = unit?.position ?? [];
+    const [width = 0, height = 0, depth = 0] = unit?.size ?? [];
+    // 3 × 1 ft × 8 in, west end 6 in from the window wall (x = -5), 7½–8½ ft up, back on the south wall (z = 4.5).
+    expect(x - width / 2).toBeCloseTo(-4.5);
+    expect(width).toBeCloseTo(3);
+    expect(y - height / 2).toBeCloseTo(7.5);
+    expect(y + height / 2).toBeCloseTo(8.5);
+    expect(z + depth / 2).toBeCloseTo(4.5);
+  }
+});
+
 const tvWidth = (page: Page) =>
   page.evaluate(
     () => window.__ASHERA__?.items.find((item) => item.type === 'tv-55' || item.type === 'tv-65')?.size[0],

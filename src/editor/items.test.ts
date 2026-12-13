@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM } from '../room';
-import { clearOfDoorSwing, type Item, itemBox, itemsIntersect } from './items';
+import { clearOfAirConditioner, clearOfDoorSwing, type Item, itemBox, itemsIntersect } from './items';
 
 const item = (position: Item['position'], size: Item['size'], facing: Item['facing'] = 'south'): Item => ({
   id: 'a',
@@ -67,5 +67,17 @@ describe('clearOfDoorSwing', () => {
     // Centred about 1.9 ft north of the swing's edge, 4 ft wide: facing south it stays clear, facing west it reaches in.
     expect(clearOfDoorSwing(ASHERS_ROOM, at(4.5, -0.5, [4, 1, 1], 'south'))).toBe(true);
     expect(clearOfDoorSwing(ASHERS_ROOM, at(4.5, -0.5, [4, 1, 1], 'west'))).toBe(false);
+  });
+});
+
+describe('clearOfAirConditioner', () => {
+  // The unit hangs 7½–8½ ft up on the south wall, x -4.5 to -1.5, 8 in deep (z 3.83 to 4.5).
+  it('rejects an Item hung where the unit is', () => {
+    expect(clearOfAirConditioner(ASHERS_ROOM, item([-3, 8, 4.4], [1, 1, 1 / 12], 'north'))).toBe(false);
+  });
+
+  it('accepts an Item hung on the same Wall below the unit, or one that only touches it', () => {
+    expect(clearOfAirConditioner(ASHERS_ROOM, item([-3, 5.5, 4.4], [4, 1, 1 / 12], 'north'))).toBe(true);
+    expect(clearOfAirConditioner(ASHERS_ROOM, item([-3, 7, 4.4], [1, 1, 1 / 12], 'north'))).toBe(true);
   });
 });

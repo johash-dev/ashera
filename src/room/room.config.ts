@@ -120,4 +120,12 @@ export const ASHERS_ROOM: Room = {
       placeholder: true,
     },
   ],
+  // A typical split unit until the real model is known; place agreed with the owner 2026-12-13.
+  airConditioner: {
+    wall: 'south',
+    offset: 6.5, // from the south-east corner, so its west end is 6 in from the window wall (10 − 3 − 0.5)
+    bottom: 7.5, // top 6 in below the Beam underside (9 ft)
+    size: [3, 1, 8 / 12], // 3 ft wide × 1 ft tall × 8 in deep
+    placeholder: true,
+  },
 };

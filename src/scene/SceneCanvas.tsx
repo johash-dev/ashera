@@ -2,8 +2,8 @@ import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Vector3 } from 'three';
-import { type Item, type SofaChoice, type TvSize } from '../editor';
-import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
+import { clearOfAirConditioner, type Item, type SofaChoice, type TvSize } from '../editor';
+import { airConditionerBox, DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
 import { ContactShadows } from './ContactShadows';
 import { Items } from './Items';
 import { RoomShell } from './RoomShell';
@@ -103,6 +103,7 @@ export function SceneCanvas({
       },
       beams: room.beams.walls,
       door: { openAngleDeg: DOOR_OPEN_ANGLE_DEG },
+      airConditioner: { ...airConditionerBox(room), itemsClear: null },
       items: [],
       tvSize: null,
       sofa: null,
@@ -129,7 +130,16 @@ export function SceneCanvas({
       ),
     [rig],
   );
-  useEffect(() => reportItems(items, tvSize, sofa), [room, items, tvSize, sofa]);
+  useEffect(
+    () =>
+      reportItems(
+        items,
+        tvSize,
+        sofa,
+        items.every((item) => clearOfAirConditioner(room, item)),
+      ),
+    [room, items, tvSize, sofa],
+  );
   useEffect(() => reportView(view.id), [view]);
 
   return (

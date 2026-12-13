@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ASHERS_ROOM } from '../room';
+import { airConditionerBox, ASHERS_ROOM } from '../room';
 import {
+  airConditionerBoxes,
   beamBox,
   type Box,
   doorFrameBoxes,
@@ -155,6 +156,49 @@ describe('windowBoxes', () => {
     expect(rounded([windowBoxes(ASHERS_ROOM, WINDOW).glass])).toEqual([
       { position: [-5.25, 6.25, 0], size: [0.02, 5.5, 5.75] },
     ]);
+  });
+});
+
+describe('airConditionerBoxes', () => {
+  const unit = airConditionerBox(ASHERS_ROOM);
+  const parts = airConditionerBoxes(ASHERS_ROOM);
+  const span = ({ position, size }: Box, axis: 0 | 1 | 2) => [
+    position[axis] - size[axis] / 2,
+    position[axis] + size[axis] / 2,
+  ];
+  const EPS = 1e-9;
+
+  it('keeps every part inside the unit’s box', () => {
+    for (const part of Object.values(parts)) {
+      for (const axis of [0, 1, 2] as const) {
+        const [lo = 0, hi = 0] = span(part, axis);
+        const [unitLo = 0, unitHi = 0] = span(unit, axis);
+        expect(lo).toBeGreaterThanOrEqual(unitLo - EPS);
+        expect(hi).toBeLessThanOrEqual(unitHi + EPS);
+      }
+    }
+  });
+
+  it('backs the body on the south Wall face', () => {
+    expect(span(parts.body, 2)[1]).toBeCloseTo(4.5);
+  });
+
+  it('puts the front panel and the air outlet on the body’s front, the outlet along the bottom', () => {
+    const bodyFront = span(parts.body, 2)[0] ?? 0;
+    expect(span(parts.panel, 2)[1]).toBeCloseTo(bodyFront);
+    expect(span(parts.outlet, 2)[1]).toBeCloseTo(bodyFront);
+    expect(span(parts.outlet, 1)[1]).toBeLessThan(span(parts.panel, 1)[0] ?? 0);
+    expect(span(parts.outlet, 1)[0]).toBeLessThan(unit.position[1]);
+  });
+
+  it('sets the air outlet back behind the front panel’s face', () => {
+    expect(span(parts.outlet, 2)[0]).toBeGreaterThan(span(parts.panel, 2)[0] ?? 0);
+  });
+
+  it('puts a small status light on the front panel’s face, towards the window end', () => {
+    expect(span(parts.light, 2)[1]).toBeCloseTo(span(parts.panel, 2)[0] ?? 0);
+    expect(parts.light.position[0]).toBeLessThan(unit.position[0]); // west of the centre
+    expect(parts.light.size[0]).toBeLessThan(0.2);
   });
 });
 

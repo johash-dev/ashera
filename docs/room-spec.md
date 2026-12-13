@@ -51,12 +51,12 @@ Wall names are **real compass directions** (north is geographic north).
 
 ## Features by wall
 
-| Wall  | Features (from photos)                                                                |
-| ----- | ------------------------------------------------------------------------------------- |
-| North | Double socket low-left, wall plate mid-height (TV/data point); **no beam**            |
-| East  | Open door rests against its south end; beam along the top                             |
-| South | 3 ft doorway at the east end, 7 ft solid; switch plate and double socket; beam on top |
-| West  | Window with curtain rod; beam along the top                                           |
+| Wall  | Features (from photos)                                                                                                                               |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| North | Double socket low-left, wall plate mid-height (TV/data point); **no beam**                                                                           |
+| East  | Open door rests against its south end; beam along the top                                                                                            |
+| South | 3 ft doorway at the east end, 7 ft solid; switch plate and double socket; beam on top; wall-mounted air conditioner high in the west (window) corner |
+| West  | Window with curtain rod; beam along the top                                                                                                          |
 
 - Beams drop 0.5 ft (underside at 9 ft).
 - Finishes in reality: brick-pattern white wall tiles, dark wood skirting, grey marble-look floor tiles 4 × 2 ft, square flush ceiling panel light. The Twin re-skins these in the dark style.
@@ -112,4 +112,5 @@ Placeholders are flagged `placeholder: true` in the config.
 - [ ] Skirting depth — how far its face stands off the wall tiles (placeholder ⅝ in = 0.05 ft; height 0.3 ft ≈ 3½ in)
 - [ ] Floor-tile direction and where the grid starts (placeholder: long side north–south, from the south-west corner)
 - [ ] Room trim, all guessed for the look: skirting cap strip (0.04 ft tall, 0.02 ft proud), window sill ledge (0.15 ft out, 0.08 ft thick) and one middle bar, door trim boards (0.2 ft wide, 0.04 ft proud) and the Door handle bar (3 ft up, 0.4 ft long)
+- [ ] Air conditioner (owner, 2026-12-13; placeholder until the real model is known: 3 ft wide × 1 ft tall × 8 in deep, top 6 in below the Beam underside so 7½–8½ ft up, west end 6 in from the window wall). Measure: the unit's width, height and depth (tape or the model's spec sheet), the height of its top above the floor, and the gap from its west end to the window wall's tiles
 - [ ] Window frame — how far the frame reaches into the opening and how deep it is (placeholder 1¼ in = 0.1 ft wide, 2½ in = 0.2 ft deep, centred in the Wall)

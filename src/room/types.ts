@@ -124,6 +124,18 @@ export interface Fitting {
   readonly placeholder: boolean;
 }
 
+/** The indoor unit of a wall-mounted split air conditioner: a box fixed high on a Wall, part of the Room. */
+export interface AirConditioner {
+  readonly wall: WallId;
+  /** Distance from the Wall's start corner to the unit's near end, like an Opening's offset. */
+  readonly offset: number;
+  /** Height of the unit's underside above the floor. */
+  readonly bottom: number;
+  /** Along the Wall × up × out from the Wall face. */
+  readonly size: readonly [number, number, number];
+  readonly placeholder: boolean;
+}
+
 export interface Room {
   readonly name: string;
   /** Interior west–east span (length of the north and south walls). */
@@ -140,4 +152,5 @@ export interface Room {
   readonly windowFrame: WindowFrame;
   readonly doorFrame: DoorFrame;
   readonly fittings: readonly Fitting[];
+  readonly airConditioner: AirConditioner;
 }

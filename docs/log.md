@@ -365,3 +365,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
 - Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-13] feature | Air conditioner (placeholder)
+
+- A wall-mounted split air conditioner (indoor unit) on the south wall's window corner, per the owner's decisions in chat (docs/specs/air-conditioner.md). Part of the Room, not an Item: `Room.airConditioner` in `room.config.ts`, **placeholder** size 3 × 1 ft × 8 in, west end 6 in from the window wall, top 6 in below the Beam (7½–8½ ft). No new measured values.
+- `validateRoom` checks it (positive, on its Wall, above the floor, below the Beam, clear of Openings); `clearOfAirConditioner` (editor) and an arrangement test keep every starter Item clear of it, for both sofas and TVs; `window.__ASHERA__.airConditioner` reports its box and `itemsClear` for e2e.
+- Drawn with its Wall (so Cutaway hides it with the south wall): off-white body `#d6d3cb`, a touch lighter front panel `#e4e1da`, a dark air outlet `#2a2c33` set back along the bottom and a tiny accent status light; four boxes from the pure `airConditionerBoxes`, four draw calls where the south wall shows. Overview draw calls stay 70 (south wall cut away there); Top 85.
+- Seen in the Window and Left Views; hidden in the Overview (south wall cut away) and in the Top View (under the 9 in Beam, which is deeper than the unit).

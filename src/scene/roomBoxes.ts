@@ -206,6 +206,67 @@ export function windowBoxes(
   };
 }
 
+// The placeholder air conditioner's shape: look choices, not measurements (feet).
+/** Depth of its front layer, shared by the panel, the outlet and the status light. */
+const AC_FRONT = 0.04;
+/** Gap round the front panel and the outlet, where the body shows as a seam. */
+const AC_SEAM = 0.04;
+/** Share of the unit's height the air outlet takes along the bottom. */
+const AC_OUTLET_SHARE = 0.22;
+/** Status light: its width, and its centre's distance from the unit's far end. */
+const AC_LIGHT = 0.06;
+const AC_LIGHT_INSET = 0.2;
+
+/**
+ * The air conditioner's parts: a body backed on its Wall, a front panel on the body's front, the air outlet along
+ * the bottom of the front set back behind the panel's face, and a small status light on the panel near its far end
+ * (the window end in this Room). Every part stays inside the unit's box.
+ */
+export function airConditionerBoxes(room: Room): { body: Box; panel: Box; outlet: Box; light: Box } {
+  const { wall, offset, bottom, size } = room.airConditioner;
+  const [width, height, depth] = size;
+  const frame = wallFrame(room, wall);
+  const midU = offset + width / 2;
+  const bodyDepth = depth - AC_FRONT;
+  const innerWidth = width - 2 * AC_SEAM;
+  const outletHeight = height * AC_OUTLET_SHARE;
+  const outletBottom = bottom + AC_SEAM;
+  const panelBottom = outletBottom + outletHeight + AC_SEAM;
+  const panelTop = bottom + height - AC_SEAM;
+  const panelDepth = AC_FRONT / 2;
+  const outletDepth = AC_FRONT / 4;
+  return {
+    body: boxOnWall(frame, midU, -bodyDepth / 2, bottom + height / 2, width, height, bodyDepth),
+    panel: boxOnWall(
+      frame,
+      midU,
+      -(bodyDepth + panelDepth / 2),
+      (panelBottom + panelTop) / 2,
+      innerWidth,
+      panelTop - panelBottom,
+      panelDepth,
+    ),
+    outlet: boxOnWall(
+      frame,
+      midU,
+      -(bodyDepth + outletDepth / 2),
+      outletBottom + outletHeight / 2,
+      innerWidth,
+      outletHeight,
+      outletDepth,
+    ),
+    light: boxOnWall(
+      frame,
+      offset + width - AC_LIGHT_INSET,
+      -(bodyDepth + panelDepth + (AC_FRONT - panelDepth) / 2),
+      panelBottom + AC_LIGHT,
+      AC_LIGHT,
+      AC_LIGHT / 2,
+      AC_FRONT - panelDepth,
+    ),
+  };
+}
+
 /** Which LOOK colour a Wall's surface gets: the east (PC) Wall is grey, the others white. The ceiling and Beams are always white. */
 export function wallColour(wall: WallId): 'wall' | 'wallGrey' {
   return wall === 'east' ? 'wallGrey' : 'wall';

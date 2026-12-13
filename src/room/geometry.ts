@@ -138,5 +138,30 @@ export function validateRoom(room: Room): string[] {
     }
   }
 
+  const unit = room.airConditioner;
+  const [unitWidth, unitHeight, unitDepth] = unit.size;
+  const unitEnd = unit.offset + unitWidth;
+  const unitTop = unit.bottom + unitHeight;
+  const unitInOpening = room.openings.some(
+    (o) =>
+      o.wall === unit.wall &&
+      unit.offset < o.offset + o.width &&
+      o.offset < unitEnd &&
+      unit.bottom < o.sill + o.height &&
+      o.sill < unitTop,
+  );
+  if (
+    unitWidth <= 0 ||
+    unitHeight <= 0 ||
+    unitDepth <= 0 ||
+    unit.offset < 0 ||
+    unitEnd > wallLength(room, unit.wall) ||
+    unit.bottom < 0 ||
+    unitTop > clearHeightAtWall(room, unit.wall) ||
+    unitInOpening
+  ) {
+    problems.push(`Air conditioner does not fit on the ${unit.wall} wall.`);
+  }
+
   return problems;
 }

@@ -1,4 +1,4 @@
-import { doorSwing, type Room, type WallId } from '../room';
+import { airConditionerBox, doorSwing, type Room, type WallId } from '../room';
 import { type ItemTypeId, type Size } from './catalog';
 
 /** The compass direction an Item's front points. */
@@ -39,12 +39,20 @@ const isFloorCovering = (item: Item) => item.type === 'rug';
  */
 export function itemsIntersect(a: Item, b: Item): boolean {
   if (isFloorCovering(a) || isFloorCovering(b)) return false;
-  const boxA = itemBox(a);
-  const boxB = itemBox(b);
+  return boxesOverlap(itemBox(a), itemBox(b));
+}
+
+/** True when two boxes overlap; boxes that only touch do not. */
+function boxesOverlap(a: ItemBox, b: ItemBox): boolean {
   return AXES.every((axis) => {
-    const gap = Math.abs(boxA.position[axis] - boxB.position[axis]);
-    return gap < (boxA.size[axis] + boxB.size[axis]) / 2 - TOUCH_TOLERANCE;
+    const gap = Math.abs(a.position[axis] - b.position[axis]);
+    return gap < (a.size[axis] + b.size[axis]) / 2 - TOUCH_TOLERANCE;
   });
+}
+
+/** True when an Item stays clear of the air conditioner fixed on its Wall; touching it is fine. */
+export function clearOfAirConditioner(room: Room, item: Item): boolean {
+  return !boxesOverlap(itemBox(item), airConditionerBox(room));
 }
 
 /**

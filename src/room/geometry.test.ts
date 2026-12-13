@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM } from './room.config';
 import { clearHeightAtWall, floorBounds, validateRoom, wallLength } from './geometry';
-import type { Fitting, Room } from './types';
+import type { AirConditioner, Fitting, Room } from './types';
 
 describe("Asher's room config", () => {
   it('is physically consistent', () => {
@@ -202,6 +202,40 @@ describe('validateRoom', () => {
     it('rejects duplicate Fitting ids', () => {
       const room: Room = { ...ASHERS_ROOM, fittings: [plate, { ...plate, centre: [2, 1] }] };
       expect(validateRoom(room).some((p) => p.includes('Duplicate fitting id "f"'))).toBe(true);
+    });
+  });
+
+  describe('Air conditioner', () => {
+    const unit = ASHERS_ROOM.airConditioner;
+    const withUnit = (change: Partial<AirConditioner>): Room => ({
+      ...ASHERS_ROOM,
+      airConditioner: { ...unit, ...change },
+    });
+    const rejected = (change: Partial<AirConditioner>) =>
+      validateRoom(withUnit(change)).some((p) => p.includes('Air conditioner'));
+
+    it('accepts the placeholder unit in the window corner of the Door wall', () => {
+      expect(rejected({})).toBe(false);
+    });
+
+    it('rejects a size that is not positive', () => {
+      expect(rejected({ size: [3, 0, 2 / 3] })).toBe(true);
+    });
+
+    it('rejects a unit running past the end of its Wall', () => {
+      expect(rejected({ offset: 7.5 })).toBe(true);
+    });
+
+    it('rejects a unit below the floor', () => {
+      expect(rejected({ bottom: -0.5 })).toBe(true);
+    });
+
+    it('rejects a unit rising into the Beam', () => {
+      expect(rejected({ bottom: 8.5 })).toBe(true);
+    });
+
+    it('rejects a unit inside an Opening of its Wall', () => {
+      expect(rejected({ offset: 1, bottom: 6 })).toBe(true);
     });
   });
 

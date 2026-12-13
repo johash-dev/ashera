@@ -1,5 +1,6 @@
 /** Public API of the room module: the room's measurements and pure geometry. No rendering. */
 export type {
+  AirConditioner,
   Beams,
   Door,
   DoorFrame,
@@ -15,6 +16,7 @@ export type {
   WindowFrame,
 } from './types';
 export { ASHERS_ROOM } from './room.config';
+export { airConditionerBox } from './airConditioner';
 export { clearHeightAtWall, floorBounds, validateRoom, WALLS, wallLength } from './geometry';
 export { floorTileLines } from './floorTileLines';
 export type { TileLine } from './floorTileLines';

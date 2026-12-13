@@ -19,6 +19,15 @@ export interface SceneTestState {
   beams: readonly WallId[];
   /** The Door is fixed open; angle in degrees from closed. */
   door: { openAngleDeg: number };
+  /**
+   * The air conditioner's box along the Room's axes (centre and size, feet), and whether every drawn Item
+   * stays clear of it (null until the Items are first reported).
+   */
+  airConditioner: {
+    position: readonly [number, number, number];
+    size: readonly [number, number, number];
+    itemsClear: boolean | null;
+  };
   /** Items drawn in the scene: type, Catalog size, centre (feet) and facing. */
   items: readonly Pick<Item, 'type' | 'size' | 'position' | 'facing'>[];
   /** TV size shown, in inches; null until the Items are first reported. */
@@ -59,8 +68,14 @@ export function reportDrawCalls(count: number): void {
   if (import.meta.env.DEV && window.__ASHERA__) window.__ASHERA__.drawCalls = count;
 }
 
-export function reportItems(items: readonly Item[], tvSize: TvSize, sofa: SofaChoice): void {
+export function reportItems(
+  items: readonly Item[],
+  tvSize: TvSize,
+  sofa: SofaChoice,
+  clearOfAirConditioner: boolean,
+): void {
   if (import.meta.env.DEV && window.__ASHERA__) {
+    window.__ASHERA__.airConditioner.itemsClear = clearOfAirConditioner;
     window.__ASHERA__.items = items.map(({ type, size, position, facing }) => ({
       type,
       size,

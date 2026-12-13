@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM, clearHeightAtWall, floorBounds, WALLS } from '../room';
 import { starterArrangement } from './arrangement';
-import { clearOfDoorSwing, itemBox, itemsIntersect } from './items';
+import { clearOfAirConditioner, clearOfDoorSwing, itemBox, itemsIntersect } from './items';
 import { SOFA_CHOICES, sofaItems } from './sofa';
 import { TV_SIZES } from './tvWall';
 
@@ -51,5 +51,9 @@ describe.each(COMBINATIONS)('starterArrangement with the %i″ TV and the %s sof
 
   it('keeps every Item out of the Door swing', () => {
     for (const item of items) expect(clearOfDoorSwing(ASHERS_ROOM, item)).toBe(true);
+  });
+
+  it('keeps every Item clear of the air conditioner', () => {
+    for (const item of items) expect(clearOfAirConditioner(ASHERS_ROOM, item)).toBe(true);
   });
 });

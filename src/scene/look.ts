@@ -57,6 +57,10 @@ export const LOOK = {
   /** Slat panel: black slats a shade lighter than the felt behind them, so the ribs read. */
   slat: '#17181f',
   slatBacking: '#050507',
+  /** Air conditioner: a soft off-white body a shade below the white walls so it reads against them, its front panel a touch lighter, a dark air outlet. */
+  acBody: '#d6d3cb',
+  acPanel: '#e4e1da',
+  acOutlet: '#2a2c33',
   /** Soft white of the ceiling panel light and the light it casts. */
   ceilingLight: '#fff0dc',
   /** Faint grey grout between the floor tiles. */

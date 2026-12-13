@@ -6,11 +6,12 @@ import { hiddenSurfaces } from './cutaway';
 import { Doors } from './Doors';
 import { shadedFloorGeometry } from './floorShade';
 import { fittingPlate } from './fittingPlates';
-import { CEILING_LIGHT_GLOW, LOOK, TILE_LINE_OPACITY, WINDOW_GLASS_OPACITY } from './look';
+import { ACCENT_GLOW, CEILING_LIGHT_GLOW, LOOK, TILE_LINE_OPACITY, WINDOW_GLASS_OPACITY } from './look';
 import { type Light, lightIntensity } from './lightRig';
 import { MergedBoxes } from './MergedBoxesMesh';
 import { type DrawnBox } from './mergedBoxes';
 import {
+  airConditionerBoxes,
   beamBox,
   doorFrameBoxes,
   skirtingBoxes,
@@ -28,9 +29,34 @@ const TILE_LINE_LIFT = 0.01;
 const FITTING_PLATE = 'fitting-plate';
 
 type ShellMaterials = Record<
-  'wall' | 'wallGrey' | 'skirting' | 'windowFrame' | 'windowGlass',
+  | 'wall'
+  | 'wallGrey'
+  | 'skirting'
+  | 'windowFrame'
+  | 'windowGlass'
+  | 'acBody'
+  | 'acPanel'
+  | 'acOutlet'
+  | 'acLight',
   MeshStandardMaterial
 >;
+
+/** The air conditioner, one mesh per material; drawn with its Wall so Cutaway hides it too. */
+function AirConditionerMeshes({ room, materials }: { room: Room; materials: ShellMaterials }) {
+  const parts = useMemo(() => airConditionerBoxes(room), [room]);
+  const body = useMemo(() => [parts.body], [parts]);
+  const panel = useMemo(() => [parts.panel], [parts]);
+  const outlet = useMemo(() => [parts.outlet], [parts]);
+  const light = useMemo(() => [parts.light], [parts]);
+  return (
+    <>
+      <MergedBoxes boxes={body} material={materials.acBody} />
+      <MergedBoxes boxes={panel} material={materials.acPanel} />
+      <MergedBoxes boxes={outlet} material={materials.acOutlet} />
+      <MergedBoxes boxes={light} material={materials.acLight} />
+    </>
+  );
+}
 
 /**
  * One Wall's solid parts, merged per material (a few draw calls instead of one per piece). Wall pieces stay sharp so
@@ -73,6 +99,7 @@ function WallMeshes({ room, wall, materials }: { room: Room; wall: WallId; mater
       {beam.length > 0 && <MergedBoxes boxes={beam} material={materials.wall} />}
       {frames.length > 0 && <MergedBoxes boxes={frames} material={materials.windowFrame} />}
       {glass.length > 0 && <MergedBoxes boxes={glass} material={materials.windowGlass} />}
+      {room.airConditioner.wall === wall && <AirConditionerMeshes room={room} materials={materials} />}
     </>
   );
 }
@@ -164,21 +191,18 @@ export function RoomShell({
         transparent: true,
         opacity: WINDOW_GLASS_OPACITY,
       }),
+      acBody: new MeshStandardMaterial({ color: LOOK.acBody }),
+      acPanel: new MeshStandardMaterial({ color: LOOK.acPanel }),
+      acOutlet: new MeshStandardMaterial({ color: LOOK.acOutlet }),
+      acLight: new MeshStandardMaterial({
+        color: LOOK.accent,
+        emissive: LOOK.accent,
+        emissiveIntensity: ACCENT_GLOW,
+      }),
     }),
     [],
   );
-  useEffect(
-    () => () => {
-      materials.wall.dispose();
-      materials.wallGrey.dispose();
-      materials.skirting.dispose();
-      materials.floor.dispose();
-      materials.fitting.dispose();
-      materials.windowFrame.dispose();
-      materials.windowGlass.dispose();
-    },
-    [materials],
-  );
+  useEffect(() => () => Object.values(materials).forEach((material) => material.dispose()), [materials]);
 
   // The panel glows with the first panel light's colour and on/off, so switching that light changes the glow too.
   const panel = lights.find((light) => light.kind === 'panel');

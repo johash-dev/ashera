@@ -26,6 +26,13 @@ describe('LOOK', () => {
     expect(TV_EDGE_GLOW).toBe(0);
   });
 
+  it('makes the air conditioner an off-white a shade below the white wall, with a dark outlet', () => {
+    expect(brightness(LOOK.acBody)).toBeLessThan(brightness(LOOK.wall));
+    expect(brightness(LOOK.acBody)).toBeGreaterThan(brightness(LOOK.wallGrey));
+    expect(brightness(LOOK.acPanel)).toBeGreaterThan(brightness(LOOK.acBody));
+    expect(brightness(LOOK.acOutlet)).toBeLessThan(60);
+  });
+
   it('makes the desk legs black and the sofa charcoal, its cushions a shade lighter than the frame', () => {
     expect(brightness(LOOK.deskLeg)).toBeLessThan(20);
     expect(brightness(LOOK.sofaCushion)).toBeGreaterThan(brightness(LOOK.sofaFrame));
