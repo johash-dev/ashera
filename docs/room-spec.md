@@ -83,7 +83,7 @@ The rest of the Room (grill, 2026-11-22):
 Wall décor (grill, 2026-11-23; all sizes typical until measured):
 
 - **Pegboard:** black, 4 ft wide × 2 ft tall, on the east wall above the desk, centred on it, bottom edge about 4½ ft up (just above the monitor top). Headphones on a hook and a small shelf hang on it.
-- **Picture frames:** three black portrait frames, each 1 ft wide × 1½ ft tall, on the south wall, evenly spaced and centred over the compact sofa, hung about 4 ft up. Same spot with the L-shaped sofa. Plain dark placeholder art for now; real pictures are a later feature.
+- **Figure rack** (grill, 2026-12-13; replaces the three picture frames): a black open wall rack of six square cubbies, 3 wide × 2 tall, each cubby 1 ft × 1 ft (owner's size; the rack is 3 × 2 ft overall), 8 in deep (typical), on the south wall centred over the compact sofa, bottom edge about 4 ft up (top about 6 ft). Same spot with the L-shaped sofa. Empty for now; action figures and props are a later feature.
 - Everything stays below the Beam underside (9 ft) and clear of the open Door leaf, which rests against the east wall's south end.
 
 ## Real colours (grill, 2026-11-25)
@@ -91,7 +91,7 @@ Wall décor (grill, 2026-11-23; all sizes typical until measured):
 The Twin moves from the all-dark look toward the real room: a light room with black furniture. Colours are the owner's words; exact hex values are picked in the spec and approved on screenshots.
 
 - **Floor tiles:** white (very light, slightly cool; reality is pale grey marble-look).
-- **Walls:** west (window wall), south (door wall, picture frames) and north (behind the slat panel's edges, if any shows) white. East (PC wall) mid grey.
+- **Walls:** west (window wall), south (door wall, figure rack) and north (behind the slat panel's edges, if any shows) white. East (PC wall) mid grey.
 - **TV wall:** the existing black Slat panel, unchanged.
 - **Black:** the computer desk and the TV (full black, no lit edge).
 - **Skirting:** stays dark wood, as in the photos.
