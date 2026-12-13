@@ -1,5 +1,5 @@
 ---
-status: in-progress # draft | approved | in-progress | done | superseded
+status: done # draft | approved | in-progress | done | superseded
 updated: 2026-12-13
 phase: 3
 ---
@@ -46,13 +46,13 @@ Asher can see nine planned lights in the Twin (LED strips, a lamp, spots and a d
 
 All must pass:
 
-- [ ] `npm run verify` prints ALL GREEN
-- [ ] `window.__ASHERA__.lights` has the eight new ids plus `ceiling-light`, all on by default, with the colours above
-- [ ] The Lights panel turns each of them on and off and dims it; e2e checks each one changes the picture
-- [ ] Every View under 100 draw calls (`window.__ASHERA__.drawCalls`)
-- [ ] Every new real-world dimension has a row in `docs/room-spec.md` "Measured values" (checked by `src/room/measurements.test.ts`)
-- [ ] Owner said "looks good" on before/after screenshots of every affected View
-- [ ] docs updated (`docs/r3f.md`, GLOSSARY: strip, lamp, Lights panel), `docs/log.md` entry added
+- [x] `npm run verify` prints ALL GREEN (CI, #59)
+- [x] `window.__ASHERA__.lights` has the eight new ids plus `ceiling-light`, all on by default, with the colours above
+- [x] The Lights panel turns each of them on and off and dims it; e2e checks each one changes the picture
+- [x] Every View under 100 draw calls (`window.__ASHERA__.drawCalls`)
+- [x] No new real-world measurements (every strip offset and the lamp's size are chosen for the look, marked so in code); every new real-world dimension has a row in `docs/room-spec.md` "Measured values" (checked by `src/room/measurements.test.ts`)
+- [x] Owner said "looks good" on before/after screenshots of every affected View
+- [x] docs updated (`docs/r3f.md`, GLOSSARY: strip, lamp, Lights panel), `docs/log.md` entry added
 
 ## Slices
 
@@ -67,3 +67,7 @@ All must pass:
 - Socket spots and Beam depth are placeholders in `room.config.ts`; the lights follow them, so measuring them later moves the lights with them.
 - Exact amber shade: starts at about 2000 K (`#ffa040`); the owner can ask for a deeper or lighter amber on any Approval card.
 - The floor lamp's look (typical slim lamp, about 5 ft): no product chosen yet.
+
+## Outcome
+
+- Shipped as one PR (#59) instead of five: slices 2–5 were built in parallel and combined, because the move from real-time lights to glow cards (CI could not render strips' `rectAreaLight`s or the lamp's `pointLight` under SwiftShader) touched every slice. Step 1's own PR (#58) was closed in its favour.
