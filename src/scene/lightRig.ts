@@ -1,4 +1,4 @@
-import { inches, type Item } from '../editor';
+import { frontDirection, inches, type Item, itemBox } from '../editor';
 import { type Fitting, floorBounds, type Room } from '../room';
 import {
   CEILING_LIGHT_INTENSITY,
@@ -57,26 +57,65 @@ export type LightChange = Partial<Pick<LightBase, 'colour' | 'intensity' | 'on'>
 /** How far a ceiling panel's light sits below the ceiling (ft), so it is not inside the plate. */
 const PANEL_DROP = 0.05;
 
-/** The glow strip stops this far short of each end of the stand (ft). */
+/** The strip stops this far short of each end of the stand (ft): chosen for the look, not measured. */
 const GLOW_END_INSET = inches(4);
-/** It hangs this far below the stand's underside, and this far in from the stand's back (ft). */
+/**
+ * It hangs this far below the stand's underside, and this far in from the stand's back (ft): chosen for the
+ * look, not measured.
+ */
 const GLOW_DROP = inches(0.5);
 const GLOW_SETBACK = inches(3);
 
+/** Where an Item is and which way it runs, for placing a light under, behind or on top of it. */
+export interface ItemFrame {
+  /** The centre of the Item's box along the Room's axes (feet). */
+  readonly centre: Vec3;
+  /** The direction across the Item's front, as a viewer facing it sees it left to right (a unit vector). */
+  readonly along: Vec3;
+  /** The direction from the Item's centre to its back (a unit vector). */
+  readonly toBack: Vec3;
+  /** The Item's extent in its own frame (feet): across its front, up, and front to back. */
+  readonly width: number;
+  readonly height: number;
+  readonly depth: number;
+}
+
+/**
+ * An Item in its own frame, whichever way it faces. A strip "N inches in from the back, under the Item" is
+ * `centre + toBack * (depth / 2 - N)`, running `along` for up to `width`, at `centre[1] - height / 2`.
+ */
+export function itemFrame(item: Item): ItemFrame {
+  const { position } = itemBox(item);
+  const [fx, fz] = frontDirection(item.facing);
+  const [width, height, depth] = item.size;
+  return {
+    centre: position,
+    along: [fz, 0, 0 - fx],
+    toBack: [0 - fx, 0, 0 - fz],
+    width,
+    height,
+    depth,
+  };
+}
+
 /**
  * The TV stand's under-glow: an amber strip hidden under the floating stand, near its back and facing
- * down, so only its glow shows on the floor and the Slat panel. Placed from the stand Item (facing south).
+ * down, so only its glow shows on the floor and the Slat panel. Placed from the stand Item, whichever way it faces.
  */
 export function tvStandGlow(stand: Item): StripLight {
-  const [x, y, z] = stand.position;
-  const [width, height, depth] = stand.size;
+  const { centre, along, toBack, width, height, depth } = itemFrame(stand);
+  const back = depth / 2 - GLOW_SETBACK;
   return {
     id: 'tv-stand-glow',
     label: 'TV stand glow',
     kind: 'strip',
-    position: [x, y - height / 2 - GLOW_DROP, z - depth / 2 + GLOW_SETBACK],
+    position: [
+      centre[0] + toBack[0] * back,
+      centre[1] - height / 2 - GLOW_DROP,
+      centre[2] + toBack[2] * back,
+    ],
     length: width - 2 * GLOW_END_INSET,
-    along: [1, 0, 0],
+    along,
     facing: [0, -1, 0],
     colour: LOOK.accentAmber,
     intensity: TV_STAND_GLOW_INTENSITY,
@@ -136,4 +175,33 @@ export function dimLevel(light: Light): number {
 /** The change that sets the light to a share (0 to 1) of its maximum brightness. */
 export function dimTo(light: Light, level: number): LightChange {
   return { intensity: light.maxIntensity * Math.min(1, Math.max(0, level)) };
+}
+
+/** One light as the Lights panel shows it. */
+export interface LightRow {
+  readonly id: string;
+  readonly label: string;
+  readonly on: boolean;
+  readonly level: number;
+}
+
+/** What the Lights panel asks for on one light: switched on or off, and/or dimmed to a share (0 to 1). */
+export interface LightRowEdit {
+  readonly on?: boolean;
+  readonly level?: number;
+}
+
+/** The panel's rows: every light that has a name, in rig order. */
+export function lightRows(rig: LightRig): LightRow[] {
+  return rig.flatMap((light) =>
+    light.label ? [{ id: light.id, label: light.label, on: light.on, level: dimLevel(light) }] : [],
+  );
+}
+
+/** The change a panel row's switch or dimmer makes to its light. */
+export function lightRowChange(light: Light, { on, level }: LightRowEdit): LightChange {
+  return {
+    ...(on === undefined ? {} : { on }),
+    ...(level === undefined ? {} : dimTo(light, level)),
+  };
 }

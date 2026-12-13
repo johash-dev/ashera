@@ -78,7 +78,7 @@ export const CEILING_LIGHT_INTENSITY = 30;
 /** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
 export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
-/** Brightness of the amber glow under the TV stand. */
+/** Brightness of the amber glow under the TV stand: chosen for the look, not measured. */
 export const TV_STAND_GLOW_INTENSITY = 20;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';

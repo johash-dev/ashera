@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, starterArrangement } from '../editor';
+import { CATALOG, type Facing, type Item, starterArrangement } from '../editor';
 import { ASHERS_ROOM as room, floorBounds } from '../room';
 import { LOOK } from './look';
 import {
   defaultLightRig,
   dimLevel,
   dimTo,
+  itemFrame,
   lightIntensity,
+  lightRowChange,
+  lightRows,
   type StripLight,
   tvStandGlow,
   updateLight,
@@ -115,5 +118,67 @@ describe('dimLevel', () => {
     expect(dimTo(glow, 0.5)).toEqual({ intensity: glow.maxIntensity / 2 });
     expect(dimTo(glow, 3)).toEqual({ intensity: glow.maxIntensity });
     expect(dimTo(glow, -1)).toEqual({ intensity: 0 });
+  });
+});
+
+describe('itemFrame', () => {
+  const box = (facing: Facing): Item => ({
+    id: 'box',
+    type: 'tv-stand',
+    position: [10, 1, 20],
+    size: [4, 1, 2],
+    facing,
+  });
+
+  it('runs along the front and has the back behind it, for each facing', () => {
+    const expected = {
+      south: { along: [1, 0, 0], toBack: [0, 0, -1] },
+      north: { along: [-1, 0, 0], toBack: [0, 0, 1] },
+      west: { along: [0, 0, 1], toBack: [1, 0, 0] },
+      east: { along: [0, 0, -1], toBack: [-1, 0, 0] },
+    } as const;
+    for (const facing of ['south', 'north', 'west', 'east'] as const) {
+      const frame = itemFrame(box(facing));
+      expect(frame.along).toEqual(expected[facing].along);
+      expect(frame.toBack).toEqual(expected[facing].toBack);
+    }
+  });
+
+  it('keeps width, height and depth in the Item own frame, and its centre', () => {
+    expect(itemFrame(box('west'))).toMatchObject({ width: 4, height: 1, depth: 2, centre: [10, 1, 20] });
+  });
+});
+
+describe('tvStandGlow facing', () => {
+  it('runs north-south and sits on the east side of a west-facing stand', () => {
+    const west: Item = { ...stand, facing: 'west' };
+    const glow = tvStandGlow(west);
+    const [sx, , sz] = west.position;
+    expect(glow.along.map(Math.abs)).toEqual([0, 0, 1]);
+    expect(glow.position[0]).toBeGreaterThan(sx);
+    expect(glow.position[0]).toBeLessThan(sx + west.size[2] / 2);
+    expect(glow.position[2]).toBeCloseTo(sz);
+    expect(glow.length).toBeCloseTo(tvStandGlow(stand).length);
+  });
+});
+
+describe('lightRows and lightRowChange', () => {
+  const rig = defaultLightRig(room, items);
+
+  it('lists only the lights that have a name, with their level', () => {
+    const rows = lightRows(rig);
+    expect(rows).toEqual([{ id: 'tv-stand-glow', label: 'TV stand glow', on: true, level: 1 }]);
+    const dimmed = lightRows(
+      rig.map((l) => (l.id === 'tv-stand-glow' ? { ...l, intensity: l.maxIntensity / 2 } : l)),
+    );
+    expect(dimmed[0]?.level).toBeCloseTo(0.5);
+  });
+
+  it('turns a switch into on/off and a dimmer into an intensity, or both together', () => {
+    const glow = tvStandGlow(stand);
+    expect(lightRowChange(glow, { on: false })).toEqual({ on: false });
+    expect(lightRowChange(glow, { level: 0.5 })).toEqual({ intensity: glow.maxIntensity / 2 });
+    expect(lightRowChange(glow, { on: true, level: 2 })).toEqual({ on: true, intensity: glow.maxIntensity });
+    expect(lightRowChange(glow, {})).toEqual({});
   });
 });

@@ -7,6 +7,6 @@ export { slatPanelBacking, slatPanelSlats } from './slatPanel';
 export type { PanelBox } from './slatPanel';
 export type { ItemType, ItemTypeId, Size } from './catalog';
 export { starterArrangement } from './arrangement';
-export { clearOfDoorSwing, itemBox, itemsIntersect } from './items';
+export { clearOfDoorSwing, frontDirection, itemBox, itemsIntersect } from './items';
 export type { Facing, Item, ItemBox } from './items';
 export { tvWallItems } from './tvWall';

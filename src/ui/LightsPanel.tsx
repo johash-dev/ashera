@@ -56,7 +56,6 @@ export function LightsPanel({
       <button
         type="button"
         className="hud-view-button hud-lights-button"
-        aria-pressed={open}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >

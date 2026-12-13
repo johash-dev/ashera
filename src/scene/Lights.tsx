@@ -1,5 +1,5 @@
 import { Environment, Lightformer } from '@react-three/drei';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { Color, Matrix4, Quaternion, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY } from './look';
@@ -12,7 +12,10 @@ function useAreaLightTables() {
   }, []);
 }
 
-/** Width and thickness (ft) of a strip's glowing bar, and the width of the soft light it casts. */
+/**
+ * Width and thickness (ft) of a strip's glowing bar, and the width of the soft light it casts: chosen for
+ * the look, not measured from any real strip.
+ */
 const STRIP_BAR_WIDTH = 0.08;
 const STRIP_BAR_THICKNESS = 0.04;
 const STRIP_LIGHT_WIDTH = 0.3;
@@ -24,12 +27,10 @@ const STRIP_LIGHT_WIDTH = 0.3;
 function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
   const intensity = lightIntensity(light);
   // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
-  const aim = useMemo(() => {
-    const x = new Vector3(...light.along);
-    const z = new Vector3(...light.facing).negate();
-    const y = new Vector3().crossVectors(z, x);
-    return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
-  }, [light.along, light.facing]);
+  const x = new Vector3(...light.along);
+  const z = new Vector3(...light.facing).negate();
+  const y = new Vector3().crossVectors(z, x);
+  const aim = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
   const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
   return (
     <group position={[...light.position]} quaternion={aim}>
