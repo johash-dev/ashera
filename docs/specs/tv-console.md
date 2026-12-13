@@ -1,5 +1,5 @@
 ---
-status: in-progress # draft | approved | in-progress | done | superseded
+status: done # draft | approved | in-progress | done | superseded
 updated: 2026-12-13
 phase: 2
 ---
@@ -60,7 +60,7 @@ All must pass:
 - [x] Stand size, hang height and front unchanged; desk and rug positions unchanged (unit tests)
 - [x] Overview draw calls < 100 (e2e)
 - [x] No new Room measurements, so no new "Measured values" rows (stated in the log entry)
-- [ ] Owner said "looks good" on before/after screenshots of every View, plus the Overview at 65″
+- [x] Owner said "looks good" on before/after screenshots of every View, plus the Overview at 65″
 - [x] docs updated (`room-spec.md` TV wall section, done in the grill), `docs/log.md` entry added
 
 ## Slices
