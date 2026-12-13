@@ -95,8 +95,8 @@ export const PEGBOARD_HALO_INTENSITY = 0.6;
 export const SOFA_GLOW_INTENSITY = 0.3;
 export const BEAM_UPLIGHT_INTENSITY = 0.35;
 export const SLAT_WASH_INTENSITY = 0.22;
-/** Brightness of the window lamp's point light: chosen for the look, not measured. */
-export const WINDOW_LAMP_INTENSITY = 10;
+/** Strength (card opacity, 0 to 1) of the window lamp's glow on the floor and Wall: chosen for the look, not measured. */
+export const WINDOW_LAMP_INTENSITY = 0.5;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

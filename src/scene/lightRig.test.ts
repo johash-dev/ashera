@@ -14,6 +14,7 @@ import {
   pegboardHalo,
   sofaGlow,
   windowLamp,
+  glowCards,
   type StripLight,
   tvBacklight,
   beamUplight,
@@ -421,7 +422,7 @@ describe('sofaGlow', () => {
 });
 
 describe('windowLamp', () => {
-  const light = windowLamp(lamp);
+  const light = windowLamp(lamp, room);
 
   it('is a warm white lamp inside the shade at the top of the floor lamp', () => {
     expect(light).toMatchObject({
@@ -441,7 +442,9 @@ describe('windowLamp', () => {
 
   it('moves with the lamp', () => {
     const [x, y, z] = lamp.position;
-    expect(windowLamp({ ...lamp, position: [x + 1, y, z] }).position[0]).toBeCloseTo(light.position[0] + 1);
+    expect(windowLamp({ ...lamp, position: [x + 1, y, z] }, room).position[0]).toBeCloseTo(
+      light.position[0] + 1,
+    );
   });
 });
 
@@ -462,7 +465,7 @@ function corners(card: GlowCard): [number, number, number][] {
 describe('glow cards of the default rig', () => {
   const rig = defaultLightRig(room, items);
   const strips = rig.flatMap((light) => (light.kind === 'strip' ? [light] : []));
-  const cards = strips.flatMap((light) => stripLines(light).flatMap((line) => line.glow ?? []));
+  const cards = rig.flatMap((light) => glowCards(light));
   const { minX, maxX, minZ, maxZ } = floorBounds(room);
   const EPS = 1e-6;
   const lift = 0.05; // "a hair" off the surface

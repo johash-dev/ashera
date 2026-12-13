@@ -18,6 +18,7 @@ import {
   type Light,
   lightIntensity,
   dimLevel,
+  glowCards,
   type StripLight,
   type StripLine,
   stripLines,
@@ -70,7 +71,7 @@ function useFalloffTexture(fadeX: number, fadeY: number, solid: GlowCard['solid'
 }
 
 /** One soft glow card of a strip, lying on its surface: a plane in the strip's colour that fades out at its edges. */
-function GlowCardMesh({ card, light }: { card: GlowCard; light: StripLight }) {
+function GlowCardMesh({ card, light }: { card: GlowCard; light: Light }) {
   const texture = useFalloffTexture(
     Math.min(0.5, card.fade / card.width),
     Math.min(0.5, card.fade / card.height),
@@ -108,15 +109,11 @@ export function GlowCards({ rig, surface }: { rig: readonly Light[]; surface: Gl
   return (
     <>
       {rig.flatMap((light) =>
-        light.kind === 'strip'
-          ? stripLines(light).flatMap((line, i) =>
-              (line.glow ?? []).flatMap((card, j) =>
-                card.surface === surface
-                  ? [<GlowCardMesh key={`${light.id}-${i}-${j}`} card={card} light={light} />]
-                  : [],
-              ),
-            )
-          : [],
+        glowCards(light).flatMap((card, i) =>
+          card.surface === surface
+            ? [<GlowCardMesh key={`${light.id}-${i}`} card={card} light={light} />]
+            : [],
+        ),
       )}
     </>
   );
@@ -168,7 +165,6 @@ function LampFor({ light }: { light: Extract<Light, { kind: 'lamp' }> }) {
   const rimHeight = light.height * SHADE_RIM_SHARE;
   return (
     <group position={[...light.position]}>
-      <pointLight color={light.colour} intensity={lightIntensity(light)} />
       <mesh>
         <cylinderGeometry args={[light.radius, light.radius, light.height, 32, 1, true]} />
         <meshStandardMaterial

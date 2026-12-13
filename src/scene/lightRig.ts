@@ -111,6 +111,8 @@ export interface LampLight extends LightBase {
   /** The drum shade's radius and height (feet), centred on `position`. */
   readonly radius: number;
   readonly height: number;
+  /** Where its light lands, as glow cards: a lamp casts no real-time light either (docs/r3f.md). */
+  readonly glow: readonly GlowCard[];
 }
 
 export type Light = PanelLight | RimLight | StripLight | LampLight;
@@ -467,8 +469,9 @@ function backGlow(holder: Item, id: string, label: string, intensity: number): S
  * The window lamp: a warm white point of light inside the drum shade at the top of the floor lamp, which
  * glows round it. Placed from the lamp Item.
  */
-export function windowLamp(lamp: Item): LampLight {
+export function windowLamp(lamp: Item, room: Room): LampLight {
   const { centre, height } = itemFrame(lamp);
+  const top = centre[1] + height / 2;
   return {
     id: 'window-lamp',
     label: 'Window lamp',
@@ -476,11 +479,80 @@ export function windowLamp(lamp: Item): LampLight {
     position: [centre[0], centre[1] + height / 2 - FLOOR_LAMP.shadeHeight / 2, centre[2]],
     radius: lamp.size[0] / 2,
     height: FLOOR_LAMP.shadeHeight,
+    glow: [lampPool(room, centre), lampWash(room, centre, top)],
     colour: LOOK.warmWhite,
     intensity: WINDOW_LAMP_INTENSITY,
     maxIntensity: WINDOW_LAMP_INTENSITY,
     on: true,
   };
+}
+
+/**
+ * The lamp's pool of light on the floor reaches this far from its foot, and its wash on the nearest Wall is this
+ * wide and reaches this far above the shade (ft); the wash is fainter than the pool. Chosen for the look, not measured.
+ */
+const LAMP_POOL_REACH = 2.5;
+const LAMP_WASH_WIDTH = 4;
+const LAMP_WASH_RISE = 1;
+const LAMP_WASH_WEIGHT = 0.45;
+
+/** The lamp's warm pool on the floor round its foot, cut off at the Walls. */
+function lampPool(room: Room, [x, , z]: Vec3): GlowCard {
+  const { minX, maxX, minZ, maxZ } = floorBounds(room);
+  const [x0, x1] = [Math.max(minX, x - LAMP_POOL_REACH), Math.min(maxX, x + LAMP_POOL_REACH)];
+  const [z0, z1] = [Math.max(minZ, z - LAMP_POOL_REACH), Math.min(maxZ, z + LAMP_POOL_REACH)];
+  return {
+    surface: 'floor',
+    centre: [(x0 + x1) / 2, GLOW_LIFT, (z0 + z1) / 2],
+    normal: [0, 1, 0],
+    up: [0, 0, -1],
+    width: x1 - x0,
+    height: z1 - z0,
+    fade: LAMP_POOL_REACH * 0.9,
+  };
+}
+
+/** The lamp's fainter wash on the Wall nearest its foot, from the floor to a little above the shade. */
+function lampWash(room: Room, [x, , z]: Vec3, top: number): GlowCard {
+  const { minX, maxX, minZ, maxZ } = floorBounds(room);
+  const distances: [WallId, number][] = [
+    ['west', x - minX],
+    ['east', maxX - x],
+    ['north', z - minZ],
+    ['south', maxZ - z],
+  ];
+  const [wall] = distances.reduce((near, next) => (next[1] < near[1] ? next : near));
+  const { start, along, outward } = wallFrame(room, wall);
+  const length = wallLength(room, wall);
+  const width = Math.min(LAMP_WASH_WIDTH, length);
+  const u = Math.min(
+    length - width / 2,
+    Math.max(width / 2, (x - start[0]) * along[0] + (z - start[1]) * along[1]),
+  );
+  const inset = GLOW_LIFT + (wall === 'north' ? SLAT_PANEL.depth : 0);
+  const rise = Math.min(room.ceilingHeight, top + LAMP_WASH_RISE);
+  return {
+    surface: wall,
+    centre: [
+      start[0] + along[0] * u - outward[0] * inset,
+      rise / 2,
+      start[1] + along[1] * u - outward[1] * inset,
+    ],
+    normal: [0 - outward[0], 0, 0 - outward[1]],
+    up: [0, 1, 0],
+    width,
+    height: rise,
+    fade: width / 2,
+    solid: 'down',
+    weight: LAMP_WASH_WEIGHT,
+  };
+}
+
+/** Every glow card a light paints: a strip's (all its lines'), a lamp's; other lights paint none. */
+export function glowCards(light: Light): readonly GlowCard[] {
+  if (light.kind === 'strip') return stripLines(light).flatMap((line) => line.glow ?? []);
+  if (light.kind === 'lamp') return light.glow;
+  return [];
 }
 
 /** The Slat wash fades out this far down the panel from the ceiling line (ft): chosen for the look, not measured. */
@@ -580,7 +652,7 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
     ...(monitor ? [monitorGlow(monitor)] : []),
     ...(pegboard ? [pegboardHalo(pegboard)] : []),
     ...(sofa ? [sofaGlow(sofa)] : []),
-    ...(lamp ? [windowLamp(lamp)] : []),
+    ...(lamp ? [windowLamp(lamp, room)] : []),
     ...(beams ? [beams] : []),
     slatWash(room),
   ];

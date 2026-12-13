@@ -502,3 +502,9 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Cause: a real-time `rectAreaLight` per strip made CI's SwiftShader render (and phones) too slow: frames missed Playwright's 5 s polls and the light-switch tests failed.
 - Fix: strips cast no real-time light; each line carries `glow` cards (placement data in `lightRig.ts`) that `Lights` paints on the floor, Walls, Slat panel and ceiling. `spread`, `halo` and the spill light are gone; strip `intensity` is now glow opacity (0 to 1). Cutaway hides wall/ceiling cards with their surface.
 - Also: the dark square round the floor lamp was its contact shadow, sized from the lamp Item's wide shade footprint; the lamp now has none.
+
+## [2026-12-13] fix | The window lamp paints its light too, so CI can render the room
+
+- After the strips' area lights were replaced by glow cards, CI's `update-snapshots` run still could not settle the entrance and window Views. Two CI probes on throwaway branches: without the lamp's `pointLight` every View settled; without the glow cards (lamp light kept) it still failed. So the lamp's point light was the cost.
+- The lamp now casts no real-time light: a warm pool card on the floor round its foot (cut off at the Walls) and a fainter wash on its nearest Wall, plus the glowing shade. `glowCards(light)` lists any light's cards; the unit tests check every card of the rig (lamp included) lies on its surface inside the Room. The Beam uplight's ceiling band adds light instead of tinting (it looked brown).
+- Not done: the lamp's pool is fainter than the old point light's; judged on the Approval card.
