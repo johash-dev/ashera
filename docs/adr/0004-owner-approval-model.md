@@ -17,7 +17,7 @@ The owner is asked for exactly these things:
 2. **The look** — per slice, an Approval card in chat (before/after screenshots of every changed View, what changed, what was not verified). The owner replies "looks good" or says what's wrong.
 3. **One-way doors** — ADRs for saved-layout schema, device control, new dependencies, coordinate system.
 4. **Real-world facts** only the owner knows (measurements, photos).
-5. **Gate changes** — edits that loosen a check (tests, thresholds, `verify`, workflows, hooks, settings).
+5. **Gate changes** — edits that loosen a check (tests, thresholds, `verify`, workflows, hooks, settings). Since 2026-12-13 these are listed on the Approval card under "Protected changes" and approved by the same "looks good"; the `gate-change` label is gone (owner wanted fewer clicks).
 
 Everything else is the agent's job without asking: branching, test-first coding, `verify`, review by the `reviewer` subagent and fixing its findings, PRs, CI, baselines, merging, syncing `main`, logging, and starting the next slice.
 

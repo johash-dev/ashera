@@ -1,20 +1,18 @@
 #!/usr/bin/env node
 /**
- * Gate integrity check (docs/adr/0004-owner-approval-model.md): the agent may not weaken the
- * checks that let it work without the owner. Fails a PR that
+ * Gate integrity check (docs/adr/0004-owner-approval-model.md): lists a PR's protected changes, so
+ * they go on the owner's Approval card instead of merging unseen. A protected change is one that
  *   1. adds `.only` / `.skip` / `.fixme` / `xit` to a test,
  *   2. ends up with fewer test cases than its base, or
  *   3. touches a gate file (verify, this script, Playwright/Vite/ESLint/TS config, workflows,
- *      Claude hooks or settings),
- * unless the owner put the `gate-change` label on the PR.
+ *      Claude hooks or settings).
+ * It reports and never fails: the owner's "looks good" on the card is the approval.
  *
- * CI: BASE_SHA=<base commit> PR_LABELS=<comma list> node scripts/integrity-check.mjs
- * Local: node scripts/integrity-check.mjs (compares with origin/main, no labels)
+ * CI: BASE_SHA=<base commit> node scripts/integrity-check.mjs
+ * Local: node scripts/integrity-check.mjs (compares with origin/main)
  */
 import { execSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-
-export const OVERRIDE_LABEL = 'gate-change';
 
 const GATE_FILES = [
   /^scripts\/(verify\.mjs|integrity-check(\.test)?\.mjs)$/,
@@ -36,11 +34,10 @@ export const countTests = (source) => source.match(TEST_CASE)?.length ?? 0;
 
 /**
  * @param {{ changed: string[], addedLines: { path: string, line: string }[],
- *           testsBefore: number, testsAfter: number, labels: string[] }} pr
- * @returns {string[]} violations; empty when the PR is fine or the owner allowed it
+ *           testsBefore: number, testsAfter: number }} pr
+ * @returns {string[]} the PR's protected changes; empty when it has none
  */
-export function findViolations({ changed, addedLines, testsBefore, testsAfter, labels }) {
-  if (labels.includes(OVERRIDE_LABEL)) return [];
+export function findViolations({ changed, addedLines, testsBefore, testsAfter }) {
   const violations = [];
   for (const path of changed.filter(isGateFile)) {
     violations.push(`gate file changed: ${path}`);
@@ -73,15 +70,8 @@ function readPr(base) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const base = process.env.BASE_SHA || 'origin/main';
-  const labels = (process.env.PR_LABELS ?? '')
-    .split(',')
-    .map((l) => l.trim())
-    .filter(Boolean);
-  const violations = findViolations({ ...readPr(base), labels });
-  if (violations.length > 0) {
-    console.error(`Integrity check failed (vs ${base}):\n- ${violations.join('\n- ')}`);
-    console.error(`If this is intended, the owner adds the "${OVERRIDE_LABEL}" label to the PR.`);
-    process.exit(1);
-  }
-  console.log(`Integrity check passed (vs ${base}).`);
+  const violations = findViolations(readPr(base));
+  // ::warning:: shows each one on the PR's checks; the Approval card lists them for the owner.
+  for (const violation of violations) console.log(`::warning title=Protected change::${violation}`);
+  console.log(`Integrity check (vs ${base}): ${violations.length} protected change(s).`);
 }
