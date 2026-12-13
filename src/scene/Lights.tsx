@@ -26,6 +26,8 @@ const STRIP_LIGHT_WIDTH = 0.3;
  */
 function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
   const intensity = lightIntensity(light);
+  void intensity; // PROBE: strip draws no real-time light
+  void STRIP_LIGHT_WIDTH;
   // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
   const x = new Vector3(...light.along);
   const z = new Vector3(...light.facing).negate();
@@ -34,12 +36,6 @@ function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
   const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
   return (
     <group position={[...light.position]} quaternion={aim}>
-      <rectAreaLight
-        width={light.length}
-        height={STRIP_LIGHT_WIDTH}
-        color={light.colour}
-        intensity={intensity}
-      />
       <mesh>
         <boxGeometry args={[light.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
         <meshBasicMaterial color={barColour} toneMapped={false} />
