@@ -1,5 +1,12 @@
+import { inches, type Item } from '../editor';
 import { type Fitting, floorBounds, type Room } from '../room';
-import { CEILING_LIGHT_INTENSITY, LOOK, RIM_LIGHT_COLOUR, RIM_LIGHT_INTENSITY } from './look';
+import {
+  CEILING_LIGHT_INTENSITY,
+  LOOK,
+  RIM_LIGHT_COLOUR,
+  RIM_LIGHT_INTENSITY,
+  TV_STAND_GLOW_INTENSITY,
+} from './look';
 
 type Vec3 = readonly [number, number, number];
 
@@ -9,7 +16,11 @@ interface LightBase {
   readonly position: Vec3;
   readonly colour: string;
   readonly intensity: number;
+  /** The brightness at 100 %: what the Lights panel's dimmer scales from. */
+  readonly maxIntensity: number;
   readonly on: boolean;
+  /** Its name in the Lights panel; a light without one is not listed there. */
+  readonly label?: string;
 }
 
 /** A flat soft light facing down, as big as the ceiling panel it hangs from. */
@@ -24,7 +35,16 @@ export interface RimLight extends LightBase {
   readonly kind: 'rim';
 }
 
-export type Light = PanelLight | RimLight;
+/** A line of light, as an LED strip: centred on `position`, running west–east, its glow facing `facing`. */
+export interface StripLight extends LightBase {
+  readonly kind: 'strip';
+  /** Feet, west–east. */
+  readonly length: number;
+  /** The way the glow points (a unit vector). */
+  readonly facing: Vec3;
+}
+
+export type Light = PanelLight | RimLight | StripLight;
 
 /** Every light in the Room: plain data the scene draws from. */
 export type LightRig = readonly Light[];
@@ -34,6 +54,33 @@ export type LightChange = Partial<Pick<LightBase, 'colour' | 'intensity' | 'on'>
 
 /** How far a ceiling panel's light sits below the ceiling (ft), so it is not inside the plate. */
 const PANEL_DROP = 0.05;
+
+/** The glow strip stops this far short of each end of the stand (ft). */
+const GLOW_END_INSET = inches(4);
+/** It hangs this far below the stand's underside, and this far in from the stand's back (ft). */
+const GLOW_DROP = inches(0.5);
+const GLOW_SETBACK = inches(3);
+
+/**
+ * The TV stand's under-glow: an amber strip hidden under the floating stand, near its back and facing
+ * down, so only its glow shows on the floor and the Slat panel. Placed from the stand Item (facing south).
+ */
+export function tvStandGlow(stand: Item): StripLight {
+  const [x, y, z] = stand.position;
+  const [width, height, depth] = stand.size;
+  return {
+    id: 'tv-stand-glow',
+    label: 'TV stand glow',
+    kind: 'strip',
+    position: [x, y - height / 2 - GLOW_DROP, z - depth / 2 + GLOW_SETBACK],
+    length: width - 2 * GLOW_END_INSET,
+    facing: [0, -1, 0],
+    colour: LOOK.accentAmber,
+    intensity: TV_STAND_GLOW_INTENSITY,
+    maxIntensity: TV_STAND_GLOW_INTENSITY,
+    on: true,
+  };
+}
 
 function panelLight(room: Room, fitting: Fitting): PanelLight {
   const { minX, minZ } = floorBounds(room);
@@ -45,12 +92,13 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
     size: fitting.size,
     colour: LOOK.ceilingLight,
     intensity: CEILING_LIGHT_INTENSITY,
+    maxIntensity: CEILING_LIGHT_INTENSITY,
     on: true,
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, and the rim light behind the TV wall. */
-export function defaultLightRig(room: Room): LightRig {
+/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, and the TV stand's glow. */
+export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
     .map((f) => panelLight(room, f));
@@ -60,9 +108,11 @@ export function defaultLightRig(room: Room): LightRig {
     position: [room.width, room.ceilingHeight, -room.depth],
     colour: RIM_LIGHT_COLOUR,
     intensity: RIM_LIGHT_INTENSITY,
+    maxIntensity: RIM_LIGHT_INTENSITY,
     on: true,
   };
-  return [...panels, rim];
+  const stand = items.find((item) => item.type === 'tv-stand');
+  return [...panels, rim, ...(stand ? [tvStandGlow(stand)] : [])];
 }
 
 /** The rig with one light changed; an unknown id leaves it as it was. */
@@ -73,4 +123,14 @@ export function updateLight(rig: LightRig, id: string, change: LightChange): Lig
 /** The brightness to draw: nothing while the light is off. */
 export function lightIntensity(light: Light): number {
   return light.on ? light.intensity : 0;
+}
+
+/** How bright the light is as a share of its maximum (0 to 1), as the Lights panel's dimmer shows it. */
+export function dimLevel(light: Light): number {
+  return light.intensity / light.maxIntensity;
+}
+
+/** The change that sets the light to a share (0 to 1) of its maximum brightness. */
+export function dimTo(light: Light, level: number): LightChange {
+  return { intensity: light.maxIntensity * Math.min(1, Math.max(0, level)) };
 }

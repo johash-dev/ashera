@@ -59,6 +59,8 @@ export const LOOK = {
   tileLine: '#8a8d94',
   /** The one accent colour, shared with the Header (--accent in styles.css): small glowing details. */
   accent: '#7c5cff',
+  /** The warm amber (about 2000 K) of the planned LED strips (docs/specs/lighting-preview.md). */
+  accentAmber: '#ffa040',
 } as const;
 
 /** Opacity of the floor-tile joints; faint on purpose. */
@@ -76,6 +78,8 @@ export const CEILING_LIGHT_INTENSITY = 30;
 /** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
 export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
+/** Brightness of the amber glow under the TV stand. */
+export const TV_STAND_GLOW_INTENSITY = 20;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

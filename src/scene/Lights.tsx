@@ -1,14 +1,49 @@
 import { Environment, Lightformer } from '@react-three/drei';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
+import { Color, Quaternion, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY } from './look';
-import { type Light, lightIntensity } from './lightRig';
+import { type Light, lightIntensity, dimLevel } from './lightRig';
 
 /** Soft area lights need their lookup tables loaded once. */
 function useAreaLightTables() {
   useEffect(() => {
     RectAreaLightUniformsLib.init();
   }, []);
+}
+
+/** Width and thickness (ft) of a strip's glowing bar, and the width of the soft light it casts. */
+const STRIP_BAR_WIDTH = 0.08;
+const STRIP_BAR_THICKNESS = 0.04;
+const STRIP_LIGHT_WIDTH = 0.3;
+
+/**
+ * A strip: one soft area light facing the way its glow points, and the glowing bar itself, which the stand
+ * hides. The bar's colour dims with the light, so a dimmed strip also looks dimmer.
+ */
+function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
+  const intensity = lightIntensity(light);
+  // An area light shines along its local -z; turn it to face the way the strip's glow points.
+  const aim = useMemo(
+    () => new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), new Vector3(...light.facing)),
+    [light.facing],
+  );
+  const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
+  return (
+    <group position={[...light.position]}>
+      <rectAreaLight
+        quaternion={aim}
+        width={light.length}
+        height={STRIP_LIGHT_WIDTH}
+        color={light.colour}
+        intensity={intensity}
+      />
+      <mesh>
+        <boxGeometry args={[light.length, STRIP_BAR_THICKNESS, STRIP_BAR_WIDTH]} />
+        <meshBasicMaterial color={barColour} toneMapped={false} />
+      </mesh>
+    </group>
+  );
 }
 
 function LightFor({ light }: { light: Light }) {
@@ -26,6 +61,7 @@ function LightFor({ light }: { light: Light }) {
       />
     );
   }
+  if (light.kind === 'strip') return <StripFor light={light} />;
   return <directionalLight position={[...light.position]} color={light.colour} intensity={intensity} />;
 }
 

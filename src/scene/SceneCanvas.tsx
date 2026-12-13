@@ -1,6 +1,6 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import { NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Vector3 } from 'three';
 import { type Item } from '../editor';
 import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
@@ -10,7 +10,7 @@ import { type Models } from './models';
 import { RoomShell } from './RoomShell';
 import { SlatPanel } from './SlatPanel';
 import { publishSceneState, reportItems, reportLights, reportView } from './testHandle';
-import { type Light, type LightChange, defaultLightRig, updateLight } from './lightRig';
+import { type Light, type LightChange } from './lightRig';
 import { keyShadow } from './keyShadow';
 import { Lights } from './Lights';
 import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK, SHADOW_MAP_SIZE, SHADOW_SOFTNESS } from './look';
@@ -79,11 +79,16 @@ function ShadowRefresh({ items, rig }: { items: readonly Item[]; rig: readonly L
 export function SceneCanvas({
   room,
   items,
+  rig,
+  onLightChange,
   models,
   view,
 }: {
   room: Room;
   items: readonly Item[];
+  rig: readonly Light[];
+  /** How the dev test handle changes a light; the Lights panel uses the same path. */
+  onLightChange: (id: string, change: LightChange) => void;
   models: Models;
   view: CameraView;
 }) {
@@ -109,23 +114,7 @@ export function SceneCanvas({
       lights: [],
     });
   }, [room]);
-  // Light changes are kept apart from the defaults, so a new Room starts from its own defaults.
-  const [lightChanges, setLightChanges] = useState<Readonly<Record<string, LightChange>>>({});
-  const rig = useMemo(
-    () =>
-      Object.entries(lightChanges).reduce(
-        (lights, [id, change]) => updateLight(lights, id, change),
-        defaultLightRig(room),
-      ),
-    [room, lightChanges],
-  );
-  useEffect(
-    () =>
-      reportLights(rig, (id, change) =>
-        setLightChanges((changes) => ({ ...changes, [id]: { ...changes[id], ...change } })),
-      ),
-    [rig],
-  );
+  useEffect(() => reportLights(rig, onLightChange), [rig, onLightChange]);
   useEffect(() => reportItems(items), [room, items]);
   useEffect(() => reportView(view.id), [view]);
 

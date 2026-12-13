@@ -462,3 +462,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Six review rounds: every part rendered alone, then the whole beside each photo from the photo's angle, then in the app's own renderer; fixes between rounds (cover depth bug where the band was narrower than its corner, body height, vents through the top, slot placement, logo shape).
 - Signature-trait tests rewritten for the new traits (pinch, wide body with front bands, stand under covers starting above 0.6 in instead of 1 in, lights and ports on the front instead of a glow at the back).
 - Not done: no photo of the owner's own console. Stand is a 104 × 124 mm disc to stay within the Catalog width; the real one looks a little wider. The power button's spot is from one photo; no eject button, rear ports or rear vents. No View shows the PS5 clearly (it sits behind the chair), so it was checked in close-ups only.
+
+## [2026-12-13] feature | Lighting preview, slice 1: amber glow under the TV stand and a Lights panel
+
+- Spec: lighting-preview (slice 1, tracer bullet). The light rig gains a **strip** light; `tvStandGlow` places the amber (`LOOK.accentAmber`, `#ffa040`) `tv-stand-glow` under the floating stand from the stand Item's real position and size, hidden so only its glow shows on the floor and the Slat panel.
+- Each light now has a `maxIntensity` (what 100 % means) and an optional `label`. A new Lights panel (button bottom-right, works on phones) lists every labelled light with an on/off switch and a dimmer, through the existing `setLight` path; later slices only add lights. The rig's state moved from `SceneCanvas` to a `useLightRig` hook so the panel and the scene share it.
+- Drawn as one emissive bar plus one `rectAreaLight`: one more draw call and one more real-time light.
+- Not done in this slice: the other eight lights, ceiling dimmer, visual baselines (via the `update-snapshots` workflow). The Header does not yet fit a phone's width (View buttons run off the right edge); not touched here.

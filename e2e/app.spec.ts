@@ -256,3 +256,59 @@ test('switching the ceiling light off and on changes the picture', async ({ page
   await expect.poll(async () => (await canvas.screenshot()).equals(lit)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('the TV stand glow is in the light rig, amber and on', async ({ page }) => {
+  await openView(page, 'overview');
+  const glow = await page.evaluate(() =>
+    window.__ASHERA__?.lights.find((light) => light.id === 'tv-stand-glow'),
+  );
+  expect(glow).toMatchObject({ kind: 'strip', colour: '#ffa040', on: true });
+  expect(glow?.intensity).toBeGreaterThan(0);
+});
+
+test('the Lights panel switches the TV stand glow, changing the picture', async ({ page }) => {
+  const errors = await openView(page, 'overview');
+  const canvas = page.getByTestId('scene-canvas');
+  await page.getByRole('button', { name: 'Lights' }).click();
+  const glowSwitch = page.getByRole('switch', { name: 'TV stand glow' });
+  await expect(glowSwitch).toBeChecked();
+  // The panel overlaps the picture, so drop focus and hover first: their styling would otherwise differ.
+  const shoot = async () => {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => {
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    });
+    return canvas.screenshot();
+  };
+  // Frames are drawn on demand, so wait for the new frame by polling the picture until it differs.
+  await page.waitForTimeout(500); // let the first frames settle
+  const lit = await shoot();
+  await glowSwitch.uncheck();
+  await expect.poll(async () => (await shoot()).equals(lit)).toBe(false);
+  expect(await page.evaluate(() => window.__ASHERA__?.lights.find((l) => l.id === 'tv-stand-glow')?.on)).toBe(
+    false,
+  );
+  await glowSwitch.check();
+  await expect.poll(async () => (await shoot()).equals(lit)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('the Lights panel dimmer lowers the TV stand glow', async ({ page }) => {
+  await openView(page, 'overview');
+  await page.getByRole('button', { name: 'Lights' }).click();
+  const glowIntensity = () =>
+    page.evaluate(
+      () => window.__ASHERA__?.lights.find((light) => light.id === 'tv-stand-glow')?.intensity ?? 0,
+    );
+  const full = await glowIntensity();
+  await page.getByRole('slider', { name: 'TV stand glow brightness' }).fill('25');
+  await expect.poll(glowIntensity).toBeCloseTo(full / 4);
+});
+
+for (const { id, label } of VIEWS) {
+  test(`the ${label} View stays under 100 draw calls with the glow on`, async ({ page }) => {
+    await openView(page, id);
+    await expect.poll(() => page.evaluate(() => window.__ASHERA__?.drawCalls)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.__ASHERA__?.drawCalls)).toBeLessThan(100);
+  });
+}

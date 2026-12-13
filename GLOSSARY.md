@@ -28,5 +28,7 @@ Vocabulary only — one line per term. Use these words in code, docs and convers
 | **Slat panel**          | Black vertical wooden slats covering the TV wall, with cut-outs for its Fittings.                                                                       |
 | **Layout**              | A named arrangement of Items in the Room; saved and loaded as a whole (Phase 2).                                                                        |
 | **Placeholder**         | A measurement that is an estimate until really measured (`placeholder: true`).                                                                          |
+| **Strip**               | A line of light (an LED strip) in the light rig: a length and the way its glow faces; hidden, so only its glow shows.                                   |
+| **Lights panel**        | The overlay panel (Lights button) listing the rig's named lights, each with an on/off switch and a 0–100 % dimmer.                                      |
 | **Device**              | A real smart device (light, plug, sensor) linked to the Twin (Phase 4).                                                                                 |
 | **Owner**               | The developer maintaining ASHERA (not Asher, who is the user).                                                                                          |
