@@ -406,6 +406,69 @@ describe('sofaBoxes', () => {
     const { plinth, seats, backs } = sofaBoxes(SOFA);
     expect([plinth, ...seats, ...backs].length).toBeLessThanOrEqual(20);
   });
+
+  it('gives a narrow piece one channel', () => {
+    const narrow: Item = { ...SOFA, size: [inches(14), 2.5, 3] };
+    expect(sofaBoxes(narrow).seats).toHaveLength(1);
+  });
+
+  it('makes every channel the same width', () => {
+    const { seats, backs } = sofaBoxes(SOFA);
+    for (const roll of [...seats, ...backs]) expect(roll.size[0]).toBeCloseTo(seats[0]?.size[0] ?? 0);
+  });
+
+  it('keeps the seat level across the channels, at a sitting height, with the back rising well above it', () => {
+    const { seats, backs } = sofaBoxes(SOFA);
+    for (const seat of seats) {
+      expect(top(seat) - bottom(box)).toBeCloseTo(inches(17));
+      for (const back of backs) expect(top(back) - top(seat)).toBeGreaterThan(inches(12));
+    }
+  });
+
+  it('leaves a seat deep enough to sit on', () => {
+    for (const seat of sofaBoxes(SOFA).seats) expect(seat.size[2]).toBeGreaterThan(inches(20));
+  });
+
+  it('puts the back rolls on the back side whichever way the sofa faces', () => {
+    const backward = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] } as const;
+    for (const facing of ['north', 'south', 'east', 'west'] as const) {
+      const item: Item = { ...SOFA, facing };
+      const { seats, backs } = sofaBoxes(item);
+      const [dx, dz] = backward[facing];
+      backs.forEach((back, i) => {
+        const seat = seats[i];
+        if (!seat) throw new Error('expected a seat roll');
+        const along = (back.position[0] - seat.position[0]) * dx + (back.position[2] - seat.position[2]) * dz;
+        expect(along).toBeGreaterThan(0);
+      });
+    }
+  });
+
+  it('backs the L’s long side onto the south wall and its short side onto the window wall', () => {
+    const pieces = sofaPieces('l');
+    const long = pieces.find((item) => item.type === 'sofa-l-long');
+    const short = pieces.find((item) => item.type === 'sofa-l-short');
+    if (!long || !short) throw new Error('expected both sides of the L');
+    const longBox = { position: long.position, size: itemBoxSize(long) };
+    const shortBox = { position: short.position, size: itemBoxSize(short) };
+    for (const back of sofaBoxes(long).backs)
+      expect(back.position[2] + back.size[2] / 2).toBeCloseTo(longBox.position[2] + longBox.size[2] / 2);
+    for (const back of sofaBoxes(short).backs)
+      expect(back.position[0] - back.size[0] / 2).toBeCloseTo(shortBox.position[0] - shortBox.size[0] / 2);
+  });
+
+  it('hides the plinth fully under the rolls', () => {
+    const { plinth, seats, backs } = sofaBoxes(SOFA);
+    const rolls = [...seats, ...backs];
+    const west = Math.min(...rolls.map((r) => r.position[0] - r.size[0] / 2));
+    const east = Math.max(...rolls.map((r) => r.position[0] + r.size[0] / 2));
+    const north = Math.min(...rolls.map((r) => r.position[2] - r.size[2] / 2));
+    const south = Math.max(...rolls.map((r) => r.position[2] + r.size[2] / 2));
+    expect(plinth.position[0] - plinth.size[0] / 2).toBeGreaterThan(west);
+    expect(plinth.position[0] + plinth.size[0] / 2).toBeLessThan(east);
+    expect(plinth.position[2] - plinth.size[2] / 2).toBeGreaterThan(north);
+    expect(plinth.position[2] + plinth.size[2] / 2).toBeLessThan(south);
+  });
 });
 
 describe('rugBoxes', () => {
