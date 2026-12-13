@@ -16,6 +16,23 @@ const files = {
   gamingChair: bytes('public/models/gaming-chair.glb'),
 };
 
+const INCH = 0.0254; // metres
+
+/** Every vertex as [x, y, z] in inches, plus its colour (0–1) when the model has vertex colours. */
+function points(geometry: BufferGeometry): { x: number; y: number; z: number; rgb: number[] }[] {
+  const position = geometry.getAttribute('position');
+  const color = geometry.getAttribute('color');
+  return Array.from({ length: position.count }, (_, i) => ({
+    x: position.getX(i) / INCH,
+    y: position.getY(i) / INCH,
+    z: position.getZ(i) / INCH,
+    rgb: color ? [color.getX(i), color.getY(i), color.getZ(i)] : [],
+  }));
+}
+
+const min = (values: number[]) => Math.min(...values);
+const max = (values: number[]) => Math.max(...values);
+
 function bounds(geometry: BufferGeometry) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
@@ -169,6 +186,97 @@ describe('the gaming chair model (public/models/gaming-chair.glb, built by scrip
       if (position.getZ(i) < -0.15) frontTop = Math.max(frontTop, position.getY(i));
     }
     expect(backTop).toBeGreaterThan(frontTop + 0.4);
+  });
+});
+
+describe('the TV model: its signature traits (the Fuji 55″, docs/log.md)', () => {
+  it('has a 48.4 in wide panel', async () => {
+    const all = points((await parseModels(files)).tv).filter((p) => p.y > 3);
+    expect(max(all.map((p) => Math.abs(p.x))) * 2).toBeCloseTo(48.4, 0);
+  });
+
+  it('stands on two feet near the ends of the screen, with nothing on the floor in between', async () => {
+    const floor = points((await parseModels(files)).tv).filter((p) => p.y < 0.5);
+    expect(floor.some((p) => p.x < 0)).toBe(true);
+    expect(floor.some((p) => p.x > 0)).toBe(true);
+    for (const p of floor) expect(Math.abs(p.x)).toBeGreaterThan(20);
+    for (const p of floor) expect(Math.abs(p.x)).toBeLessThan(24.2);
+  });
+
+  it('has feet shaped as an upside-down V, reaching about 4.5 in in front of the screen and as far behind', async () => {
+    const all = points((await parseModels(files)).tv);
+    const screenFront = min(all.filter((p) => p.y > 3).map((p) => p.z));
+    const floor = all.filter((p) => p.y < 0.5);
+    expect(screenFront - min(floor.map((p) => p.z))).toBeCloseTo(4.5, 0);
+    expect(max(floor.map((p) => p.z))).toBeCloseTo(-min(floor.map((p) => p.z)), 1);
+  });
+
+  it('holds the panel 2.5 in up on its feet; only the sensor bump hangs a little lower in the middle', async () => {
+    const all = points((await parseModels(files)).tv);
+    const middle = all.filter((p) => Math.abs(p.x) < 10);
+    expect(min(middle.map((p) => p.y))).toBeGreaterThan(2);
+  });
+});
+
+describe('the PS5 model: its signature traits (the original disc edition, docs/log.md)', () => {
+  const light = (rgb: number[]) => rgb.every((c) => c > 0.5);
+  const black = (rgb: number[]) => rgb.every((c) => c < 0.02);
+  const glow = (rgb: number[]) => !light(rgb) && !black(rgb) && (rgb[2] ?? 0) > (rgb[0] ?? 0);
+
+  it('has white covers on both sides, reaching its full width', async () => {
+    const covers = points((await parseModels(files)).ps5).filter((p) => light(p.rgb));
+    expect(min(covers.map((p) => p.x))).toBeCloseTo(-2.05, 1);
+    expect(max(covers.map((p) => p.x))).toBeCloseTo(2.05, 1);
+  });
+
+  it('has a black core between the covers', async () => {
+    const all = points((await parseModels(files)).ps5);
+    const core = all.filter((p) => black(p.rgb));
+    expect(core.length).toBeGreaterThan(1000);
+    expect(max(core.map((p) => Math.abs(p.x)))).toBeLessThan(2.05);
+  });
+
+  it('stands on a small black stand: only black touches the floor, the covers start above it', async () => {
+    const all = points((await parseModels(files)).ps5);
+    for (const p of all.filter((q) => q.y < 0.5)) expect(black(p.rgb)).toBe(true);
+    expect(min(all.filter((p) => light(p.rgb)).map((p) => p.y))).toBeGreaterThan(1);
+  });
+
+  it('glows at its back edge (+z, south), so its front faces north as modelled', async () => {
+    const strip = points((await parseModels(files)).ps5).filter(
+      (p) => p.rgb[2] !== undefined && !light(p.rgb) && !black(p.rgb) && Math.abs(p.x) < 1,
+    );
+    expect(strip.length).toBeGreaterThan(20);
+    for (const p of strip) expect(p.z).toBeGreaterThan(4);
+  });
+
+  it('carries a PS mark near the top of one cover', async () => {
+    const mark = points((await parseModels(files)).ps5).filter((p) => glow(p.rgb) && Math.abs(p.x) > 1.9);
+    expect(mark.length).toBeGreaterThan(20);
+    for (const p of mark) expect(p.y).toBeGreaterThan(11);
+  });
+});
+
+describe('the gaming chair model: its signature traits (the Razer Iskur, docs/log.md)', () => {
+  it('is one mesh', async () => {
+    const { gamingChair } = await parseModels(files);
+    expect(gamingChair.getAttribute('position').count).toBeGreaterThan(1000);
+  });
+
+  it('stands on a five-star base about 0.7 m across, casters included', async () => {
+    const base = points((await parseModels(files)).gamingChair).filter((p) => p.y * INCH < 0.12);
+    const across = max(base.map((p) => Math.hypot(p.x, p.z))) * 2 * INCH;
+    expect(across).toBeGreaterThan(0.69);
+    expect(across).toBeLessThan(0.85);
+  });
+
+  it('has armrests on both sides at about 0.7 m, wider than the column below the seat', async () => {
+    const all = points((await parseModels(files)).gamingChair);
+    const arms = all.filter((p) => Math.abs(p.y * INCH - 0.7) < 0.02);
+    expect(min(arms.map((p) => p.x)) * INCH).toBeLessThan(-0.3);
+    expect(max(arms.map((p) => p.x)) * INCH).toBeGreaterThan(0.3);
+    const column = all.filter((p) => Math.abs(p.y * INCH - 0.3) < 0.02);
+    expect(max(column.map((p) => Math.abs(p.x))) * INCH).toBeLessThan(0.1);
   });
 });
 
