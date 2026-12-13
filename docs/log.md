@@ -432,6 +432,6 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 ## [2026-12-13] fix | Gaming chair GLB gets texture coordinates, so CI can render the room
 
 - Merging the TV, PS5 and chair: CI's visual baselines could not be generated with the chair in the room. Linux CI (SwiftShader) drew no frame for 30 s; TV-only and TV + PS5 branches passed, and turning shadows off did not help. Drawing the chair with the sofa's shape, or giving the chair blank texture coordinates, both passed.
-- Cause: the chair GLB was the only large model without texture coordinates (`TEXCOORD_0`). `scripts/blender/gaming_chair.py` now adds an all-zero UV layer before export; the shape is byte-identical (positions, normals, indices), the file grows from 374 KB to 457 KB.
+- Cause, found by experiment: the chair GLB was the only large model without texture coordinates (`TEXCOORD_0`). Blank UVs stored at glTF (0, 1) still froze CI; the same UVs at (0, 0) render normally. Nothing in the app reads the chair's UVs, so why SwiftShader cares is not known. `scripts/blender/gaming_chair.py` now adds an all-(0, 0) UV layer before export; the shape is byte-identical (positions, normals, indices), the file grows from 374 KB to 457 KB.
 - Unit test: the chair model has texture coordinates.
 - Noticed, not fixed: the TV GLB has no texture coordinates either; it is small (about 2,100 vertices) and renders fine in CI.
