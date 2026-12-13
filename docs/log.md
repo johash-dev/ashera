@@ -508,3 +508,9 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - After the strips' area lights were replaced by glow cards, CI's `update-snapshots` run still could not settle the entrance and window Views. Two CI probes on throwaway branches: without the lamp's `pointLight` every View settled; without the glow cards (lamp light kept) it still failed. So the lamp's point light was the cost.
 - The lamp now casts no real-time light: a warm pool card on the floor round its foot (cut off at the Walls) and a fainter wash on its nearest Wall, plus the glowing shade. `glowCards(light)` lists any light's cards; the unit tests check every card of the rig (lamp included) lies on its surface inside the Room. The Beam uplight's ceiling band adds light instead of tinting (it looked brown).
 - Not done: the lamp's pool is fainter than the old point light's; judged on the Approval card.
+
+## [2026-12-13] decision | Lighting preview done
+
+- Merged as #59 after the owner's "looks good" on before/after screenshots of every View and the Lights panel. Spec `lighting-preview` set to done.
+- Process notes: slices 2–5 were built by four Sonnet sub agents in separate worktrees at once. Two lessons: a pre-commit run inside a linked worktree (or after `git commit -a`) leaks git's own environment into `.claude/hooks/hooks.test.mjs`, which then fails and can flip `core.bare` in the shared config — commit from the main checkout with `git add` + `git commit`; and parallel agents cannot run e2e locally because Playwright reuses whatever server is on port 5173.
+- Still open: brightness tuned by eye; no real phone tried; the lamp shade reads as a ring from the top-down View.
