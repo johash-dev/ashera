@@ -941,18 +941,18 @@ describe('headphonesBoxes', () => {
   });
 });
 
-// The figure rack on the south wall (z = 4.5), facing north: 3 × 2 cubbies, 3 × 2 ft, 8 in deep.
+// The figure rack on the south wall (z = 4.5), facing north: one row of 4 cubbies, 4 × 1 ft, 8 in deep.
 const RACK: Item = {
   id: 'figure-rack',
   type: 'figure-rack',
-  position: [-2.25, 5, 4.5 - 1 / 3],
-  size: [3, 2, 2 / 3],
+  position: [-2.25, 5.5, 4.5 - 1 / 3],
+  size: [4, 1, 2 / 3],
   facing: 'north',
 };
 
 describe('rackBoxes', () => {
-  const rack = () => rackBoxes(RACK, 3, 2);
-  const BOX = { position: RACK.position, size: [3, 2, 2 / 3] as const };
+  const rack = () => rackBoxes(RACK, 4, 1);
+  const BOX = { position: RACK.position, size: [4, 1, 2 / 3] as const };
   /** Boards that stand upright (taller than wide) and boards that lie flat. */
   const upright = () => rack().boards.filter((b) => b.size[1] > b.size[0]);
   const flat = () => rack().boards.filter((b) => b.size[0] > b.size[1]);
@@ -980,19 +980,19 @@ describe('rackBoxes', () => {
     }
   });
 
-  it('has a top, a bottom and one shelf, two sides and two dividers in each row', () => {
-    expect(flat()).toHaveLength(3);
-    expect(upright()).toHaveLength(2 + 2 * 2);
+  it('has a top and a bottom, two sides and three dividers', () => {
+    expect(flat()).toHaveLength(2);
+    expect(upright()).toHaveLength(2 + 3);
   });
 
-  it('makes six equal openings: three equal columns and two equal rows', () => {
-    const lowRow = upright().filter((b) => b.position[1] - b.size[1] / 2 < 4.5);
-    const across = gaps(lowRow, 0);
-    expect(across).toHaveLength(3);
+  it('makes four equal openings in one row, each about 11 in wide and 10½ in tall', () => {
+    const across = gaps(upright(), 0);
+    expect(across).toHaveLength(4);
     for (const gap of across) expect(gap).toBeCloseTo(across[0] ?? 0);
+    expect((across[0] ?? 0) * 12).toBeCloseTo(11.06, 1);
     const up = gaps(flat(), 1);
-    expect(up).toHaveLength(2);
-    expect(up[1]).toBeCloseTo(up[0] ?? 0);
+    expect(up).toHaveLength(1);
+    expect((up[0] ?? 0) * 12).toBeCloseTo(10.5);
   });
 
   it('never overlaps two boards, so no faces fight', () => {

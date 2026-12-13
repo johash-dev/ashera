@@ -150,15 +150,15 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   'figure-rack': {
     id: 'figure-rack',
     name: 'Figure rack',
-    size: [3, 2, inches(8)], // agreed in the grill: 3 × 2 cubbies of 1 ft each; depth typical
+    size: [4, 1, inches(8)], // owner: one row of 4 cubbies of 1 ft each, boards included; depth typical
     placeholder: true,
   },
 };
 
-/** The figure rack's cubbies: columns across, rows up (owner: 3 × 2, each 1 ft × 1 ft). */
+/** The figure rack's cubbies: columns across, rows up (owner: 4 × 1, each 1 ft × 1 ft). */
 export const FIGURE_RACK_CUBBIES: { readonly columns: number; readonly rows: number } = {
-  columns: 3,
-  rows: 2,
+  columns: 4,
+  rows: 1,
 };
 
 /** Doors across the front of the TV stand, side by side (owner's sketch). */

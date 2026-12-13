@@ -8,8 +8,11 @@ import { sofaItems } from './sofa';
 const PEGBOARD_BOTTOM = 4.5;
 /** The headphones' top hangs this far below the pegboard's top edge (feet). */
 const HEADPHONES_BELOW_TOP = 0.5;
-/** The figure rack's bottom edge hangs this far above the floor, so heads clear it when standing up from the sofa (feet). */
-const RACK_BOTTOM = 6.5;
+/**
+ * The figure rack's bottom edge hangs this far above the floor (feet): above a seated head leaning
+ * back against the wall (about 4½ ft), with the figures near standing eye level.
+ */
+const RACK_BOTTOM = 5;
 
 /**
  * The wall décor, hung on a Wall face (docs/specs/wall-decor.md): the pegboard on the east wall,
