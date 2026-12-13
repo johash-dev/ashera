@@ -150,6 +150,10 @@ def export(collection):
     joined.materials.append(bpy.data.materials["ChairLeather"])
     for poly in joined.polygons:
         poly.use_smooth = True
+    # A (blank) UV layer: the other models all have texture coordinates, and without them the CI's
+    # software renderer (SwiftShader on Linux) stalls for seconds per frame.
+    layer = joined.uv_layers.new(name="UVMap")
+    layer.data.foreach_set("uv", [0.0] * (2 * len(layer.data)))  # all one point, so no vertex is split
     final = bpy.data.objects.new("GamingChair", joined)
     bpy.context.scene.collection.objects.link(final)
     bpy.ops.object.select_all(action="DESELECT")

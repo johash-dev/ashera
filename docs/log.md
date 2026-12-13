@@ -428,3 +428,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - `scripts/blender/gaming_chair.py` writes `public/models/gaming-chair.glb` (about 370 KB, over the ADR's ~300 KB aim). The Catalog chair is now 26.8 × 52.3 × 27.4 in (its model's size); same spot at the desk, now standing on its casters on the floor and rug.
 - Removed the old box-built chair (`chairBoxes` and its tests, three chair colours incl. the violet stripes). `models.ts` now loads and parses the chair model too; a unit test checks the chair GLB's size, footing and facing.
 - Not done: no side-by-side with a photo of the real chair (none shared; sizes are the V2's, the original Iskur's are unverified), no Razer logo or stitching, chair does not swivel; visual snapshot baselines not updated yet.
+
+## [2026-12-13] fix | Gaming chair GLB gets texture coordinates, so CI can render the room
+
+- Merging the TV, PS5 and chair: CI's visual baselines could not be generated with the chair in the room. Linux CI (SwiftShader) drew no frame for 30 s; TV-only and TV + PS5 branches passed, and turning shadows off did not help. Drawing the chair with the sofa's shape, or giving the chair blank texture coordinates, both passed.
+- Cause: the chair GLB was the only large model without texture coordinates (`TEXCOORD_0`). `scripts/blender/gaming_chair.py` now adds an all-zero UV layer before export; the shape is byte-identical (positions, normals, indices), the file grows from 374 KB to 457 KB.
+- Unit test: the chair model has texture coordinates.
+- Noticed, not fixed: the TV GLB has no texture coordinates either; it is small (about 2,100 vertices) and renders fine in CI.

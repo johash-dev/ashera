@@ -136,6 +136,12 @@ describe('the PS5 model (public/models/ps5.glb, built by scripts/blender/ps5.py)
 });
 
 describe('the gaming chair model (public/models/gaming-chair.glb, built by scripts/blender/gaming_chair.py)', () => {
+  // Without them CI's software renderer (SwiftShader on Linux) stalls for seconds per frame on this mesh.
+  it('has texture coordinates', async () => {
+    const { gamingChair } = await parseModels(files);
+    expect(gamingChair.getAttribute('uv')).toBeDefined();
+  });
+
   it('is the Catalog gaming chair size, to within an inch', async () => {
     const { gamingChair } = await parseModels(files);
     const box = bounds(gamingChair);
