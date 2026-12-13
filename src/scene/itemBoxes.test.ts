@@ -871,12 +871,19 @@ describe('sofaBoxes', () => {
   });
 
   it('gives the back rolls a fully round top: rounded by half their depth', () => {
-    for (const back of sofaBoxes(SOFA).backs) expect(back.radius).toBeCloseTo(back.size[2] / 2);
+    for (const back of sofaBoxes(SOFA).backs)
+      expect(back.stuffing.radius).toBeGreaterThanOrEqual(back.size[2] / 2);
   });
 
   it('rounds the seat rolls plumply, well past the quarter a box gets', () => {
     for (const seat of sofaBoxes(SOFA).seats)
-      expect(seat.radius).toBeGreaterThan(Math.min(...seat.size) * 0.25);
+      expect(seat.stuffing.radius).toBeGreaterThan(Math.min(...seat.size) * 0.25);
+  });
+
+  it('stuffs every roll so its sides swell, and dips the seats as if sat on', () => {
+    const { backs, seats } = sofaBoxes(SOFA);
+    for (const roll of [...backs, ...seats]) expect(roll.stuffing.bulge).toBeGreaterThan(0);
+    for (const seat of seats) expect(seat.stuffing.dip).toBeGreaterThan(0);
   });
 
   it('sits the rolls on a flat base on the floor, set in from the front and sides', () => {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
 import { type Item, TV_LEG_HEIGHT } from '../editor';
+import { boucleTexture } from './boucle';
 import {
   chairBoxes,
   deskBoxes,
@@ -350,7 +351,12 @@ export function Items({ items }: { items: readonly Item[] }) {
       }),
       chairBody: new MeshStandardMaterial({ color: LOOK.chairBody, roughness: 0.6 }),
       chairStripe: new MeshStandardMaterial({ color: LOOK.chairStripe, roughness: 0.7 }),
-      sofa: new MeshStandardMaterial({ color: LOOK.sofa, roughness: 1 }),
+      sofa: new MeshStandardMaterial({
+        color: LOOK.sofa,
+        roughness: 1,
+        bumpMap: boucleTexture(),
+        bumpScale: 1,
+      }),
       rug: new MeshStandardMaterial({ color: LOOK.rug, roughness: 1 }),
       rugBorder: new MeshStandardMaterial({ color: LOOK.rugBorder, roughness: 1 }),
       rugLine: new MeshStandardMaterial({ color: LOOK.rugLine, roughness: 0.9 }),
@@ -364,7 +370,13 @@ export function Items({ items }: { items: readonly Item[] }) {
     }),
     [],
   );
-  useEffect(() => () => Object.values(materials).forEach((material) => material.dispose()), [materials]);
+  useEffect(
+    () => () => {
+      materials.sofa.bumpMap?.dispose();
+      Object.values(materials).forEach((material) => material.dispose());
+    },
+    [materials],
+  );
 
   const root = useRef<Group>(null);
   useShadowFlags(root, { cast: true, receive: true }, items);

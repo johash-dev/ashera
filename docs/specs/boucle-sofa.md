@@ -36,16 +36,17 @@ No one-way door, no new dependency, nothing saved.
   - a **back roll**, full width, about 0.8 ft deep, 2.5 ft high, with a fully round top (like a pillow standing up);
   - a **seat roll** in front of it, full width, top about 1.5 ft up, with a fully round front edge that curves down into the base (like the photo);
   - a flat base sitting straight on the floor, slightly set in so it reads as shadow, with no legs.
-- **Plump shape**: today's shapes round their edges by at most a quarter of the thinnest side in two steps. That is why the last channelled sofa (PR #46) looked boxy. The rolls get their own pillow shape that rounds up to half the thinnest side, in enough steps to read as round. Other Items do not change.
+- **Stuffed cushion shape**: today's shapes round their edges by at most a quarter of the thinnest side in two steps. That is why the last channelled sofa (PR #46) looked boxy. Rounded edges alone still read as "rounded boxes" (owner, 2026-12-13), so each roll is a stuffed cushion: edges rounded up to half the thinnest side, every face bulging out towards its middle so the edges look pulled in like seams, and the seat rolls' tops dipping a little as if sat on. The bulge stays inside the roll's box. Other Items do not change.
 - **Colour**: near-black bouclé in the look file (`LOOK.sofa`), one material, so the whole sofa is one draw call.
-- **Bouclé surface** (slice 2): a small, code-made bumpy texture so light catches the bobbles. No image file.
+- **Bouclé surface**: a small, code-made bumpy texture (a tiling bump pattern, no image file) on the sofa's material so light catches the bobbles; the bobbles are larger than real ones so they still show at room scale.
 
 ## Testing seams
 
 Unit (Vitest):
 
 - `sofaBoxes`: three seats of equal width; every part within the Item box; back rolls taller than seat rolls; the seat top about 1.5 ft and the back top about 2.5 ft.
-- The pillow shape: its round is half the thinnest side (not capped at a quarter); its size equals the box it fills.
+- The cushion shape: its bounds equal the box it fills; a face's middle stands further out than its edges (bulge); a dipped top's middle sits lower than its edges; its round can reach half the thinnest side.
+- The bouclé pattern: a power-of-two square of bump values, the same every time it is made, wrapping without a seam at its edges.
 - Starter arrangement: the sofa against the south wall from the window corner, facing north; inside the Room; outside the Door swing; touching no Item except the rug. Rug and frame positions unchanged.
 
 E2E: `window.__ASHERA__.items` contains the sofa with this position, size and facing; no console errors; Overview draw calls < 100.
@@ -59,22 +60,21 @@ Likeness: the sofa rendered from the photo's angle (front-left, slightly above),
 All must pass:
 
 - [ ] `npm run verify` prints ALL GREEN
-- [ ] The unit tests above pass: three equal seats, parts within the box, rolls fully round, placement, no overlaps except the rug
-- [ ] `window.__ASHERA__.items` shows the sofa at 5.7 × 2.5 × 3 ft, west end in the window corner, against the south wall, facing north
-- [ ] Rug and frame positions unchanged (unit tests)
-- [ ] Overview draw calls < 100 (e2e)
-- [ ] No new Room measurements, so no new "Measured values" rows (stated in the log entry)
+- [x] The unit tests above pass: three equal seats, parts within the box, rolls fully round, placement, no overlaps except the rug
+- [x] `window.__ASHERA__.items` shows the sofa at 5.7 × 2.5 × 3 ft, west end in the window corner, against the south wall, facing north
+- [x] Rug and frame positions unchanged (unit tests)
+- [x] Overview draw calls < 100 (e2e)
+- [x] No new Room measurements, so no new "Measured values" rows (stated in the log entry)
 - [ ] The photo-angle render beside the owner's photo is on the Approval card, and every trait matches: no arms, no legs, plump round back rolls, seat rolls rounded at the front, black bouclé
 - [ ] Owner said "looks good" on before/after screenshots of every View
-- [ ] Docs updated (`room-spec.md` and `GLOSSARY.md`, done during the grill), `docs/log.md` entry added
+- [x] Docs updated (`room-spec.md` and `GLOSSARY.md`, done during the grill), `docs/log.md` entry added
 
 ## Slices
 
-1. **Tracer: the sofa in place, in shape.** Catalog Item, placement, the pillow shape, three seats of back and seat rolls, flat near-black colour, tests. — _you'll see: in the Overview and the Left View, three plump black seats along the door wall under the frames, facing the TV, side by side with your photo._
-2. **Bouclé surface.** The bumpy fabric texture on the sofa only. — _you'll see: up close in the Left View, the sofa's fabric catching light as tiny bobbles instead of looking smooth._
+1. **Tracer and only slice: the finished sofa in place.** Catalog Item, placement, the stuffed cushion shape, three seats of back and seat rolls, near-black bouclé surface, tests. Owner (2026-12-13), after seeing plain rounded rolls: sculpt and fabric together in this slice, not split. — _you'll see: in the Window and Left Views, three stuffed black bouclé seats along the door wall under the frames, facing the TV, side by side with your photo._
 
 ## Open questions
 
 - Please save the sofa photo into `docs/reference/photos/` (for example `sofa.jpg`). I can't save a picture from the chat, and the side-by-side check needs the file.
 - Back height, seat height and depth are estimates from the photo. Measure the real sofa when it arrives: back height, seat height, depth, one seat's width.
-- If the bobbly texture from slice 2 shows little at room scale, we can drop it and keep the flat colour.
+- If the bobbly texture shows little at room scale, the bobbles can be made larger or dropped.

@@ -10,6 +10,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { cushionGeometry, type CushionStuffing } from './cushion';
 import { type Box } from './roomBoxes';
 
 /**
@@ -60,19 +61,16 @@ export interface DrawnArch {
   readonly yawRad?: number;
 }
 
-/**
- * A plump rounded box, like a cushion: its edges rounded by `radius` feet, up to half its thinnest side
- * (a box's round stops at a quarter), so a slim roll can get a fully round top.
- */
-export interface DrawnPillow {
-  readonly kind: 'pillow';
+/** A stuffed cushion filling the box of this size centred on `position` (see `cushionGeometry`). */
+export interface DrawnCushion {
+  readonly kind: 'cushion';
   readonly position: Box['position'];
   readonly size: Box['size'];
-  readonly radius: number;
+  readonly stuffing: CushionStuffing;
 }
 
 /** Anything the merger can draw: a rounded box or one of the round shapes. */
-export type DrawnShape = DrawnBox | DrawnCylinder | DrawnEllipsoid | DrawnArch | DrawnPillow;
+export type DrawnShape = DrawnBox | DrawnCylinder | DrawnEllipsoid | DrawnArch | DrawnCushion;
 
 /**
  * A cylinder filling the box: its height along `axis` (by default the box's thinnest side, so a flat
@@ -92,9 +90,9 @@ export function ellipsoidIn({ position, size }: Box): DrawnEllipsoid {
   return { kind: 'ellipsoid', position, size };
 }
 
-/** A pillow filling the box, its edges rounded by `radius` (at most half the box's thinnest side). */
-export function pillowIn({ position, size }: Box, radius: number): DrawnPillow {
-  return { kind: 'pillow', position, size, radius: Math.min(radius, Math.min(...size) / 2) };
+/** A stuffed cushion filling the box. */
+export function cushionIn({ position, size }: Box, stuffing: CushionStuffing): DrawnCushion {
+  return { kind: 'cushion', position, size, stuffing };
 }
 
 /** An arch filling the box, running along its longer horizontal side. */
@@ -110,9 +108,6 @@ function thinnestAxis(size: Box['size']): DrawnCylinder['axis'] {
   const thinnest = Math.min(...size);
   return AXES[size.indexOf(thinnest)] ?? 'y';
 }
-
-/** Curve segments per pillow corner: its rounds are large, so they need more than a box's two to look round. */
-const PILLOW_SEGMENTS = 6;
 
 /** Segments round a cylinder, an ellipsoid and an arch's ring: enough to read as round at this scale. */
 const ROUND_SIDES = 16;
@@ -131,8 +126,8 @@ function shapeGeometry(shape: DrawnShape): BufferGeometry {
       if (shape.axis === 'z') geometry.rotateX(Math.PI / 2);
       return geometry;
     }
-    case 'pillow':
-      return new RoundedBoxGeometry(...shape.size, PILLOW_SEGMENTS, shape.radius);
+    case 'cushion':
+      return cushionGeometry(shape.size, shape.stuffing);
     case 'ellipsoid': {
       const geometry = new SphereGeometry(0.5, ROUND_SIDES, ROUND_SIDES / 2);
       geometry.scale(...shape.size);
