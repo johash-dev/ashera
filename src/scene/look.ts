@@ -84,6 +84,9 @@ export const FLOOR_SHADE_RANGE = 2;
 export const TV_STAND_GLOW_INTENSITY = 20;
 /** Brightness of the neutral white glow behind the TV. */
 export const TV_BACKLIGHT_INTENSITY = 20;
+/** Brightness of the amber glow behind the monitor and round the pegboard: chosen for the look, not measured. */
+export const MONITOR_GLOW_INTENSITY = 2.5;
+export const PEGBOARD_HALO_INTENSITY = 2.5;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

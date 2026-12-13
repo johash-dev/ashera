@@ -474,3 +474,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 
 - A neutral white (6500 K) bias light sits behind the TV panel and glows back onto the Slat panel round the TV's edges; placed from the TV Item, so it follows the TV. It never lights the screen. A strip light can now have an optional glow width (`spread`).
 - The ceiling light is named "Ceiling light", so the Lights panel has its switch and dimmer; it still starts at 100 %. Slice 2 of docs/specs/lighting-preview.md.
+
+## [2026-12-13] feature | Lighting preview, slice 3: amber glow behind the monitor and a halo round the pegboard
+
+- Spec: lighting-preview (slice 3, the desk wall). Two more amber (`LOOK.accentAmber`) strips in the light rig, `monitor-glow` ("Monitor glow") and `pegboard-halo` ("Pegboard halo"), each placed from its Item with `itemFrame` (`monitorGlow(monitor)`, `pegboardHalo(pegboard)`): hidden inside the Item near its back, level with its middle, as wide as it, facing the east Wall. Nothing lights the monitor's screen or the pegboard's front; they appear in the Lights panel by themselves.
+- A strip gains optional `spread` (glow width across it, ft) and `halo` (how far a soft glow on the Wall reaches past its ends). A strip with a `halo` also paints a glow card on the Wall behind it: a plane just off the Wall, as big as the Item plus 0.4 ft all round, in the strip's colour with an alpha map fading to nothing at its edges (made in code, no image), opacity following the on/dim state, so the halo fades out like a real LED strip. Its area light keeps only a small share (0.06) for the spill; area lights this close to a Wall otherwise give a crisp, projector-like patch. Brightness and card strength are chosen for the look, not measured. The pegboard stands flush against the Wall and its board is only 0.7 in deep, so the strip sits 0.3 in in front of the Wall to stay inside it.
+- Checked in the Right, Overview and Entrance Views: a soft amber frame on the east Wall round the pegboard and above the monitor, no bare bar shows.
+- Not done: the monitor sits behind the chair in most Views, so its glow mostly reads as the lower half of the pegboard's halo.

@@ -6,6 +6,8 @@ import {
   RIM_LIGHT_COLOUR,
   RIM_LIGHT_INTENSITY,
   TV_BACKLIGHT_INTENSITY,
+  MONITOR_GLOW_INTENSITY,
+  PEGBOARD_HALO_INTENSITY,
   TV_STAND_GLOW_INTENSITY,
 } from './look';
 
@@ -45,8 +47,13 @@ export interface StripLight extends LightBase {
   readonly along: Vec3;
   /** The way the glow points (a unit vector). */
   readonly facing: Vec3;
-  /** Feet: how wide the glow is across `along`. Defaults to a narrow line, like an LED strip. */
+  /** How wide the glow it casts is across the strip (ft); a thin default when left out. */
   readonly spread?: number;
+  /**
+   * For a strip hidden behind something against a Wall: how far (ft) a soft glow on the Wall reaches past the
+   * strip's ends, fading out. The glow is as wide across as `spread`. A bare strip casts no such glow.
+   */
+  readonly halo?: number;
 }
 
 export type Light = PanelLight | RimLight | StripLight;
@@ -162,6 +169,45 @@ export function tvBacklight(tv: Item): StripLight {
   };
 }
 
+/** A back-glow strip sits this far in front of the wall, inside its holder (the pegboard's board is only 0.058 ft thick; ft): chosen for the look, not measured. */
+const BACK_GLOW_SETBACK = 0.025;
+/** The back-glow's light reaches this far past the holder's edges (ft): chosen for the look, not measured. */
+const BACK_GLOW_REACH = 0.4;
+
+/**
+ * An amber strip hidden inside an Item that stands against a Wall, level with its middle and as wide as it,
+ * glowing backwards onto the Wall so a halo shows round the Item's edges. Nothing lights the Item's front.
+ */
+function backGlow(holder: Item, id: string, label: string, intensity: number): StripLight {
+  const { centre, along, toBack, width, height, depth } = itemFrame(holder);
+  const back = depth / 2 - BACK_GLOW_SETBACK;
+  return {
+    id,
+    label,
+    kind: 'strip',
+    position: [centre[0] + toBack[0] * back, centre[1], centre[2] + toBack[2] * back],
+    length: width,
+    spread: height + 2 * BACK_GLOW_REACH,
+    halo: BACK_GLOW_REACH,
+    along,
+    facing: toBack,
+    colour: LOOK.accentAmber,
+    intensity,
+    maxIntensity: intensity,
+    on: true,
+  };
+}
+
+/** The amber glow behind the desk monitor, on the Wall behind it. Placed from the monitor Item. */
+export function monitorGlow(monitor: Item): StripLight {
+  return backGlow(monitor, 'monitor-glow', 'Monitor glow', MONITOR_GLOW_INTENSITY);
+}
+
+/** The amber halo round the pegboard, on the Wall behind it. Placed from the pegboard Item. */
+export function pegboardHalo(pegboard: Item): StripLight {
+  return backGlow(pegboard, 'pegboard-halo', 'Pegboard halo', PEGBOARD_HALO_INTENSITY);
+}
+
 function panelLight(room: Room, fitting: Fitting): PanelLight {
   const { minX, minZ } = floorBounds(room);
   const [u, v] = fitting.centre;
@@ -178,7 +224,7 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow and the TV's backlight. */
+/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, and the desk wall's monitor glow and pegboard halo. */
 export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
@@ -194,7 +240,16 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   };
   const stand = items.find((item) => item.type === 'tv-stand');
   const tv = items.find((item) => item.type === 'tv-55');
-  return [...panels, rim, ...(stand ? [tvStandGlow(stand)] : []), ...(tv ? [tvBacklight(tv)] : [])];
+  const monitor = items.find((item) => item.type === 'monitor');
+  const pegboard = items.find((item) => item.type === 'pegboard');
+  return [
+    ...panels,
+    rim,
+    ...(stand ? [tvStandGlow(stand)] : []),
+    ...(tv ? [tvBacklight(tv)] : []),
+    ...(monitor ? [monitorGlow(monitor)] : []),
+    ...(pegboard ? [pegboardHalo(pegboard)] : []),
+  ];
 }
 
 /** The rig with one light changed; an unknown id leaves it as it was. */

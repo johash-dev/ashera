@@ -10,6 +10,8 @@ import {
   lightIntensity,
   lightRowChange,
   lightRows,
+  monitorGlow,
+  pegboardHalo,
   type StripLight,
   tvBacklight,
   tvStandGlow,
@@ -158,6 +160,53 @@ describe('tvBacklight', () => {
   });
 });
 
+const monitor = items.find((item) => item.type === 'monitor');
+const pegboard = items.find((item) => item.type === 'pegboard');
+if (!monitor || !pegboard) throw new Error('the starter arrangement has no monitor or pegboard');
+
+describe.each([
+  { name: 'monitorGlow', holder: monitor, glowFor: monitorGlow, id: 'monitor-glow' },
+  { name: 'pegboardHalo', holder: pegboard, glowFor: pegboardHalo, id: 'pegboard-halo' },
+])('$name', ({ holder, glowFor, id }) => {
+  const glow: StripLight = glowFor(holder);
+
+  it('is an amber strip with its own name, inside the Room', () => {
+    expect(glow).toMatchObject({ id, kind: 'strip', colour: LOOK.accentAmber, on: true });
+    expect(glow.label).toBeTruthy();
+    const { minX, maxX, minZ, maxZ } = floorBounds(room);
+    const [x, y, z] = glow.position;
+    expect(x).toBeGreaterThan(minX);
+    expect(x).toBeLessThan(maxX);
+    expect(z).toBeGreaterThan(minZ);
+    expect(z).toBeLessThan(maxZ);
+    expect(y).toBeGreaterThan(0);
+    expect(y).toBeLessThan(room.ceilingHeight);
+  });
+
+  it('is hidden inside its holder, towards its back, and glows backwards onto the Wall', () => {
+    const [x, y, z] = glow.position;
+    const [hx, hy, hz] = holder.position;
+    const [width, height, depth] = holder.size;
+    expect(glow.facing).toEqual([1, 0, 0]); // the holder faces west, so its back is the east Wall
+    expect(x).toBeGreaterThan(hx); // behind the middle...
+    expect(x).toBeLessThan(hx + depth / 2); // ...but still inside it
+    expect(y).toBeCloseTo(hy);
+    expect(z).toBeCloseTo(hz);
+    expect(glow.length).toBeLessThanOrEqual(width);
+    expect(glow.halo).toBeGreaterThan(0); // the glow reaches past the edges, as a halo
+    expect(glow.spread ?? 0).toBeGreaterThan(height);
+  });
+
+  it('follows the holder', () => {
+    const [x, y, z] = holder.position;
+    const moved = glowFor({ ...holder, position: [x, y + 0.5, z + 1] });
+    expect(moved.position[1]).toBeCloseTo(glow.position[1] + 0.5);
+    expect(moved.position[2]).toBeCloseTo(glow.position[2] + 1);
+    const wider = glowFor({ ...holder, size: [holder.size[0] + 1, holder.size[1], holder.size[2]] });
+    expect(wider.length).toBeCloseTo(glow.length + 1);
+  });
+});
+
 describe('dimLevel', () => {
   const glow = tvStandGlow(stand);
 
@@ -223,6 +272,8 @@ describe('lightRows and lightRowChange', () => {
       { id: 'ceiling-light', label: 'Ceiling light', on: true, level: 1 },
       { id: 'tv-stand-glow', label: 'TV stand glow', on: true, level: 1 },
       { id: 'tv-backlight', label: 'TV backlight', on: true, level: 1 },
+      { id: 'monitor-glow', label: 'Monitor glow', on: true, level: 1 },
+      { id: 'pegboard-halo', label: 'Pegboard halo', on: true, level: 1 },
     ]);
     const dimmed = lightRows(
       rig.map((l) => (l.id === 'tv-stand-glow' ? { ...l, intensity: l.maxIntensity / 2 } : l)),
