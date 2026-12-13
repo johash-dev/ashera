@@ -13,7 +13,7 @@ A stylized 3D digital twin of Asher's gaming room, used on his PC to plan the ro
 | Topic             | Decision                                                                                                                            |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Audience          | One user: Asher. Not a product or multi-room platform.                                                                              |
-| Device            | PC browser only (mouse + keyboard).                                                                                                 |
+| Device            | PC, phone and tablet browsers; public at johash-dev.github.io/ashera ([ADR 0006](adr/0006-public-site-and-phones.md)).              |
 | First goal        | Recreate the empty room accurately in 3D.                                                                                           |
 | Visual style      | Stylized gaming vibe — real geometry and real colours (light room, black furniture; see room-spec), accent lighting. Not photoreal. |
 | Furniture         | Asher places, moves and rotates furniture himself.                                                                                  |

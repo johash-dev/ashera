@@ -441,6 +441,13 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - The box-built TV, PS5 and chair went with their geometry tests (a net drop of 11 test cases). Owner could not add the `gate-change` label, and asked to get `main` up to date.
 - Replaced them with checks on the real GLBs of the traits the sessions modelled: the TV's 48.4 in panel, two feet near its ends shaped as an upside-down V reaching about 4.5 in in front, panel held up on them; the PS5's white covers on both sides, black core, black stand under raised covers, glow at its back edge (so it faces north, which was only checked by eye before), the PS mark near the top of a cover; the chair being one mesh, its base about 0.7 m across and armrests on both sides.
 
+## [2026-12-13] feature | Public site at johash-dev.github.io/ashera; phones and tablets supported
+
+- Owner: make ASHERA work on phones and tablets and host it at johash-dev.github.io/ashera. Grilled: phones get the same features and the same look as the PC (no reduced quality, even on slow phones); View buttons move to a bottom row on phones; the public site updates on every approved merge. ADR 0006 records it; concept.md and CLAUDE.md no longer say "PC browser only". Spec: phones-and-public-site.
+- GitHub Pages switched on for the repository (publish from a workflow), with the owner's OK.
+- Slice 1: `.github/workflows/pages.yml` builds with `--base=/ashera/` on every push to `main` and publishes; `scripts/pages-check.mjs` (unit-tested) fails the publish if a script, style or model would load from outside `/ashera/`. Confirmed it fails for a build without the base.
+- Noticed: on Windows Git Bash, `--base=/ashera/` is rewritten to a Windows path unless `MSYS_NO_PATHCONV=1` is set; the workflow runs on Linux, so it is unaffected.
+
 ## [2026-12-13] chore | No more `gate-change` label: protected changes go on the Approval card
 
 - Owner: the label blocked every PR that touched a check (it held up the public-site PR), and they want as few clicks as possible. Agreed: drop the label, list the changes instead; keep "looks good" per slice.
