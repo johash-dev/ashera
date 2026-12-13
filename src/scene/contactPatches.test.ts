@@ -33,6 +33,12 @@ describe('contactPatches', () => {
     expect(contactPatches([item({ position: [0, 4, 0], size: [1, 1, 1] })])).toEqual([]);
   });
 
+  it('leaves out the floor lamp: its footprint is its wide shade, not its small round base', () => {
+    expect(
+      contactPatches([item({ type: 'floor-lamp', position: [0, 2.5, 0], size: [1.25, 5, 1.25] })]),
+    ).toEqual([]);
+  });
+
   it('leaves out the rug itself', () => {
     expect(contactPatches([item({ type: 'rug', position: [0, 0.03, 0], size: [6, 0.06, 4] })])).toEqual([]);
   });

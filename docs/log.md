@@ -496,3 +496,9 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - `StripLight` gained two optional things (other strips unchanged): `segments` (more lines sharing the one switch and dimmer) and `lightOnly` per line (no glowing bar). A first try drew the bars; Cutaway hides the near Walls' Beams but not the bars, which showed as bare orange lines across the overview, so these two draw only their light.
 - Four more real-time lights (three Beams, one wash); busiest View 72 draw calls (top-down). The ceiling band only shows where the ceiling is drawn (not in the overview or top-down Views, where Cutaway or the camera hides it); the slat wash shows in every View that shows the TV wall.
 - Not done: visual baselines (via the `update-snapshots` workflow); intensities are chosen by eye, not measured; the Beam depth is still a placeholder.
+
+## [2026-12-13] fix | Strips paint their glow instead of casting area lights
+
+- Cause: a real-time `rectAreaLight` per strip made CI's SwiftShader render (and phones) too slow: frames missed Playwright's 5 s polls and the light-switch tests failed.
+- Fix: strips cast no real-time light; each line carries `glow` cards (placement data in `lightRig.ts`) that `Lights` paints on the floor, Walls, Slat panel and ceiling. `spread`, `halo` and the spill light are gone; strip `intensity` is now glow opacity (0 to 1). Cutaway hides wall/ceiling cards with their surface.
+- Also: the dark square round the floor lamp was its contact shadow, sized from the lamp Item's wide shade footprint; the lamp now has none.

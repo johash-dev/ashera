@@ -1,9 +1,20 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
-import { CanvasTexture, Color, DoubleSide, Matrix4, Quaternion, Vector3 } from 'three';
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  Color,
+  DoubleSide,
+  Matrix4,
+  NormalBlending,
+  Quaternion,
+  Vector3,
+} from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY, LOOK } from './look';
 import {
+  type GlowCard,
+  type GlowSurface,
   type Light,
   lightIntensity,
   dimLevel,
@@ -19,25 +30,16 @@ function useAreaLightTables() {
   }, []);
 }
 
-/**
- * Width and thickness (ft) of a strip's glowing bar, and the default width of the soft light it casts (a strip may set its own `spread`): chosen for
- * the look, not measured from any real strip.
- */
+/** Width and thickness (ft) of a strip's glowing bar: chosen for the look, not measured from any real strip. */
 const STRIP_BAR_WIDTH = 0.08;
 const STRIP_BAR_THICKNESS = 0.04;
-const STRIP_LIGHT_WIDTH = 0.3;
-/**
- * A strip with a halo also paints a soft glow card on the Wall behind it: this far in front of the strip's
- * Wall (just behind the strip, ft), how opaque it is at full brightness, and the share of the strip's
- * intensity its area light keeps for the spill. All chosen for the look, not measured.
- */
-const CARD_OFFSET = 0.015;
-const CARD_OPACITY = 0.6;
-const SPILL_SHARE = 0.06;
 const FALLOFF_PIXELS = 64;
 
-/** A grey square (an alpha map reads its green channel) that is 1 inside and fades to 0 at the edges, over `fadeX` and `fadeY` (0 to 0.5, shares of the width and height). */
-function useFalloffTexture(fadeX: number, fadeY: number) {
+/**
+ * A grey square (an alpha map reads its green channel) that is 1 inside and fades to 0 at the edges, over `fadeX`
+ * and `fadeY` (0 to 0.5, shares of the width and height). A `solid` edge (`up` = the top, `down` = the bottom) stays 1.
+ */
+function useFalloffTexture(fadeX: number, fadeY: number, solid: GlowCard['solid']) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = FALLOFF_PIXELS;
@@ -51,40 +53,46 @@ function useFalloffTexture(fadeX: number, fadeY: number) {
     for (let j = 0; j < FALLOFF_PIXELS; j++) {
       for (let i = 0; i < FALLOFF_PIXELS; i++) {
         const u = (i + 0.5) / FALLOFF_PIXELS;
-        const v = (j + 0.5) / FALLOFF_PIXELS;
-        const alpha = fade(0.5 - Math.abs(u - 0.5), fadeX) * fade(0.5 - Math.abs(v - 0.5), fadeY);
+        const v = 1 - (j + 0.5) / FALLOFF_PIXELS; // canvas rows run down; a texture's v runs up
+        const sideEdge = 0.5 - Math.abs(u - 0.5);
+        const topEdge = solid === 'up' ? 1 : 1 - v;
+        const bottomEdge = solid === 'down' ? 1 : v;
+        const alpha = fade(sideEdge, fadeX) * fade(Math.min(topEdge, bottomEdge), fadeY);
         const grey = Math.round(alpha * 255);
         image.data.set([grey, grey, grey, 255], (j * FALLOFF_PIXELS + i) * 4);
       }
     }
     context.putImageData(image, 0, 0);
     return new CanvasTexture(canvas);
-  }, [fadeX, fadeY]);
+  }, [fadeX, fadeY, solid]);
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 }
 
-/** The soft glow on the Wall behind a strip: a plane painted in the strip's colour, fading out at its edges. */
-function GlowCard({
-  light,
-  width,
-  height,
-  halo,
-}: {
-  light: StripLight;
-  width: number;
-  height: number;
-  halo: number;
-}) {
-  const texture = useFalloffTexture(halo / width, halo / height);
+/** One soft glow card of a strip, lying on its surface: a plane in the strip's colour that fades out at its edges. */
+function GlowCardMesh({ card, light }: { card: GlowCard; light: StripLight }) {
+  const texture = useFalloffTexture(
+    Math.min(0.5, card.fade / card.width),
+    Math.min(0.5, card.fade / card.height),
+    card.solid,
+  );
+  // Turn the plane so it faces out of the surface, with its y along the card's up.
+  const aim = useMemo(() => {
+    const up = new Vector3(...card.up);
+    const z = new Vector3(...card.normal);
+    const x = new Vector3().crossVectors(up, z);
+    return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, up, z));
+  }, [card.up, card.normal]);
+  const opacity = Math.min(1, lightIntensity(light) * (card.weight ?? 1));
   return (
-    <mesh position-z={-CARD_OFFSET}>
-      <planeGeometry args={[width, height]} />
+    <mesh position={[...card.centre]} quaternion={aim} visible={opacity > 0}>
+      <planeGeometry args={[card.width, card.height]} />
       <meshBasicMaterial
         color={light.colour}
         alphaMap={texture}
         transparent
-        opacity={light.on ? CARD_OPACITY * dimLevel(light) : 0}
+        opacity={opacity}
+        blending={card.additive ? AdditiveBlending : NormalBlending}
         depthWrite={false}
         toneMapped={false}
       />
@@ -93,47 +101,50 @@ function GlowCard({
 }
 
 /**
- * A strip: for each of its lines, one soft area light facing the way its glow points and the glowing bar
- * itself, which what holds it hides. The bar's colour dims with the light, so a dimmed strip also looks dimmer.
+ * The glow cards of every strip that lie on `surface`. The floor's are drawn with the lights; a Wall's or the ceiling's
+ * are drawn inside that Wall or the ceiling, so Cutaway hides them together.
  */
-function StripFor({ light }: { light: StripLight }) {
-  const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
+export function GlowCards({ rig, surface }: { rig: readonly Light[]; surface: GlowSurface }) {
   return (
     <>
-      {stripLines(light).map((line, i) => (
-        <StripLineFor key={i} line={line} light={light} barColour={barColour} />
-      ))}
+      {rig.flatMap((light) =>
+        light.kind === 'strip'
+          ? stripLines(light).flatMap((line, i) =>
+              (line.glow ?? []).flatMap((card, j) =>
+                card.surface === surface
+                  ? [<GlowCardMesh key={`${light.id}-${i}-${j}`} card={card} light={light} />]
+                  : [],
+              ),
+            )
+          : [],
+      )}
     </>
   );
 }
 
-function StripLineFor({ line, light, barColour }: { line: StripLine; light: StripLight; barColour: Color }) {
-  // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
+/** A strip: for each of its lines the glowing bar itself, which what holds it hides (its light is its glow cards, `GlowCards`). The bar's colour dims with the light. */
+function StripFor({ light }: { light: StripLight }) {
+  const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
+  return (
+    <>
+      {stripLines(light).map((line, i) =>
+        line.lightOnly ? null : <StripBar key={i} line={line} barColour={barColour} />,
+      )}
+    </>
+  );
+}
+
+function StripBar({ line, barColour }: { line: StripLine; barColour: Color }) {
+  // Turn the bar so its local x runs along it and its local z is its facing.
   const x = new Vector3(...line.along);
-  const z = new Vector3(...line.facing).negate();
+  const z = new Vector3(...line.facing);
   const y = new Vector3().crossVectors(z, x);
   const aim = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
-  const { halo } = line;
-  const spread = line.spread ?? STRIP_LIGHT_WIDTH;
-  const spill = halo === undefined ? 1 : SPILL_SHARE;
   return (
-    <group position={[...line.position]} quaternion={aim}>
-      <rectAreaLight
-        width={line.length}
-        height={spread}
-        color={light.colour}
-        intensity={lightIntensity(light) * spill}
-      />
-      {halo !== undefined && (
-        <GlowCard light={light} width={line.length + 2 * halo} height={spread} halo={halo} />
-      )}
-      {!line.lightOnly && (
-        <mesh>
-          <boxGeometry args={[line.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
-          <meshBasicMaterial color={barColour} toneMapped={false} />
-        </mesh>
-      )}
-    </group>
+    <mesh position={[...line.position]} quaternion={aim}>
+      <boxGeometry args={[line.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
+      <meshBasicMaterial color={barColour} toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -213,6 +224,7 @@ export function Lights({ rig }: { rig: readonly Light[] }) {
       {rig.map((light) => (
         <LightFor key={light.id} light={light} />
       ))}
+      <GlowCards rig={rig} surface="floor" />
       <Environment resolution={64} environmentIntensity={ENVIRONMENT_INTENSITY} frames={1}>
         <Lightformer
           form="rect"

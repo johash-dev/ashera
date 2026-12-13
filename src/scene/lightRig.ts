@@ -1,5 +1,5 @@
 import { FLOOR_LAMP, frontDirection, inches, type Item, itemBox, SLAT_PANEL, TV_LEG_HEIGHT } from '../editor';
-import { type Fitting, floorBounds, type Room, wallFrame, wallLength } from '../room';
+import { type Fitting, floorBounds, type Room, type WallId, wallFrame, wallLength } from '../room';
 import {
   CEILING_LIGHT_INTENSITY,
   LOOK,
@@ -17,7 +17,10 @@ import {
 
 type Vec3 = readonly [number, number, number];
 
-/** What a light can be told to do: its colour, brightness and on/off are all live. */
+/**
+ * What a light can be told to do: its colour, brightness and on/off are all live. For a strip, brightness is
+ * how opaque its glow cards are at full (0 to 1); for the others it is a real-time light's intensity.
+ */
 interface LightBase {
   readonly id: string;
   readonly position: Vec3;
@@ -42,7 +45,38 @@ export interface RimLight extends LightBase {
   readonly kind: 'rim';
 }
 
-/** One line of an LED strip: centred on `position`, running along `along`, its glow facing `facing`. */
+/** What a glow card lies on: a Wall, the floor or the ceiling. Cutaway hides a card with its Wall or the ceiling. */
+export type GlowSurface = WallId | 'floor' | 'ceiling';
+
+/**
+ * Where a strip's light lands, painted instead of cast (a real-time area light per strip is too slow for phones and the
+ * CI renderer): a soft rectangle in the strip's colour, lying on `surface` and fading out at its edges.
+ * Its local x runs `up` × `normal`, its y along `up`; `centre` is already lifted a hair off the surface.
+ */
+export interface GlowCard {
+  readonly surface: GlowSurface;
+  readonly centre: Vec3;
+  /** Out of the surface into the Room (a unit vector). */
+  readonly normal: Vec3;
+  /** Which way the card's height runs along the surface (a unit vector, square to `normal`). */
+  readonly up: Vec3;
+  /** Feet, across (x) and along `up` (y). */
+  readonly width: number;
+  readonly height: number;
+  /** How far in from each edge (ft) the glow fades from full strength to nothing. */
+  readonly fade: number;
+  /** One edge that does not fade: the glow starts there (`up` = the top, `down` = the bottom). */
+  readonly solid?: 'up' | 'down';
+  /** Its share (0 to 1) of the light's strength: a fainter band beside a strong pool. */
+  readonly weight?: number;
+  /** Add the light to a dark surface (the Slat panel) so its ribs still show; otherwise it tints the surface. */
+  readonly additive?: boolean;
+}
+
+/**
+ * One line of an LED strip: centred on `position`, running along `along`, its glow facing `facing`. Its
+ * light is drawn as `glow` cards where it lands; a strip with none lights nothing.
+ */
 export interface StripLine {
   readonly position: Vec3;
   /** Feet, along `along`. */
@@ -51,13 +85,8 @@ export interface StripLine {
   readonly along: Vec3;
   /** The way the glow points (a unit vector). */
   readonly facing: Vec3;
-  /** How wide the glow it casts is across the strip (ft); a thin default when left out. */
-  readonly spread?: number;
-  /**
-   * For a strip hidden behind something against a Wall: how far (ft) a soft glow on the Wall reaches past the
-   * strip's ends, fading out. The glow is as wide across as `spread`. A bare strip casts no such glow.
-   */
-  readonly halo?: number;
+  /** Where the light lands. */
+  readonly glow?: readonly GlowCard[];
   /** Draw only its light, no glowing bar: for a line buried in a Beam or the Slat panel, which Cutaway can hide. */
   readonly lightOnly?: boolean;
 }
@@ -110,6 +139,9 @@ const GLOW_SETBACK = inches(3);
 const SOFA_GLOW_SETBACK = inches(3);
 const SOFA_GLOW_DROP = inches(3);
 const SOFA_GLOW_LEAN = (25 * Math.PI) / 180;
+/** Its glow on the Wall starts this far below the sofa's top (behind the sofa) and fades out this far above it (ft): chosen for the look, not measured. */
+const SOFA_GLOW_UNDER = 0.3;
+const SOFA_GLOW_RISE = 1.5;
 
 /** Where an Item is and which way it runs, for placing a light under, behind or on top of it. */
 export interface ItemFrame {
@@ -143,13 +175,75 @@ export function itemFrame(item: Item): ItemFrame {
   };
 }
 
+/** A glow card lies this far off its surface (ft) so it does not z-fight with it: chosen for the look, not measured. */
+const GLOW_LIFT = 0.015;
+
+/** The Wall a direction points at (a unit vector along the Room's axes, as an Item's `toBack` is). */
+function wallToward(direction: Vec3): WallId {
+  if (direction[2] < 0) return 'north';
+  if (direction[2] > 0) return 'south';
+  return direction[0] > 0 ? 'east' : 'west';
+}
+
+/**
+ * A glow card on the Wall behind an Item that stands with its back to it (the back face of the Item's box is the
+ * Wall's), centred `height`-wise at `y` and across the Item's middle.
+ */
+function wallCardBehind(
+  frame: ItemFrame,
+  y: number,
+  box: Pick<GlowCard, 'width' | 'height'>,
+  look: Pick<GlowCard, 'fade' | 'solid' | 'weight' | 'additive'>,
+): GlowCard {
+  const { centre, toBack, depth } = frame;
+  const d = depth / 2 - GLOW_LIFT;
+  return {
+    surface: wallToward(toBack),
+    centre: [centre[0] + toBack[0] * d, y, centre[2] + toBack[2] * d],
+    normal: [0 - toBack[0], 0, 0 - toBack[2]],
+    up: [0, 1, 0],
+    ...box,
+    ...look,
+  };
+}
+
+/**
+ * The stand's glow pools on the floor this far in front of its strip (ft), and climbs the Wall this far above the
+ * stand's underside, and reaches this far past the strip's ends (ft): chosen for the look, not measured.
+ */
+const POOL_REACH = 1.3;
+const POOL_SIDE_REACH = 0.6;
+const BAND_RISE = inches(6);
+
 /**
  * The TV stand's under-glow: an amber strip hidden under the floating stand, near its back and facing
- * down, so only its glow shows on the floor and the Slat panel. Placed from the stand Item, whichever way it faces.
+ * down, so only its glow shows: a pool on the floor in front of the Wall, and a fainter band up the foot of the Wall
+ * behind. Placed from the stand Item, whichever way it faces.
  */
 export function tvStandGlow(stand: Item): StripLight {
-  const { centre, along, toBack, width, height, depth } = itemFrame(stand);
+  const frame = itemFrame(stand);
+  const { centre, along, toBack, width, height, depth } = frame;
   const back = depth / 2 - GLOW_SETBACK;
+  const underside = centre[1] - height / 2;
+  const length = width - 2 * GLOW_END_INSET;
+  // The pool runs from the Wall (GLOW_SETBACK behind the strip) out to POOL_REACH in front of it.
+  const mid = (POOL_REACH - GLOW_SETBACK) / 2;
+  const pool: GlowCard = {
+    surface: 'floor',
+    centre: [centre[0] + toBack[0] * (back - mid), GLOW_LIFT, centre[2] + toBack[2] * (back - mid)],
+    normal: [0, 1, 0],
+    up: [0 - toBack[0], 0, 0 - toBack[2]],
+    width: length + 2 * POOL_SIDE_REACH,
+    height: POOL_REACH + GLOW_SETBACK,
+    fade: POOL_REACH,
+    solid: 'down',
+  };
+  const band = wallCardBehind(
+    frame,
+    (underside + BAND_RISE) / 2,
+    { width: length + 2 * POOL_SIDE_REACH, height: underside + BAND_RISE },
+    { fade: 0.5, solid: 'down', weight: 0.4, additive: true },
+  );
   return {
     id: 'tv-stand-glow',
     label: 'TV stand glow',
@@ -159,9 +253,10 @@ export function tvStandGlow(stand: Item): StripLight {
       centre[1] - height / 2 - GLOW_DROP,
       centre[2] + toBack[2] * back,
     ],
-    length: width - 2 * GLOW_END_INSET,
+    length,
     along,
     facing: [0, -1, 0],
+    glow: [pool, band],
     colour: LOOK.accentAmber,
     intensity: TV_STAND_GLOW_INTENSITY,
     maxIntensity: TV_STAND_GLOW_INTENSITY,
@@ -175,28 +270,49 @@ export function tvStandGlow(stand: Item): StripLight {
  */
 const BACKLIGHT_EDGE_INSET = inches(2);
 const BACKLIGHT_SETBACK = inches(0.5);
+/** Its glow shows this far past the TV's edges (ft): chosen for the look, not measured. */
+const BACKLIGHT_REACH = 0.6;
+
+/**
+ * How far (ft) a Wall's face is from a point, along `toward`, the direction of the Wall it points at. The north
+ * Wall's face is the front of the Slat panel.
+ */
+function distanceToWallFace(room: Room, centre: Vec3, toward: Vec3): number {
+  const wall = wallToward(toward);
+  const { start, outward } = wallFrame(room, wall);
+  const inset = wall === 'north' ? SLAT_PANEL.depth : 0;
+  return (
+    start[0] * outward[0] + start[1] * outward[1] - inset - (centre[0] * outward[0] + centre[2] * outward[1])
+  );
+}
 
 /**
  * The TV's bias light: neutral white, hidden behind the panel and shining back at the Slat panel, so the wall
- * glows evenly round the TV's edges. Placed from the TV Item, whichever way it faces; it never lights the screen.
+ * glows evenly round the TV's edges (a card on the Wall's face, which the TV hides the middle of). Placed from the TV
+ * Item and the Room (for the Wall's face), whichever way the TV faces; it never lights the screen.
  */
-export function tvBacklight(tv: Item): StripLight {
-  const { centre, along, toBack, width, height, depth } = itemFrame(tv);
+export function tvBacklight(tv: Item, room: Room): StripLight {
+  const frame = itemFrame(tv);
+  const { centre, along, toBack, width, height, depth } = frame;
   const back = depth / 2 - BACKLIGHT_SETBACK;
   const panelHeight = height - TV_LEG_HEIGHT; // the feet are in the Item's box, under the panel
+  const panelCentre = centre[1] - height / 2 + TV_LEG_HEIGHT + panelHeight / 2;
+  // The TV is not flush with the Wall: measure its depth to the Wall's face, not to its own back.
+  const halo = wallCardBehind(
+    { ...frame, depth: 2 * distanceToWallFace(room, centre, toBack) },
+    panelCentre,
+    { width: width + 2 * BACKLIGHT_REACH, height: panelHeight + 2 * BACKLIGHT_REACH },
+    { fade: BACKLIGHT_REACH, additive: true },
+  );
   return {
     id: 'tv-backlight',
     label: 'TV backlight',
     kind: 'strip',
-    position: [
-      centre[0] + toBack[0] * back,
-      centre[1] - height / 2 + TV_LEG_HEIGHT + panelHeight / 2,
-      centre[2] + toBack[2] * back,
-    ],
+    position: [centre[0] + toBack[0] * back, panelCentre, centre[2] + toBack[2] * back],
     length: width - 2 * BACKLIGHT_EDGE_INSET,
-    spread: panelHeight - 2 * BACKLIGHT_EDGE_INSET,
     along,
     facing: toBack,
+    glow: [halo],
     colour: LOOK.neutralWhite,
     intensity: TV_BACKLIGHT_INTENSITY,
     maxIntensity: TV_BACKLIGHT_INTENSITY,
@@ -210,8 +326,17 @@ export function tvBacklight(tv: Item): StripLight {
  * (all of its seats), whichever way it faces.
  */
 export function sofaGlow(sofa: Item): StripLight {
-  const { centre, along, toBack, width, height, depth } = itemFrame(sofa);
+  const frame = itemFrame(sofa);
+  const { centre, along, toBack, width, height, depth } = frame;
   const back = depth / 2 - SOFA_GLOW_SETBACK;
+  const top = centre[1] + height / 2;
+  const length = width - 2 * GLOW_END_INSET;
+  const wash = wallCardBehind(
+    frame,
+    top + (SOFA_GLOW_RISE - SOFA_GLOW_UNDER) / 2,
+    { width: length, height: SOFA_GLOW_RISE + SOFA_GLOW_UNDER },
+    { fade: SOFA_GLOW_RISE, solid: 'down' },
+  );
   return {
     id: 'sofa-glow',
     label: 'Sofa glow',
@@ -221,13 +346,14 @@ export function sofaGlow(sofa: Item): StripLight {
       centre[1] + height / 2 - SOFA_GLOW_DROP,
       centre[2] + toBack[2] * back,
     ],
-    length: width - 2 * GLOW_END_INSET,
+    length,
     along,
     facing: [
       toBack[0] * Math.sin(SOFA_GLOW_LEAN),
       Math.cos(SOFA_GLOW_LEAN),
       toBack[2] * Math.sin(SOFA_GLOW_LEAN),
     ],
+    glow: [wash],
     colour: LOOK.accentAmber,
     intensity: SOFA_GLOW_INTENSITY,
     maxIntensity: SOFA_GLOW_INTENSITY,
@@ -241,6 +367,8 @@ export function sofaGlow(sofa: Item): StripLight {
  */
 const BEAM_GLOW_SETBACK = inches(0.6);
 const CEILING_GAP = inches(0.4);
+/** The warm band on the ceiling reaches this far in from the Beam's inner face (ft): chosen for the look, not measured. */
+const BEAM_BAND_REACH = 1;
 
 /**
  * The Beam uplight: warm strips hidden along the top of each Beam, facing up, so a soft warm band shows on the
@@ -252,6 +380,23 @@ export function beamUplight(room: Room): StripLight | undefined {
     const frame = wallFrame(room, wall);
     const u = wallLength(room, wall) / 2;
     const w = -(depth - BEAM_GLOW_SETBACK);
+    const bandWidth = depth + BEAM_BAND_REACH; // from the Wall to the band's far edge
+    const length = wallLength(room, wall) - 2 * depth;
+    const band: GlowCard = {
+      surface: 'ceiling',
+      centre: [
+        frame.start[0] + frame.along[0] * u - frame.outward[0] * (bandWidth / 2),
+        room.ceilingHeight - GLOW_LIFT,
+        frame.start[1] + frame.along[1] * u - frame.outward[1] * (bandWidth / 2),
+      ],
+      normal: [0, -1, 0],
+      up: [0 - frame.outward[0], 0, 0 - frame.outward[1]],
+      // Its long side runs along the Beam, so the card's width (its x) is that length.
+      width: length,
+      height: bandWidth,
+      fade: bandWidth,
+      solid: 'down',
+    };
     return {
       position: [
         frame.start[0] + frame.along[0] * u + frame.outward[0] * w,
@@ -259,9 +404,10 @@ export function beamUplight(room: Room): StripLight | undefined {
         frame.start[1] + frame.along[1] * u + frame.outward[1] * w,
       ],
       // Stops short of each end so it never pokes through the corner Beams.
-      length: wallLength(room, wall) - 2 * depth,
+      length,
       along: [frame.along[0], 0, frame.along[1]],
       facing: [0, 1, 0],
+      glow: [band],
       lightOnly: true,
     };
   });
@@ -290,18 +436,24 @@ const BACK_GLOW_REACH = 0.4;
  * glowing backwards onto the Wall so a halo shows round the Item's edges. Nothing lights the Item's front.
  */
 function backGlow(holder: Item, id: string, label: string, intensity: number): StripLight {
-  const { centre, along, toBack, width, height, depth } = itemFrame(holder);
+  const frame = itemFrame(holder);
+  const { centre, along, toBack, width, height, depth } = frame;
   const back = depth / 2 - BACK_GLOW_SETBACK;
+  const halo = wallCardBehind(
+    frame,
+    centre[1],
+    { width: width + 2 * BACK_GLOW_REACH, height: height + 2 * BACK_GLOW_REACH },
+    { fade: BACK_GLOW_REACH },
+  );
   return {
     id,
     label,
     kind: 'strip',
     position: [centre[0] + toBack[0] * back, centre[1], centre[2] + toBack[2] * back],
     length: width,
-    spread: height + 2 * BACK_GLOW_REACH,
-    halo: BACK_GLOW_REACH,
     along,
     facing: toBack,
+    glow: [halo],
     colour: LOOK.accentAmber,
     intensity,
     maxIntensity: intensity,
@@ -329,20 +481,40 @@ export function windowLamp(lamp: Item): LampLight {
   };
 }
 
+/** The Slat wash fades out this far down the panel from the ceiling line (ft): chosen for the look, not measured. */
+const SLAT_WASH_REACH = 3;
+
 /**
  * The Slat wash: a warm strip hidden at the ceiling line inside the north Slat panel's depth, shining down
- * so the slats' ribs catch grazing light. Runs the panel between the Beams.
+ * so the slats' ribs catch grazing light, painted as a card on the panel's face fading down from the ceiling line. Runs the panel between the Beams.
  */
 export function slatWash(room: Room): StripLight {
   const { minX, maxX, minZ } = floorBounds(room);
+  const length = room.width - 2 * room.beams.depth;
+  const wash: GlowCard = {
+    surface: 'north',
+    centre: [
+      (minX + maxX) / 2,
+      room.ceilingHeight - SLAT_WASH_REACH / 2,
+      minZ + SLAT_PANEL.depth + GLOW_LIFT,
+    ],
+    normal: [0, 0, 1],
+    up: [0, 1, 0],
+    width: length,
+    height: SLAT_WASH_REACH,
+    fade: SLAT_WASH_REACH,
+    solid: 'up',
+    additive: true,
+  };
   return {
     id: 'slat-wash',
     label: 'Slat wash',
     kind: 'strip',
     position: [(minX + maxX) / 2, room.ceilingHeight - CEILING_GAP, minZ + SLAT_PANEL.depth / 4],
-    length: room.width - 2 * room.beams.depth,
+    length,
     along: [1, 0, 0],
     facing: [0, -1, 0],
+    glow: [wash],
     lightOnly: true,
     colour: LOOK.warmWhite,
     intensity: SLAT_WASH_INTENSITY,
@@ -377,7 +549,7 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, the desk wall's monitor glow and pegboard halo, the sofa's glow and the window lamp. */
+/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, the desk wall's monitor glow and pegboard halo, the sofa's glow, the window lamp, the Beam uplight and the Slat wash. */
 export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
@@ -402,7 +574,7 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
     ...panels,
     rim,
     ...(stand ? [tvStandGlow(stand)] : []),
-    ...(tv ? [tvBacklight(tv)] : []),
+    ...(tv ? [tvBacklight(tv, room)] : []),
     ...(monitor ? [monitorGlow(monitor)] : []),
     ...(pegboard ? [pegboardHalo(pegboard)] : []),
     ...(sofa ? [sofaGlow(sofa)] : []),

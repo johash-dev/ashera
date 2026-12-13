@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, SLAT_PANEL, type Facing, type Item, starterArrangement } from '../editor';
-import { ASHERS_ROOM as room, floorBounds, wallLength, type WallId } from '../room';
+import { ASHERS_ROOM as room, floorBounds, wallFrame, wallLength, type WallId } from '../room';
 import { LOOK } from './look';
 import {
   defaultLightRig,
@@ -20,6 +20,7 @@ import {
   slatWash,
   stripLines,
   type StripLine,
+  type GlowCard,
   tvStandGlow,
   updateLight,
 } from './lightRig';
@@ -134,7 +135,7 @@ describe('tvStandGlow', () => {
 });
 
 describe('tvBacklight', () => {
-  const glow = tvBacklight(tv);
+  const glow = tvBacklight(tv, room);
 
   it('hides behind the panel, facing the Slat panel, inside the Room', () => {
     const [x, y, z] = glow.position;
@@ -145,7 +146,6 @@ describe('tvBacklight', () => {
     expect(z).toBeGreaterThan(tz - depth / 2);
     expect(glow.length).toBeLessThan(width);
     expect(glow.length).toBeGreaterThan(width * 0.8);
-    expect(glow.spread ?? 0).toBeGreaterThan(height / 2);
     expect(Math.abs(x - tx)).toBeLessThan(0.01);
     expect(y).toBeGreaterThan(ty - height / 2);
     expect(y).toBeLessThan(ty + height / 2);
@@ -158,12 +158,12 @@ describe('tvBacklight', () => {
 
   it('follows the TV: its position, its size and its facing', () => {
     const [x, y, z] = tv.position;
-    const moved = tvBacklight({ ...tv, position: [x + 1, y + 0.5, z] });
+    const moved = tvBacklight({ ...tv, position: [x + 1, y + 0.5, z] }, room);
     expect(moved.position[0]).toBeCloseTo(glow.position[0] + 1);
     expect(moved.position[1]).toBeCloseTo(glow.position[1] + 0.5);
-    const wider = tvBacklight({ ...tv, size: [tv.size[0] + 1, tv.size[1], tv.size[2]] });
+    const wider = tvBacklight({ ...tv, size: [tv.size[0] + 1, tv.size[1], tv.size[2]] }, room);
     expect(wider.length).toBeCloseTo(glow.length + 1);
-    const west = tvBacklight({ ...tv, facing: 'west' });
+    const west = tvBacklight({ ...tv, facing: 'west' }, room);
     expect(west.facing).toEqual([1, 0, 0]);
     expect(west.position[0]).toBeGreaterThan(x);
   });
@@ -202,8 +202,12 @@ describe.each([
     expect(y).toBeCloseTo(hy);
     expect(z).toBeCloseTo(hz);
     expect(glow.length).toBeLessThanOrEqual(width);
-    expect(glow.halo).toBeGreaterThan(0); // the glow reaches past the edges, as a halo
-    expect(glow.spread ?? 0).toBeGreaterThan(height);
+    const [card] = glow.glow ?? [];
+    expect(glow.glow).toHaveLength(1);
+    expect(card?.width).toBeGreaterThan(width); // the glow reaches past the edges, as a halo...
+    expect(card?.height).toBeGreaterThan(height);
+    expect(card?.fade).toBeGreaterThan(0);
+    expect(card?.centre[1]).toBeCloseTo(hy); // ...round the holder's middle
   });
 
   it('follows the holder', () => {
@@ -438,5 +442,154 @@ describe('windowLamp', () => {
   it('moves with the lamp', () => {
     const [x, y, z] = lamp.position;
     expect(windowLamp({ ...lamp, position: [x + 1, y, z] }).position[0]).toBeCloseTo(light.position[0] + 1);
+  });
+});
+
+/** The four corners of a glow card, in the Room's axes. */
+function corners(card: GlowCard): [number, number, number][] {
+  const [ux, uy, uz] = card.up;
+  const [nx, ny, nz] = card.normal;
+  const x = [uy * nz - uz * ny, uz * nx - ux * nz, ux * ny - uy * nx]; // up × normal
+  return [-1, 1].flatMap((sx) =>
+    [-1, 1].map((sy): [number, number, number] => [
+      card.centre[0] + ((sx * card.width) / 2) * (x[0] ?? 0) + ((sy * card.height) / 2) * ux,
+      card.centre[1] + ((sx * card.width) / 2) * (x[1] ?? 0) + ((sy * card.height) / 2) * uy,
+      card.centre[2] + ((sx * card.width) / 2) * (x[2] ?? 0) + ((sy * card.height) / 2) * uz,
+    ]),
+  );
+}
+
+describe('glow cards of the default rig', () => {
+  const rig = defaultLightRig(room, items);
+  const strips = rig.flatMap((light) => (light.kind === 'strip' ? [light] : []));
+  const cards = strips.flatMap((light) => stripLines(light).flatMap((line) => line.glow ?? []));
+  const { minX, maxX, minZ, maxZ } = floorBounds(room);
+  const EPS = 1e-6;
+  const lift = 0.05; // "a hair" off the surface
+
+  it('gives every strip at least one card, and the cards of a strip it lights', () => {
+    for (const light of strips) {
+      expect(
+        stripLines(light).every((line) => (line.glow ?? []).length > 0),
+        light.id,
+      ).toBe(true);
+    }
+    expect(cards.length).toBeGreaterThan(strips.length);
+  });
+
+  it('lies each card on its surface, facing into the Room, a hair off it', () => {
+    for (const card of cards) {
+      const [x, y, z] = card.centre;
+      expect(Math.hypot(...card.normal)).toBeCloseTo(1);
+      expect(Math.hypot(...card.up)).toBeCloseTo(1);
+      expect(
+        card.normal[0] * card.up[0] + card.normal[1] * card.up[1] + card.normal[2] * card.up[2],
+      ).toBeCloseTo(0);
+      if (card.surface === 'floor') {
+        expect(card.normal).toEqual([0, 1, 0]);
+        expect(y).toBeGreaterThan(0);
+        expect(y).toBeLessThan(lift);
+      } else if (card.surface === 'ceiling') {
+        expect(card.normal).toEqual([0, -1, 0]);
+        expect(y).toBeLessThan(room.ceilingHeight);
+        expect(y).toBeGreaterThan(room.ceilingHeight - lift);
+      } else {
+        const { start, outward } = wallFrame(room, card.surface);
+        expect([card.normal[0], card.normal[2]]).toEqual([0 - outward[0], 0 - outward[1]]);
+        const face =
+          start[0] * outward[0] + start[1] * outward[1] - (card.surface === 'north' ? SLAT_PANEL.depth : 0);
+        const depthIn = face - (x * outward[0] + z * outward[1]); // in front of the Wall's face (the Slat panel's, on the north)
+        expect(depthIn).toBeGreaterThan(0);
+        expect(depthIn).toBeLessThan(lift);
+      }
+    }
+  });
+
+  it('keeps every card inside the Room, so none pokes through a Wall, the floor or the ceiling', () => {
+    for (const card of cards) {
+      for (const [x, y, z] of corners(card)) {
+        expect(x).toBeGreaterThanOrEqual(minX - EPS);
+        expect(x).toBeLessThanOrEqual(maxX + EPS);
+        expect(z).toBeGreaterThanOrEqual(minZ - EPS);
+        expect(z).toBeLessThanOrEqual(maxZ + EPS);
+        expect(y).toBeGreaterThanOrEqual(-EPS);
+        expect(y).toBeLessThanOrEqual(room.ceilingHeight + EPS);
+      }
+    }
+  });
+
+  it('has a strength between 0 and 1 for every strip, and a weight when it has one', () => {
+    for (const light of strips) {
+      expect(light.maxIntensity, light.id).toBeGreaterThan(0);
+      expect(light.maxIntensity, light.id).toBeLessThanOrEqual(1);
+    }
+    for (const card of cards) expect(card.weight ?? 1).toBeGreaterThan(0);
+  });
+
+  it('puts each light where it belongs', () => {
+    const surfaces = (id: string) => {
+      const light = strips.find((l) => l.id === id);
+      return light ? stripLines(light).flatMap((line) => (line.glow ?? []).map((card) => card.surface)) : [];
+    };
+    expect(surfaces('tv-stand-glow')).toEqual(['floor', 'north']);
+    expect(surfaces('tv-backlight')).toEqual(['north']);
+    expect(surfaces('monitor-glow')).toEqual(['east']);
+    expect(surfaces('pegboard-halo')).toEqual(['east']);
+    expect(surfaces('sofa-glow')).toEqual(['south']);
+    expect(surfaces('beam-uplight')).toEqual(['ceiling', 'ceiling', 'ceiling']);
+    expect(surfaces('slat-wash')).toEqual(['north']);
+  });
+});
+
+describe('glow cards follow their holder', () => {
+  it('moves and resizes the stand pool with the stand', () => {
+    const base = tvStandGlow(stand).glow?.[0];
+    const [x, y, z] = stand.position;
+    const moved = tvStandGlow({ ...stand, position: [x + 1, y, z] }).glow?.[0];
+    expect(moved?.centre[0]).toBeCloseTo((base?.centre[0] ?? 0) + 1);
+    const wider = tvStandGlow({ ...stand, size: [12, stand.size[1], stand.size[2]] }).glow?.[0];
+    expect(wider?.width).toBeGreaterThan(base?.width ?? 0);
+  });
+
+  it('puts the stand pool in front of a west-facing stand, on the floor', () => {
+    const pool = tvStandGlow({ ...stand, facing: 'west' }).glow?.[0];
+    expect(pool?.surface).toBe('floor');
+    expect(pool?.centre[0]).toBeLessThan(stand.position[0]); // its front is the west side
+    expect(pool?.up).toEqual([-1, 0, 0]); // out from the back, towards the front
+  });
+
+  it('sizes the TV halo from the TV and puts it on the Slat panel behind it', () => {
+    const card = tvBacklight(tv, room).glow?.[0];
+    const { minZ } = floorBounds(room);
+    expect(card?.surface).toBe('north');
+    expect(card?.centre[2]).toBeGreaterThan(minZ + SLAT_PANEL.depth);
+    expect(card?.centre[2]).toBeLessThan(minZ + SLAT_PANEL.depth + 0.05);
+    expect(card?.width).toBeGreaterThan(tv.size[0]);
+    const wider = tvBacklight({ ...tv, size: [tv.size[0] + 1, tv.size[1], tv.size[2]] }, room).glow?.[0];
+    expect(wider?.width).toBeCloseTo((card?.width ?? 0) + 1);
+  });
+
+  it('puts the sofa wash on the south wall above the sofa, rising to about the frames', () => {
+    const card = sofaGlow(sofa).glow?.[0];
+    const top = sofa.position[1] + sofa.size[1] / 2;
+    expect(card?.surface).toBe('south');
+    expect((card?.centre[1] ?? 0) + (card?.height ?? 0) / 2).toBeGreaterThan(top + 1);
+    expect(card?.solid).toBe('down');
+    const moved = sofaGlow({
+      ...sofa,
+      position: [sofa.position[0], sofa.position[1] + 0.5, sofa.position[2]],
+    }).glow?.[0];
+    expect(moved?.centre[1]).toBeCloseTo((card?.centre[1] ?? 0) + 0.5);
+  });
+
+  it('puts a ceiling band beside each Beam and a wash down the Slat panel from the ceiling line', () => {
+    const uplight = beamUplight(room);
+    const bands = uplight ? stripLines(uplight).flatMap((line) => line.glow ?? []) : [];
+    expect(bands).toHaveLength(room.beams.walls.length);
+    const wash = slatWash(room).glow?.[0];
+    expect((wash?.centre[1] ?? 0) + (wash?.height ?? 0) / 2).toBeCloseTo(room.ceilingHeight);
+    expect(wash?.solid).toBe('up');
+    const taller = slatWash({ ...room, ceilingHeight: room.ceilingHeight + 1 }).glow?.[0];
+    expect(taller?.centre[1]).toBeCloseTo((wash?.centre[1] ?? 0) + 1);
   });
 });

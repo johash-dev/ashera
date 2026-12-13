@@ -132,18 +132,21 @@ function FloorTileLines({ room }: { room: Room }) {
 
 /**
  * The Room's shell: floor, ceiling, four Walls with their Openings cut out, Beams and Fittings.
- * Cutaway hides the Walls and ceiling facing the camera, with their Fittings and `wallContents`, whenever the camera moves.
+ * Cutaway hides the Walls and ceiling facing the camera, with their Fittings and `wallContents` / `ceilingContents`, whenever the camera moves.
  */
 export function RoomShell({
   room,
   lights,
   wallContents,
+  ceilingContents,
 }: {
   room: Room;
   /** The light rig: the ceiling panel glows with its light. */
   lights: readonly Light[];
   /** Things fixed to a Wall (the Slat panel), hidden by Cutaway together with it. */
   wallContents: Partial<Record<WallId, ReactNode>>;
+  /** Things fixed to the ceiling, hidden by Cutaway together with it. */
+  ceilingContents?: ReactNode;
 }) {
   const root = useRef<Group>(null);
   useShadowFlags(root, { receive: true }, room);
@@ -229,6 +232,7 @@ export function RoomShell({
           <planeGeometry args={[room.width, room.depth]} />
         </mesh>
         <FittingPlates room={room} surface="ceiling" materials={plateMaterials} />
+        {ceilingContents}
       </group>
       {WALLS.map((wall) => (
         <group

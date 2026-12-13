@@ -84,19 +84,19 @@ export const CEILING_LIGHT_INTENSITY = 30;
 /** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
 export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
-/** Brightness of the amber glow under the TV stand: chosen for the look, not measured. */
-export const TV_STAND_GLOW_INTENSITY = 20;
-/** Brightness of the neutral white glow behind the TV. */
-export const TV_BACKLIGHT_INTENSITY = 20;
-/** Brightness of the amber glow behind the monitor and round the pegboard: chosen for the look, not measured. */
-export const MONITOR_GLOW_INTENSITY = 2.5;
-export const PEGBOARD_HALO_INTENSITY = 2.5;
-/** Brightness of the amber glow behind the sofa and of the window lamp: chosen for the look, not measured. */
-export const SOFA_GLOW_INTENSITY = 30;
+/**
+ * How strongly each LED strip's glow shows at 100 %: the opacity (0 to 1) of the soft glow cards it paints where it
+ * lands. Chosen for the look, not measured.
+ */
+export const TV_STAND_GLOW_INTENSITY = 0.6;
+export const TV_BACKLIGHT_INTENSITY = 0.3;
+export const MONITOR_GLOW_INTENSITY = 0.6;
+export const PEGBOARD_HALO_INTENSITY = 0.6;
+export const SOFA_GLOW_INTENSITY = 0.3;
+export const BEAM_UPLIGHT_INTENSITY = 0.35;
+export const SLAT_WASH_INTENSITY = 0.22;
+/** Brightness of the window lamp's point light: chosen for the look, not measured. */
 export const WINDOW_LAMP_INTENSITY = 10;
-/** Brightness of the warm Beam uplight and Slat wash: chosen for the look, not measured. */
-export const BEAM_UPLIGHT_INTENSITY = 12;
-export const SLAT_WASH_INTENSITY = 15;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

@@ -12,7 +12,7 @@ import { SlatPanel } from './SlatPanel';
 import { publishSceneState, reportItems, reportLights, reportView } from './testHandle';
 import { type Light, type LightChange } from './lightRig';
 import { keyShadow } from './keyShadow';
-import { Lights } from './Lights';
+import { GlowCards, Lights } from './Lights';
 import { AMBIENT_INTENSITY, KEY_LIGHT_INTENSITY, LOOK, SHADOW_MAP_SIZE, SHADOW_SOFTNESS } from './look';
 import { type CameraView } from './views';
 
@@ -134,7 +134,22 @@ export function SceneCanvas({
       <KeyLight room={room} />
       <ShadowRefresh items={items} rig={rig} />
       <Lights rig={rig} />
-      <RoomShell room={room} lights={rig} wallContents={{ north: <SlatPanel room={room} /> }} />
+      <RoomShell
+        room={room}
+        lights={rig}
+        wallContents={{
+          north: (
+            <>
+              <SlatPanel room={room} />
+              <GlowCards rig={rig} surface="north" />
+            </>
+          ),
+          east: <GlowCards rig={rig} surface="east" />,
+          south: <GlowCards rig={rig} surface="south" />,
+          west: <GlowCards rig={rig} surface="west" />,
+        }}
+        ceilingContents={<GlowCards rig={rig} surface="ceiling" />}
+      />
       <Items items={items} models={models} />
       <ContactShadows items={items} />
       <OrbitControls makeDefault />
