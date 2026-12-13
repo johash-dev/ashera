@@ -11,6 +11,7 @@ Read this first. Every doc in the repo is listed here with one line; `npm run do
 ## Product
 
 - [concept.md](concept.md) — vision, decisions, phases, brand
+- [adr/0005-blender-models.md](adr/0005-blender-models.md) — real objects modelled in Blender, shown as GLB files
 - [room-spec.md](room-spec.md) — where the measurements came from and what is still unmeasured
 
 ## Engineering

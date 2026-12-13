@@ -10,7 +10,6 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { cushionGeometry, type CushionStuffing } from './cushion';
 import { type Box } from './roomBoxes';
 
 /**
@@ -61,16 +60,8 @@ export interface DrawnArch {
   readonly yawRad?: number;
 }
 
-/** A stuffed cushion filling the box of this size centred on `position` (see `cushionGeometry`). */
-export interface DrawnCushion {
-  readonly kind: 'cushion';
-  readonly position: Box['position'];
-  readonly size: Box['size'];
-  readonly stuffing: CushionStuffing;
-}
-
 /** Anything the merger can draw: a rounded box or one of the round shapes. */
-export type DrawnShape = DrawnBox | DrawnCylinder | DrawnEllipsoid | DrawnArch | DrawnCushion;
+export type DrawnShape = DrawnBox | DrawnCylinder | DrawnEllipsoid | DrawnArch;
 
 /**
  * A cylinder filling the box: its height along `axis` (by default the box's thinnest side, so a flat
@@ -88,11 +79,6 @@ export function cylinderIn(
 /** An egg filling the box. */
 export function ellipsoidIn({ position, size }: Box): DrawnEllipsoid {
   return { kind: 'ellipsoid', position, size };
-}
-
-/** A stuffed cushion filling the box. */
-export function cushionIn({ position, size }: Box, stuffing: CushionStuffing): DrawnCushion {
-  return { kind: 'cushion', position, size, stuffing };
 }
 
 /** An arch filling the box, running along its longer horizontal side. */
@@ -126,8 +112,6 @@ function shapeGeometry(shape: DrawnShape): BufferGeometry {
       if (shape.axis === 'z') geometry.rotateX(Math.PI / 2);
       return geometry;
     }
-    case 'cushion':
-      return cushionGeometry(shape.size, shape.stuffing);
     case 'ellipsoid': {
       const geometry = new SphereGeometry(0.5, ROUND_SIDES, ROUND_SIDES / 2);
       geometry.scale(...shape.size);

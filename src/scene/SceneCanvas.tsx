@@ -6,6 +6,7 @@ import { type Item, type TvSize } from '../editor';
 import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
 import { ContactShadows } from './ContactShadows';
 import { Items } from './Items';
+import { type Models } from './models';
 import { RoomShell } from './RoomShell';
 import { SlatPanel } from './SlatPanel';
 import { publishSceneState, reportItems, reportLights, reportView } from './testHandle';
@@ -79,11 +80,13 @@ export function SceneCanvas({
   room,
   items,
   tvSize,
+  models,
   view,
 }: {
   room: Room;
   items: readonly Item[];
   tvSize: TvSize;
+  models: Models;
   view: CameraView;
 }) {
   // Room facts are published once per Room; Items and the View report themselves when they change, and
@@ -146,7 +149,7 @@ export function SceneCanvas({
       <ShadowRefresh items={items} rig={rig} />
       <Lights rig={rig} />
       <RoomShell room={room} lights={rig} wallContents={{ north: <SlatPanel room={room} /> }} />
-      <Items items={items} />
+      <Items items={items} models={models} />
       <ContactShadows items={items} />
       <OrbitControls makeDefault />
       <CameraRig view={view} />

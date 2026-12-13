@@ -46,18 +46,15 @@ export function boucleBumps(): Uint8Array {
   return Uint8Array.from(heights, (h) => Math.round(h * 255));
 }
 
-/** Feet of fabric one copy of the pattern covers; bobbles come out a little larger than real ones so they show at room scale. */
-export const BOUCLE_TILE = 0.75;
-
 /**
- * The bouclé pattern as a tiling bump texture, for fabric coordinates in feet (`cushionGeometry`). The
- * caller owns it and disposes it.
+ * The bouclé pattern as a tiling bump texture, for the sofa model's fabric coordinates, where one unit is one
+ * tile of 0.75 ft (scripts/blender/sofa.py): bobbles a little larger than real ones so they show at room scale.
+ * The caller owns it and disposes it.
  */
 export function boucleTexture(): DataTexture {
   const texture = new DataTexture(boucleBumps(), BOUCLE_SIZE, BOUCLE_SIZE, RedFormat);
   texture.wrapS = RepeatWrapping;
   texture.wrapT = RepeatWrapping;
-  texture.repeat.set(1 / BOUCLE_TILE, 1 / BOUCLE_TILE);
   texture.magFilter = LinearFilter;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.generateMipmaps = true;

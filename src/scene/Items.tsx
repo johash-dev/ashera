@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
 import { type Item, TV_LEG_HEIGHT } from '../editor';
 import { boucleTexture } from './boucle';
+import { facingYaw, FEET_PER_METRE, type Models } from './models';
 import {
   chairBoxes,
   deskBoxes,
@@ -14,7 +15,6 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
-  sofaBoxes,
   soundbarBoxes,
   standBoxes,
   towerBoxes,
@@ -261,12 +261,18 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
-function SofaMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const shapes = useMemo(() => {
-    const { base, backs, seats } = sofaBoxes(item);
-    return [base, ...backs, ...seats];
-  }, [item]);
-  return <MergedBoxes boxes={shapes} material={materials.sofa} />;
+/** The sofa: the Blender model (metres, standing on the floor, facing north) placed in the Item's box. */
+function SofaMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
+  const [x, y, z] = item.position;
+  return (
+    <mesh
+      geometry={models.sofa}
+      material={materials.sofa}
+      position={[x, y - item.size[1] / 2, z]}
+      rotation-y={facingYaw(item.facing)}
+      scale={FEET_PER_METRE}
+    />
+  );
 }
 
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
@@ -282,7 +288,7 @@ function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }
   );
 }
 
-function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
+function ItemMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
   switch (item.type) {
     case 'tv-stand':
       return <StandMeshes item={item} materials={materials} />;
@@ -304,7 +310,7 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
     case 'mouse':
       return <MouseMeshes item={item} materials={materials} />;
     case 'sofa':
-      return <SofaMeshes item={item} materials={materials} />;
+      return <SofaMeshes item={item} models={models} materials={materials} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
@@ -321,7 +327,7 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
 }
 
 /** The Items of the starter arrangement, drawn where the editor placed them. */
-export function Items({ items }: { items: readonly Item[] }) {
+export function Items({ items, models }: { items: readonly Item[]; models: Models }) {
   const materials = useMemo<ItemMaterials>(
     () => ({
       standBody: new MeshStandardMaterial({ color: LOOK.standBody, roughness: 0.5 }),
@@ -385,7 +391,7 @@ export function Items({ items }: { items: readonly Item[] }) {
     <group ref={root}>
       {items.map((item) => (
         <group key={item.id}>
-          <ItemMeshes item={item} materials={materials} />
+          <ItemMeshes item={item} models={models} materials={materials} />
         </group>
       ))}
     </group>

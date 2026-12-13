@@ -17,7 +17,7 @@ Target: smooth on Asher's PC; the Twin must not stutter while orbiting or draggi
 
 - Declarative geometries/materials in JSX are disposed by R3F automatically. Anything created manually with `new` must be disposed in a cleanup.
 - Share geometries and materials between identical meshes; use `<Instances>`/`InstancedMesh` for repeated objects (wall tiles, floor tiles).
-- Draw solid parts through `MergedBoxes` (one mesh per material). `mergeBoxes` rounds every box edge by a small default radius, clamped to a quarter of its thinnest side; pass `radius: 0` where pieces form one flat surface (Wall pieces) so no seam shows. For a stuffed, upholstered part use `cushionIn` (`cushion.ts`): rounds up to half the thinnest side, sides swell, the top can dip; it carries fabric coordinates in feet for a tiling texture such as the bouclé bump (`boucle.ts`, code-made, no image file).
+- Draw solid parts through `MergedBoxes` (one mesh per material). `mergeBoxes` rounds every box edge by a small default radius, clamped to a quarter of its thinnest side; pass `radius: 0` where pieces form one flat surface (Wall pieces) so no seam shows. Sculpted real-object Items (the sofa) are GLB models built in Blender and loaded once before the scene starts (`models.ts`, `useModels`; ADR 0005); their material, with the code-made bouclé bump (`boucle.ts`), is made in the app.
 - Textures small and power-of-two; load through Drei helpers so they are cached.
 
 ## Lighting and look

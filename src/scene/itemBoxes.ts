@@ -1,5 +1,5 @@
 import { type Facing, inches, type Item, itemBox, TV_STAND } from '../editor';
-import { cushionIn, type DrawnBox, type DrawnCushion } from './mergedBoxes';
+import { type DrawnBox } from './mergedBoxes';
 import { type Box } from './roomBoxes';
 
 /** Gap around and between the stand's fronts, so the seams show, and each front's thickness (feet). */
@@ -640,61 +640,5 @@ export function rugBoxes(item: Item): { base: Box; field: Box; lines: Box[] } {
         size: [RUG_LINE, RUG_LAYER, alongZ],
       })),
     ],
-  };
-}
-
-/** The sofa's seats side by side (docs/specs/boucle-sofa.md). */
-const SOFA_SEATS = 3;
-/** The flat base under the rolls: its height, and how far it is set in from the front and sides. */
-const SOFA_BASE_HEIGHT = inches(1.5);
-const SOFA_BASE_SET_IN = inches(1);
-/** Height of the seat rolls' top above the floor, and depth of the back rolls (feet). */
-const SOFA_SEAT_TOP = 1.5;
-const SOFA_BACK_DEPTH = 0.8;
-/** How far a seat roll tucks in under its back roll, so no gap shows between them. */
-const SOFA_SEAT_TUCK = 0.1;
-/** How the back rolls are stuffed: a fully round top (the round is cut to half their depth), sides swelling a little. */
-const SOFA_BACK_STUFFING = { radius: 1, bulge: 0.1, dip: 0 };
-/** How the seat rolls are stuffed: a plump nose at the front, swelling sides, a top sunk a little as if sat on. */
-const SOFA_SEAT_STUFFING = { radius: 0.55, bulge: 0.14, dip: 0.08 };
-
-/**
- * The bouclé sofa (docs/specs/boucle-sofa.md): three armless seats side by side, each a back roll
- * against the wall with a fully round top and a seat roll in front with a plump rounded front edge,
- * on a flat base set in from the front and sides. Everything lies within the Item's box.
- */
-export function sofaBoxes(item: Item): { base: Box; backs: DrawnCushion[]; seats: DrawnCushion[] } {
-  const [width, height, depth] = item.size;
-  const seatWidth = width / SOFA_SEATS;
-  const seatDepth = depth - SOFA_BACK_DEPTH + SOFA_SEAT_TUCK;
-  const rollHeight = (top: number) => top - SOFA_BASE_HEIGHT;
-  const lateral = (i: number) => (i - (SOFA_SEATS - 1) / 2) * seatWidth;
-  const seatIndexes = Array.from({ length: SOFA_SEATS }, (_, i) => i);
-  return {
-    base: part(item, 0, 0, -SOFA_BASE_SET_IN / 2, [
-      width - 2 * SOFA_BASE_SET_IN,
-      SOFA_BASE_HEIGHT,
-      depth - SOFA_BASE_SET_IN,
-    ]),
-    backs: seatIndexes.map((i) =>
-      cushionIn(
-        part(item, lateral(i), SOFA_BASE_HEIGHT, -depth / 2 + SOFA_BACK_DEPTH / 2, [
-          seatWidth,
-          rollHeight(height),
-          SOFA_BACK_DEPTH,
-        ]),
-        SOFA_BACK_STUFFING,
-      ),
-    ),
-    seats: seatIndexes.map((i) =>
-      cushionIn(
-        part(item, lateral(i), SOFA_BASE_HEIGHT, depth / 2 - seatDepth / 2, [
-          seatWidth,
-          rollHeight(SOFA_SEAT_TOP),
-          seatDepth,
-        ]),
-        SOFA_SEAT_STUFFING,
-      ),
-    ),
   };
 }

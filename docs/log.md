@@ -390,13 +390,13 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 
 - New `/open` skill: opens the app in the desktop app's browser pane (reusing it if it is already running), checks it drew without errors, then asks the owner where to continue: an open PR, the next slice, a draft spec, or something new.
 
-## [2026-12-13] feature | Bouclé sofa: the sofa in place, stuffed, in bouclé
+## [2026-12-13] feature | Bouclé sofa, modelled in Blender
 
-- Owner shared a photo of an armless channelled bouclé seat. Grill: three seats of about 1.9 ft (5.7 ft in all, 3 ft deep) in the old sofa's spot on the south wall from the window corner, facing the TV; one back roll and one seat roll per seat; no arms or legs; black bouclé. Spec `docs/specs/boucle-sofa.md`.
-- New `sofa` Item in the Catalog (placeholder size) and the starter arrangement. Parts (`sofaBoxes`): a flat base set in 1 in, three back rolls 2½ ft high with a fully round top, three seat rolls 1½ ft high with a plump front. One near-black material (`LOOK.sofa`), so one draw call.
-- First render (plain rolls rounded up to half their thinnest side) the owner found "just rounded boxes making up a similar shape"; owner chose sculpt and fabric together in this one slice.
-- New stuffed cushion shape (`cushionIn`, `cushion.ts`): a fine-grid rounded box whose sides swell towards their middles (edges read as seams) and whose top can dip as if sat on, all inside its box; one smooth skin with fabric coordinates in feet. Back rolls swell 1.2 in with a fully round top; seat rolls swell 1.7 in, round 6½ in, dip 1 in. No other Item uses it.
-- Bouclé: a code-made 128 × 128 bump pattern of packed round bobbles (`boucle.ts`, seeded, tiles without a seam) on the sofa's material, one copy per ¾ ft so the bobbles show at room scale. Still one material, one draw call.
-- Rug and frames unchanged. The frames stay centred 2¾ ft from the window wall; the sofa's centre is 2.85 ft, about 1 in off.
-- No new Room measurements, so no new "Measured values" rows. The sofa's sizes are estimates from the photo.
-- Not done: a side-by-side with the photo file (the photo is only in the chat, not in `docs/reference/photos/`). Renders from the Window View (closest to the photo's angle) and the Left View are on the Approval card for comparison by eye.
+- Owner shared a photo of an armless channelled bouclé seat. Grill: three seats of about 1.9 ft (5.7 ft in all, 3 ft deep) in the old sofa's spot on the south wall from the window corner, facing the TV; one roll per seat; no arms or legs; black bouclé. Spec `docs/specs/boucle-sofa.md`.
+- Two code-built versions (plain rounded rolls, then stuffed cushions with a bouclé bump) both read as "rounded boxes making up a similar shape" to the owner. Owner then directed: model 3D objects in Blender from here on. New ADR 0005 (assets and pipeline are a one-way door).
+- Sofa: `scripts/blender/sofa.py` builds three seats (the photo's side profile with large rounded corners, extruded, sides rounded, seat tops sunk a little, 1.2 cm seams) and writes `public/models/sofa.glb` (about 300 KB, one mesh, one material, metres, on the floor, facing north). Run through the Blender MCP.
+- App: `models.ts` loads and parses it (three's `GLTFLoader`, no new dependency, no CDN); `useModels` loads before the scene starts; `Items` places it from the Item's position and facing. Bouclé bump (`boucle.ts`) is laid on the material in the app. The code-built sofa (`sofaBoxes`, `cushion.ts`, the pillow shape) is removed. Still one material, one draw call.
+- Unit test parses the real GLB: size equals the Catalog sofa within an inch, stands on the floor centred, faces north.
+- Rug and frames unchanged. No new Room measurements, so no new "Measured values" rows. The sofa's sizes are estimates from the photo.
+- Not done: a side-by-side with the photo file (the photo is only in the chat, not in `docs/reference/photos/`). The Blender preview and in-app renders are on the Approval card for comparison by eye.
+- Noticed, not fixed: the Blender scene's default cube is hidden from render (preview only); the scene is unsaved.

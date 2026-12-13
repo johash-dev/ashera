@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archIn, cylinderIn, type DrawnShape, ellipsoidIn, mergeBoxes, cushionIn } from './mergedBoxes';
+import { archIn, cylinderIn, type DrawnShape, ellipsoidIn, mergeBoxes } from './mergedBoxes';
 
 describe('mergeBoxes', () => {
   it('joins sharp boxes into one geometry, 24 vertices each', () => {
@@ -37,18 +37,6 @@ describe('mergeBoxes', () => {
       .filter((i) => position.getZ(i) > 0.049)
       .map((i) => Math.abs(position.getX(i)));
     expect(Math.max(...frontFaceXs)).toBeGreaterThan(4.9);
-  });
-
-  it('draws a cushion in its box, merged with plain boxes', () => {
-    const geometry = mergeBoxes([
-      cushionIn({ position: [3, 1, -2], size: [1.9, 2, 0.8] }, { radius: 0.4, bulge: 0.05, dip: 0 }),
-      { position: [3, -0.05, -2], size: [1.9, 0.1, 0.8] },
-    ]);
-    geometry.computeBoundingBox();
-    const min = geometry.boundingBox?.min.toArray() ?? [];
-    const max = geometry.boundingBox?.max.toArray() ?? [];
-    [2.05, -0.1, -2.4].forEach((c, i) => expect(min[i]).toBeCloseTo(c, 2));
-    [3.95, 2, -1.6].forEach((c, i) => expect(max[i]).toBeCloseTo(c, 2));
   });
 
   it('keeps each box where it is, so the merged bounds enclose them all', () => {

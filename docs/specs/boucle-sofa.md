@@ -36,16 +36,16 @@ No one-way door, no new dependency, nothing saved.
   - a **back roll**, full width, about 0.8 ft deep, 2.5 ft high, with a fully round top (like a pillow standing up);
   - a **seat roll** in front of it, full width, top about 1.5 ft up, with a fully round front edge that curves down into the base (like the photo);
   - a flat base sitting straight on the floor, slightly set in so it reads as shadow, with no legs.
-- **Stuffed cushion shape**: today's shapes round their edges by at most a quarter of the thinnest side in two steps. That is why the last channelled sofa (PR #46) looked boxy. Rounded edges alone still read as "rounded boxes" (owner, 2026-12-13), so each roll is a stuffed cushion: edges rounded up to half the thinnest side, every face bulging out towards its middle so the edges look pulled in like seams, and the seat rolls' tops dipping a little as if sat on. The bulge stays inside the roll's box. Other Items do not change.
+- **Modelled in Blender** (ADR 0005; owner, 2026-12-13: code-built rounded and stuffed shapes both read as "rounded boxes"): the sofa is a GLB file built by `scripts/blender/sofa.py` and loaded as one mesh. Each seat is the side profile of the photo's module (tall back with a fully round top, flowing into a waterfall seat front, a small inner curve where seat meets back) extruded across 1.9 ft, with rounded sides, the seat top sunk a little, and a 1.2 cm seam between seats.
 - **Colour**: near-black bouclé in the look file (`LOOK.sofa`), one material, so the whole sofa is one draw call.
-- **Bouclé surface**: a small, code-made bumpy texture (a tiling bump pattern, no image file) on the sofa's material so light catches the bobbles; the bobbles are larger than real ones so they still show at room scale.
+- **Bouclé surface**: the model carries fabric coordinates (one unit is one ¾ ft tile); the app lays a small code-made bump pattern (`boucle.ts`, no image file) on its one near-black material, bobbles larger than real ones so they show at room scale.
 
 ## Testing seams
 
 Unit (Vitest):
 
-- `sofaBoxes`: three seats of equal width; every part within the Item box; back rolls taller than seat rolls; the seat top about 1.5 ft and the back top about 2.5 ft.
-- The cushion shape: its bounds equal the box it fills; a face's middle stands further out than its edges (bulge); a dipped top's middle sits lower than its edges; its round can reach half the thinnest side.
+- `facingYaw`: north 0, west a quarter turn one way, east the other, south a half turn.
+- The model file (`public/models/sofa.glb`), parsed in a unit test: one mesh with fabric coordinates; size equals the Catalog sofa within an inch; stands on the floor, centred; tall back at the south, seat at the north (faces north).
 - The bouclé pattern: a power-of-two square of bump values, the same every time it is made, wrapping without a seam at its edges.
 - Starter arrangement: the sofa against the south wall from the window corner, facing north; inside the Room; outside the Door swing; touching no Item except the rug. Rug and frame positions unchanged.
 
@@ -71,7 +71,7 @@ All must pass:
 
 ## Slices
 
-1. **Tracer and only slice: the finished sofa in place.** Catalog Item, placement, the stuffed cushion shape, three seats of back and seat rolls, near-black bouclé surface, tests. Owner (2026-12-13), after seeing plain rounded rolls: sculpt and fabric together in this slice, not split. — _you'll see: in the Window and Left Views, three stuffed black bouclé seats along the door wall under the frames, facing the TV, side by side with your photo._
+1. **Tracer and only slice: the finished sofa in place.** Catalog Item, placement, the Blender model and its loader, near-black bouclé surface, tests. Owner (2026-12-13), after seeing code-built rolls twice: modelled in Blender instead, in this slice. — _you'll see: in the Window and Left Views, three stuffed black bouclé seats along the door wall under the frames, facing the TV, side by side with your photo._
 
 ## Open questions
 
