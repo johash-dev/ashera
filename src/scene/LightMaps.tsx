@@ -1,4 +1,4 @@
-import { useThree } from '@react-three/fiber';
+import { addAfterEffect, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   Color,
@@ -16,7 +16,7 @@ import { LIGHTMAP_PADDING, LIGHTMAP_SIZE } from './lightmapAtlas';
 import { type LightRig } from './lightRig';
 import { type Models } from './models';
 import { BAKED_LIGHT_EXPOSURE } from './look';
-import { type BakeExport, reportBake } from './testHandle';
+import { type BakeExport, reportBake, reportReady } from './testHandle';
 
 /** GLSL that sums every baked light's map into the light map's irradiance, each weighted by `bakedLight[i]`. */
 function irradianceCode(bake: BakeRecord): string {
@@ -56,6 +56,16 @@ export function LightMaps({
     rigNow.current = rig;
   }, [rig]);
 
+  // The scene is ready once a frame has been drawn after the baked light was applied (shaders compiled, maps uploaded).
+  const applied = useRef(false);
+  useEffect(
+    () =>
+      addAfterEffect(() => {
+        if (applied.current) reportReady();
+      }),
+    [],
+  );
+
   useLayoutEffect(() => {
     const meshes = bakeMeshes(scene);
     const { atlas, copies } = layOutLightMaps(meshes.lit, LIGHTMAP_SIZE);
@@ -79,7 +89,11 @@ export function LightMaps({
     };
 
     const first = maps[0];
-    if (!first) return disposeCopies; // nothing baked yet: the export above is how the first bake starts
+    if (!first) {
+      applied.current = true;
+      invalidate();
+      return disposeCopies; // nothing baked yet: the export above is how the first bake starts
+    }
     const mapsChunk = ShaderChunk.lights_fragment_maps.replace(
       'vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;',
       irradianceCode(BAKE_RECORD),
@@ -107,6 +121,7 @@ export function LightMaps({
       material.customProgramCacheKey = () => 'baked-light';
       material.needsUpdate = true;
     }
+    applied.current = true;
     invalidate();
     return disposeCopies;
   }, [scene, maps, bakedLight, room, items, models, invalidate]);

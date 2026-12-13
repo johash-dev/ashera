@@ -99,9 +99,6 @@ export function SceneCanvas({
       gl={{ toneMapping: NeutralToneMapping }}
       data-testid="scene-canvas"
       camera={{ position: [...view.position], fov: view.fov, near: 0.1, far: 200 }}
-      onCreated={() => {
-        if (window.__ASHERA__) window.__ASHERA__.ready = true;
-      }}
     >
       <color attach="background" args={[LOOK.background]} />
       <Lights rig={rig} />

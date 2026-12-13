@@ -18,6 +18,7 @@ export interface BakeExport {
  * Never relied on by app code. Absent from production builds.
  */
 export interface SceneTestState {
+  /** True once the first frame with the baked light applied has been drawn: the picture is final. */
   ready: boolean;
   /** Selected View; null until the first View is reported. */
   view: ViewId | null;
@@ -101,4 +102,8 @@ export function reportBake(
     window.__ASHERA__.bake = bake;
     window.__ASHERA__.exportBake = exportBake;
   }
+}
+
+export function reportReady(): void {
+  if (import.meta.env.DEV && window.__ASHERA__) window.__ASHERA__.ready = true;
 }
