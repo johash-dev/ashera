@@ -3,7 +3,7 @@ import { loadModels, type Models } from './models';
 
 /**
  * The Blender models, null until they have loaded. The scene starts only after, so every Item is there on the
- * first frame and the shadow map and the test handle's `ready` never miss one. A failed load throws.
+ * first frame and the baked light's atlas and the test handle's `ready` never miss one. A failed load throws.
  */
 export function useModels(): Models | null {
   const [models, setModels] = useState<Models | null>(null);

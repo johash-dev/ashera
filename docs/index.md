@@ -29,6 +29,7 @@ Only for hard-to-reverse, surprising decisions with a real trade-off.
 - [0003 — No backend until a phase needs one](adr/0003-no-backend-until-needed.md)
 - [0004 — The owner approves intent and the look; the agent does the engineering](adr/0004-owner-approval-model.md)
 - [0006 — Public site on GitHub Pages, phones and tablets supported](adr/0006-public-site-and-phones.md)
+- [0007 — Room light baked in Blender, one light map per light](adr/0007-baked-light.md)
 
 ## Specs
 
@@ -46,6 +47,7 @@ One per feature, from [the template](specs/_template.md).
 
 - [photoreal-pass](specs/photoreal-pass.md) — draft, Phase 3: game-engine diorama look (live light rig, soft shadows, glow, bevels), not photoreal
 - [lighting-preview](specs/lighting-preview.md) — Phase 3: nine planned lights (amber strips, TV backlight, Beam uplight, lamp, Slat wash, ceiling dimmer) with a Lights panel
+- [natural-light](specs/natural-light.md) — approved, Phase 3: light baked in Blender, one light map per light, every light still dimmable; floor lamp removed
 
 ## History
 

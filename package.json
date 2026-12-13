@@ -17,7 +17,8 @@
     "test:e2e:local": "playwright test --grep-invert @visual",
     "docs-check": "node scripts/docs-check.mjs",
     "verify": "node scripts/verify.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "bake-light": "node scripts/bake-light.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs}": [

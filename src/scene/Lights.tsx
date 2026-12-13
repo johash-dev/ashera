@@ -10,7 +10,6 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY, LOOK } from './look';
 import {
   type GlowCard,
@@ -23,13 +22,6 @@ import {
   type StripLine,
   stripLines,
 } from './lightRig';
-
-/** Soft area lights need their lookup tables loaded once. */
-function useAreaLightTables() {
-  useEffect(() => {
-    RectAreaLightUniformsLib.init();
-  }, []);
-}
 
 /** Width and thickness (ft) of a strip's glowing bar: chosen for the look, not measured from any real strip. */
 const STRIP_BAR_WIDTH = 0.08;
@@ -189,24 +181,11 @@ function LampFor({ light }: { light: Extract<Light, { kind: 'lamp' }> }) {
   );
 }
 
+/** A strip or lamp draws itself; the ceiling panel's light is baked (ADR 0007). */
 function LightFor({ light }: { light: Light }) {
-  const intensity = lightIntensity(light);
-  if (light.kind === 'panel') {
-    const [width, height] = light.size;
-    return (
-      <rectAreaLight
-        position={[...light.position]}
-        rotation-x={-Math.PI / 2}
-        width={width}
-        height={height}
-        color={light.colour}
-        intensity={intensity}
-      />
-    );
-  }
   if (light.kind === 'strip') return <StripFor light={light} />;
   if (light.kind === 'lamp') return <LampFor light={light} />;
-  return <directionalLight position={[...light.position]} color={light.colour} intensity={intensity} />;
+  return null;
 }
 
 /**
@@ -214,7 +193,6 @@ function LightFor({ light }: { light: Light }) {
  * (no image file) that the TV, the glass and the floor reflect.
  */
 export function Lights({ rig }: { rig: readonly Light[] }) {
-  useAreaLightTables();
   return (
     <>
       {rig.map((light) => (

@@ -1,0 +1,290 @@
+{
+  "inputs": {
+    "room": {
+      "name": "Asher's gaming room",
+      "width": 10,
+      "depth": 9,
+      "ceilingHeight": 9.5,
+      "skirting": {
+        "height": 0.3,
+        "depth": 0.05,
+        "cap": {
+          "height": 0.04,
+          "projection": 0.02
+        },
+        "placeholder": true
+      },
+      "floorTile": {
+        "length": 4,
+        "width": 2,
+        "longSide": "north-south",
+        "placeholder": true
+      },
+      "windowFrame": {
+        "width": 0.1,
+        "depth": 0.2,
+        "sill": {
+          "projection": 0.15,
+          "thickness": 0.08
+        },
+        "mullions": 1,
+        "placeholder": true
+      },
+      "doorFrame": {
+        "width": 0.2,
+        "projection": 0.04,
+        "placeholder": true
+      },
+      "walls": {
+        "thickness": 0.5,
+        "placeholder": false
+      },
+      "openings": [
+        {
+          "id": "doorway",
+          "kind": "doorway",
+          "wall": "south",
+          "offset": 0,
+          "width": 3.0833333333333335,
+          "height": 7.166666666666667,
+          "sill": 0,
+          "placeholder": false
+        },
+        {
+          "id": "window",
+          "kind": "window",
+          "wall": "west",
+          "offset": 1.625,
+          "width": 5.75,
+          "height": 5.5,
+          "sill": 3.5,
+          "placeholder": true
+        }
+      ],
+      "doors": [
+        {
+          "id": "door",
+          "openingId": "doorway",
+          "hinge": "start",
+          "swingsInward": true,
+          "thickness": 0.125,
+          "handle": {
+            "height": 3,
+            "length": 0.4,
+            "thickness": 0.05,
+            "projection": 0.1,
+            "inset": 0.25
+          },
+          "placeholder": true
+        }
+      ],
+      "beams": {
+        "walls": ["west", "south", "east"],
+        "drop": 0.5,
+        "depth": 0.75,
+        "placeholder": true
+      },
+      "fittings": [
+        {
+          "id": "tv-socket",
+          "kind": "double-socket",
+          "surface": "north",
+          "centre": [4.1, 1],
+          "size": [0.48, 0.28],
+          "placeholder": true
+        },
+        {
+          "id": "tv-data",
+          "kind": "data-plate",
+          "surface": "north",
+          "centre": [4.3, 5],
+          "size": [0.28, 0.28],
+          "placeholder": true
+        },
+        {
+          "id": "door-switch",
+          "kind": "switch-plate",
+          "surface": "south",
+          "centre": [4.2, 4.2],
+          "size": [0.28, 0.28],
+          "placeholder": true
+        },
+        {
+          "id": "door-socket",
+          "kind": "double-socket",
+          "surface": "south",
+          "centre": [3.9, 1],
+          "size": [0.48, 0.28],
+          "placeholder": true
+        },
+        {
+          "id": "ceiling-light",
+          "kind": "ceiling-light",
+          "surface": "ceiling",
+          "centre": [5, 4.5],
+          "size": [2, 2],
+          "placeholder": true
+        }
+      ]
+    },
+    "items": [
+      {
+        "id": "tv-stand",
+        "type": "tv-stand",
+        "position": [0, 1.25, -3.9375],
+        "size": [8, 1.5, 1],
+        "facing": "south"
+      },
+      {
+        "id": "tv",
+        "type": "tv-55",
+        "position": [-1.7333333333333334, 3.175, -3.9375000000000004],
+        "size": [4.033333333333333, 2.5583333333333336, 0.7999999999999999],
+        "facing": "south"
+      },
+      {
+        "id": "ps5",
+        "type": "ps5",
+        "position": [2.8583333333333334, 1.2229166666666667, -3.9375],
+        "size": [0.3416666666666666, 1.2791666666666666, 0.85],
+        "facing": "south"
+      },
+      {
+        "id": "soundbar",
+        "type": "soundbar",
+        "position": [-1.7333333333333334, 2.0041666666666664, -3.6041666666666665],
+        "size": [2.5, 0.21666666666666667, 0.3333333333333333],
+        "facing": "south"
+      },
+      {
+        "id": "desk",
+        "type": "desk",
+        "position": [4, 1.25, -1.4375],
+        "size": [4, 2.5, 2],
+        "facing": "west"
+      },
+      {
+        "id": "monitor",
+        "type": "monitor",
+        "position": [4.666666666666667, 3.3333333333333335, -1.4375],
+        "size": [2.0083333333333333, 1.6666666666666667, 0.6666666666666666],
+        "facing": "west"
+      },
+      {
+        "id": "pc-tower",
+        "type": "pc-tower",
+        "position": [4.291666666666667, 3.25, 0.041666666666666685],
+        "size": [0.7083333333333334, 1.5, 1.4166666666666667],
+        "facing": "west"
+      },
+      {
+        "id": "keyboard",
+        "type": "keyboard",
+        "position": [3.4791666666666665, 2.5625, -1.4375],
+        "size": [1.4583333333333333, 0.125, 0.4583333333333333],
+        "facing": "west"
+      },
+      {
+        "id": "mouse",
+        "type": "mouse",
+        "position": [3.4458333333333333, 2.5625, -0.43750000000000006],
+        "size": [0.20833333333333334, 0.125, 0.39166666666666666],
+        "facing": "west"
+      },
+      {
+        "id": "gaming-chair",
+        "type": "gaming-chair",
+        "position": [1.8583333333333334, 2.1791666666666667, -1.4375],
+        "size": [2.2333333333333334, 4.358333333333333, 2.283333333333333],
+        "facing": "east"
+      },
+      {
+        "id": "sofa",
+        "type": "sofa",
+        "position": [-2.1500000000000004, 1.25, 3],
+        "size": [5.699999999999999, 2.5, 3],
+        "facing": "north"
+      },
+      {
+        "id": "floor-lamp",
+        "type": "floor-lamp",
+        "position": [-4.041666666666667, 2.5, 0.375],
+        "size": [1.25, 5, 1.25],
+        "facing": "east"
+      },
+      {
+        "id": "rug",
+        "type": "rug",
+        "position": [0.5, 0.020833333333333332, -0.96875],
+        "size": [5, 0.041666666666666664, 3.5],
+        "facing": "north"
+      },
+      {
+        "id": "pegboard",
+        "type": "pegboard",
+        "position": [4.958333333333333, 5.5, -1.4375],
+        "size": [4, 2, 0.08333333333333333],
+        "facing": "west"
+      },
+      {
+        "id": "headphones",
+        "type": "headphones",
+        "position": [4.770833333333334, 5.666666666666667, -2.770833333333333],
+        "size": [0.5833333333333334, 0.6666666666666666, 0.2916666666666667],
+        "facing": "west"
+      },
+      {
+        "id": "shelf",
+        "type": "shelf",
+        "position": [4.75, 5.5, -0.10416666666666674],
+        "size": [1, 0.08333333333333333, 0.3333333333333333],
+        "facing": "west"
+      },
+      {
+        "id": "frame-1",
+        "type": "frame",
+        "position": [-3.75, 4.75, 4.458333333333333],
+        "size": [1, 1.5, 0.08333333333333333],
+        "facing": "north"
+      },
+      {
+        "id": "frame-2",
+        "type": "frame",
+        "position": [-2.25, 4.75, 4.458333333333333],
+        "size": [1, 1.5, 0.08333333333333333],
+        "facing": "north"
+      },
+      {
+        "id": "frame-3",
+        "type": "frame",
+        "position": [-0.75, 4.75, 4.458333333333333],
+        "size": [1, 1.5, 0.08333333333333333],
+        "facing": "north"
+      }
+    ],
+    "lights": [
+      {
+        "id": "ceiling-light",
+        "kind": "panel",
+        "position": [0, 9.45, 0],
+        "size": [2, 2]
+      }
+    ]
+  },
+  "atlas": {
+    "size": 2048,
+    "padding": 4,
+    "chartCount": 5595,
+    "texelFeet": 0.0451206638244912,
+    "fingerprint": "864fc31e"
+  },
+  "images": ["light-map-0.png"],
+  "lights": [
+    {
+      "id": "ceiling-light",
+      "image": 0,
+      "channel": 0,
+      "scale": 0.9971569776535034
+    }
+  ]
+}

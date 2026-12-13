@@ -22,6 +22,8 @@ export function Doors({ room }: { room: Room }) {
     () => new MeshStandardMaterial({ color: LOOK.doorHandle, metalness: 0.6, roughness: 0.4 }),
     [],
   );
+  // Built once per Room: a new handle geometry on every render would lose its place in the baked light.
+  const handles = useMemo(() => room.doors.map((door) => [doorHandleBox(room, door)]), [room]);
   useEffect(
     () => () => {
       leafMaterial.dispose();
@@ -32,7 +34,7 @@ export function Doors({ room }: { room: Room }) {
 
   return (
     <>
-      {room.doors.map((door) => {
+      {room.doors.map((door, i) => {
         const leaf = doorLeafBox(room, door);
         const arc = doorSwing(room, door).arc.map(([x, z]): [number, number, number] => [x, ARC_LIFT, z]);
         return (
@@ -40,7 +42,7 @@ export function Doors({ room }: { room: Room }) {
             <mesh position={[...leaf.position]} material={leafMaterial}>
               <boxGeometry args={[...leaf.size]} />
             </mesh>
-            <MergedBoxes boxes={[doorHandleBox(room, door)]} material={handleMaterial} />
+            <MergedBoxes boxes={handles[i] ?? []} material={handleMaterial} />
             <Line points={arc} color={SWING_COLOR} transparent opacity={0.4} lineWidth={1} />
           </group>
         );

@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-11-21
+updated: 2026-12-14
 ---
 
 # Concept
@@ -10,15 +10,15 @@ A stylized 3D digital twin of Asher's gaming room, used on his PC to plan the ro
 
 ## Decisions
 
-| Topic             | Decision                                                                                                                            |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Audience          | One user: Asher. Not a product or multi-room platform.                                                                              |
-| Device            | PC, phone and tablet browsers; public at johash-dev.github.io/ashera ([ADR 0006](adr/0006-public-site-and-phones.md)).              |
-| First goal        | Recreate the empty room accurately in 3D.                                                                                           |
-| Visual style      | Stylized gaming vibe — real geometry and real colours (light room, black furniture; see room-spec), accent lighting. Not photoreal. |
-| Furniture         | Asher places, moves and rotates furniture himself.                                                                                  |
-| Saved layouts     | Browser storage on Asher's PC + JSON export/import ([ADR 0002](adr/0002-layouts-in-browser-storage.md)).                            |
-| Hardware / budget | Deferred until Phase 4.                                                                                                             |
+| Topic             | Decision                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audience          | One user: Asher. Not a product or multi-room platform.                                                                                                                                                  |
+| Device            | PC, phone and tablet browsers; public at johash-dev.github.io/ashera ([ADR 0006](adr/0006-public-site-and-phones.md)).                                                                                  |
+| First goal        | Recreate the empty room accurately in 3D.                                                                                                                                                               |
+| Visual style      | Stylized gaming vibe — real geometry and real colours (light room, black furniture; see room-spec), accent lighting. Real-looking light (baked, [ADR 0007](adr/0007-baked-light.md)), stylized objects. |
+| Furniture         | Fixed in the real arrangement while light is baked ([ADR 0007](adr/0007-baked-light.md)); moving furniture is on hold.                                                                                  |
+| Saved layouts     | Browser storage on Asher's PC + JSON export/import ([ADR 0002](adr/0002-layouts-in-browser-storage.md)).                                                                                                |
+| Hardware / budget | Deferred until Phase 4.                                                                                                                                                                                 |
 
 Room measurements: [room-spec.md](room-spec.md).
 
@@ -49,7 +49,7 @@ The order of features after the TV wall. Each gets its own `/grill` → `/spec`;
 1. **Desk and sofa** (Phase 2) — Asher's 4 × 2 ft desk with PC, monitor, keyboard and mouse on the east wall; gaming chair; sofa on the south wall, switchable between a compact 2–3 seater and an L-shaped corner sofa; dark rug. Fixed in place.
 2. **Wall décor** (Phase 2) — pegboard above the desk, two or three picture frames above the sofa.
 3. **Surround sound** (Phase 2) — speakers placed in the Twin. Requirement: the sound system must be controllable from ASHERA, down to switching the surround mode, so hardware is chosen with that in mind. Budget: LKR 50,000 for sound (owner, 2026-11-23).
-4. **Moving furniture and Layouts** (Phase 2) — select, move, rotate, snap, warnings, distances, saved Layouts.
+4. **Moving furniture and Layouts** (Phase 2) — select, move, rotate, snap, warnings, distances, saved Layouts. On hold since baked light (ADR 0007, 2026-12-14); needs its own decision.
 5. **Lighting preview** (Phase 3) — lamps, LED strips, the green glow under the TV stand.
 6. **Smart devices and control** (Phase 4) — choose the hardware (lights, sound, plugs, maybe the AC) and control the Room from ASHERA's 3D world. Needs its own full discussion first; a do-it-yourself build (ESP32 boards, a Raspberry Pi hub) is on the table against buying ready-made devices.
 7. **Shopping and labour list** (Phase 4) — built in the app from everything placed: what to buy and what work needs doing.

@@ -4,7 +4,6 @@ import { type Group, MeshStandardMaterial, Vector3 } from 'three';
 import { type Fitting, floorTileLines, type Room, type WallId, WALLS } from '../room';
 import { hiddenSurfaces } from './cutaway';
 import { Doors } from './Doors';
-import { shadedFloorGeometry } from './floorShade';
 import { fittingPlate } from './fittingPlates';
 import { CEILING_LIGHT_GLOW, LOOK, TILE_LINE_OPACITY, WINDOW_GLASS_OPACITY } from './look';
 import { type Light, lightIntensity } from './lightRig';
@@ -19,7 +18,6 @@ import {
   wallColour,
   windowBoxes,
 } from './roomBoxes';
-import { useShadowFlags } from './useShadowFlags';
 import { reportDrawCalls, reportFittingsDrawn, reportHiddenSurfaces } from './testHandle';
 
 /** Lifts the floor-tile joints just off the floor so they do not z-fight with it. */
@@ -149,7 +147,6 @@ export function RoomShell({
   ceilingContents?: ReactNode;
 }) {
   const root = useRef<Group>(null);
-  useShadowFlags(root, { receive: true }, room);
   const walls = useRef<Partial<Record<WallId, Group>>>({});
   const ceiling = useRef<Group>(null);
 
@@ -158,7 +155,7 @@ export function RoomShell({
       wall: new MeshStandardMaterial({ color: LOOK.wall }),
       wallGrey: new MeshStandardMaterial({ color: LOOK.wallGrey }),
       skirting: new MeshStandardMaterial({ color: LOOK.skirting }),
-      floor: new MeshStandardMaterial({ color: LOOK.floor, roughness: 0.6, vertexColors: true }),
+      floor: new MeshStandardMaterial({ color: LOOK.floor, roughness: 0.6 }),
       fitting: new MeshStandardMaterial({ color: LOOK.fitting }),
       windowFrame: new MeshStandardMaterial({ color: LOOK.windowFrame }),
       windowGlass: new MeshStandardMaterial({
@@ -187,19 +184,20 @@ export function RoomShell({
   const panel = lights.find((light) => light.kind === 'panel');
   const panelColour = panel?.colour ?? LOOK.ceilingLight;
   const panelGlow = panel && lightIntensity(panel) > 0 ? CEILING_LIGHT_GLOW : 0;
-  const lightMaterial = useMemo(
-    () =>
-      new MeshStandardMaterial({ color: panelColour, emissive: panelColour, emissiveIntensity: panelGlow }),
-    [panelColour, panelGlow],
-  );
+  const lightMaterial = useMemo(() => {
+    const material = new MeshStandardMaterial({
+      color: panelColour,
+      emissive: panelColour,
+      emissiveIntensity: panelGlow,
+    });
+    material.userData.noBake = true; // the light itself: lit or not, it must not change the baked layout
+    return material;
+  }, [panelColour, panelGlow]);
   useEffect(() => () => lightMaterial.dispose(), [lightMaterial]);
   const plateMaterials = useMemo(
     () => ({ fitting: materials.fitting, light: lightMaterial }),
     [materials, lightMaterial],
   );
-
-  const floorGeometry = useMemo(() => shadedFloorGeometry(room), [room]);
-  useEffect(() => () => floorGeometry.dispose(), [floorGeometry]);
 
   // Draw calls are counted after each frame is rendered (frames are drawn on demand only).
   const gl = useThree((state) => state.gl);
@@ -225,7 +223,9 @@ export function RoomShell({
 
   return (
     <group ref={root}>
-      <mesh rotation-x={-Math.PI / 2} material={materials.floor} geometry={floorGeometry} />
+      <mesh rotation-x={-Math.PI / 2} material={materials.floor}>
+        <planeGeometry args={[room.width, room.depth]} />
+      </mesh>
       <FloorTileLines room={room} />
       <group ref={ceiling}>
         <mesh position-y={room.ceilingHeight} rotation-x={Math.PI / 2} material={materials.wall}>

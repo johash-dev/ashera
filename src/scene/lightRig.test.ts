@@ -38,7 +38,7 @@ if (!tv) throw new Error('the starter arrangement has no TV');
 describe('defaultLightRig', () => {
   const rig = defaultLightRig(room, items);
 
-  it('has a panel under the ceiling at each ceiling light Fitting, and a rim light', () => {
+  it('has a panel under the ceiling at each ceiling light Fitting', () => {
     const fittings = room.fittings.filter((fitting) => fitting.kind === 'ceiling-light');
     const panels = rig.filter((light) => light.kind === 'panel');
     expect(panels.map((light) => light.id)).toEqual(fittings.map((fitting) => fitting.id));
@@ -46,7 +46,6 @@ describe('defaultLightRig', () => {
       expect(panel.position[1]).toBeLessThan(room.ceilingHeight);
       expect(panel.position[1]).toBeGreaterThan(room.ceilingHeight - 0.5);
     }
-    expect(rig.filter((light) => light.kind === 'rim')).toHaveLength(1);
   });
 
   it('has the amber TV stand glow, on', () => {

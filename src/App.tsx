@@ -8,6 +8,7 @@ import {
   lightRows,
   SceneCanvas,
   useLightRig,
+  useLightMaps,
   useModels,
   VIEW_ORDER,
   viewFromSearch,
@@ -20,6 +21,7 @@ const ITEMS = starterArrangement(ASHERS_ROOM);
 export function App() {
   const [view, setView] = useState(() => viewFromSearch(VIEWS, window.location.search));
   const models = useModels();
+  const lightMaps = useLightMaps();
   const { rig, setLight } = useLightRig(ASHERS_ROOM, ITEMS);
   // The Lights panel lists every light that has a name, and changes the rig only through `setLight`.
   const rows = lightRows(rig);
@@ -29,13 +31,14 @@ export function App() {
   };
   return (
     <div className="app">
-      {models && (
+      {models && lightMaps && (
         <SceneCanvas
           room={ASHERS_ROOM}
           items={ITEMS}
           rig={rig}
           onLightChange={setLight}
           models={models}
+          lightMaps={lightMaps}
           view={view}
         />
       )}
