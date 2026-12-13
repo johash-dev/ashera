@@ -6,6 +6,8 @@ phase: 2
 
 # Wall décor
 
+> The three picture frames were replaced by the figure rack on 2026-12-13: see [figure-rack](figure-rack.md). The pegboard part still stands.
+
 ## Goal
 
 Asher sees the pegboard above his desk and three picture frames above the sofa, hung at real size and height, so the walls look lived-in and he can judge how they sit with the desk, monitor and sofa. Roadmap feature 2 (docs/concept.md); still fixed in place.

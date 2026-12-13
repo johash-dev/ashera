@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
-import { type Item, TV_LEG_HEIGHT, TV_STAND_DOORS } from '../editor';
+import { FIGURE_RACK_CUBBIES, type Item, TV_LEG_HEIGHT, TV_STAND_DOORS } from '../editor';
 import {
   chairBoxes,
   deskBoxes,
-  frameBoxes,
+  rackBoxes,
   headphonesBoxes,
   keyboardBoxes,
   monitorBoxes,
@@ -50,10 +50,7 @@ type ItemMaterials = Record<
   | 'rugLine'
   | 'pegboard'
   | 'pegboardRim'
-  | 'frameMat'
-  | 'frame'
-  | 'frameArt'
-  | 'frameLine',
+  | 'rack',
   MeshStandardMaterial
 >;
 
@@ -129,20 +126,12 @@ function PegboardMeshes({ item, materials }: { item: Item; materials: ItemMateri
   );
 }
 
-function FrameMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { body, mat, art, line } = useMemo(() => frameBoxes(item), [item]);
-  const bodyBoxes = useMemo(() => [body], [body]);
-  const matBoxes = useMemo(() => [mat], [mat]);
-  const artBoxes = useMemo(() => [art], [art]);
-  const lineBoxes = useMemo(() => [line], [line]);
-  return (
-    <>
-      <MergedBoxes boxes={bodyBoxes} material={materials.frame} />
-      <MergedBoxes boxes={matBoxes} material={materials.frameMat} />
-      <MergedBoxes boxes={artBoxes} material={materials.frameArt} />
-      <MergedBoxes boxes={lineBoxes} material={materials.frameLine} />
-    </>
-  );
+function RackMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
+  const boxes = useMemo(() => {
+    const { back, boards } = rackBoxes(item, FIGURE_RACK_CUBBIES.columns, FIGURE_RACK_CUBBIES.rows);
+    return [back, ...boards];
+  }, [item]);
+  return <MergedBoxes boxes={boxes} material={materials.rack} />;
 }
 
 function ShelfMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
@@ -319,8 +308,8 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
       return <PegboardMeshes item={item} materials={materials} />;
-    case 'frame':
-      return <FrameMeshes item={item} materials={materials} />;
+    case 'figure-rack':
+      return <RackMeshes item={item} materials={materials} />;
     case 'shelf':
       return <ShelfMeshes item={item} materials={materials} />;
     case 'headphones':
@@ -365,12 +354,9 @@ export function Items({ items }: { items: readonly Item[] }) {
       rug: new MeshStandardMaterial({ color: LOOK.rug, roughness: 1 }),
       rugBorder: new MeshStandardMaterial({ color: LOOK.rugBorder, roughness: 1 }),
       rugLine: new MeshStandardMaterial({ color: LOOK.rugLine, roughness: 0.9 }),
-      frame: new MeshStandardMaterial({ color: LOOK.frame, roughness: 0.6 }),
-      frameArt: new MeshStandardMaterial({ color: LOOK.frameArt, roughness: 0.8 }),
-      frameLine: new MeshStandardMaterial({ color: LOOK.frameLine, roughness: 0.8 }),
+      rack: new MeshStandardMaterial({ color: LOOK.rack, roughness: 0.6 }),
       pegboard: new MeshStandardMaterial({ color: LOOK.pegboard, roughness: 0.8 }),
       pegboardRim: new MeshStandardMaterial({ color: LOOK.pegboardRim, roughness: 0.6 }),
-      frameMat: new MeshStandardMaterial({ color: LOOK.frameMat, roughness: 0.9 }),
       chairTrim: new MeshStandardMaterial({ color: LOOK.chairTrim, roughness: 0.8 }),
     }),
     [],

@@ -108,51 +108,47 @@ describe('wallDecorItems: where the pegboard things hang', () => {
   });
 });
 
-const frames = () => wallDecorItems(ASHERS_ROOM).filter((i) => i.type === 'frame');
+const racks = () => wallDecorItems(ASHERS_ROOM).filter((i) => i.type === 'figure-rack');
 
-describe.each(SOFA_CHOICES)('wallDecorItems: the picture frames above the %s sofa', (sofa) => {
+describe.each(SOFA_CHOICES)('wallDecorItems: the figure rack above the %s sofa', (sofa) => {
   const sofaLong = () => {
     const found = sofaItems(ASHERS_ROOM, sofa).find((i) => i.id === 'sofa');
     if (!found) throw new Error('no sofa');
     return itemBox(found);
   };
-  const boxes = () => frames().map(itemBox);
+  const rack = () => {
+    const [found] = racks();
+    if (!found) throw new Error('no figure rack in the starter arrangement');
+    return itemBox(found);
+  };
 
-  it('has three frames of the Catalog size, facing north', () => {
-    expect(frames()).toHaveLength(3);
-    for (const frame of frames()) {
-      expect(frame.size).toEqual(CATALOG.frame.size);
-      expect(frame.facing).toBe('north');
-    }
+  it('has one figure rack of the Catalog size, facing north, and nothing else on the south wall', () => {
+    expect(racks()).toHaveLength(1);
+    expect(racks()[0]?.size).toEqual(CATALOG['figure-rack'].size);
+    expect(racks()[0]?.facing).toBe('north');
+    expect(wallDecorItems(ASHERS_ROOM).filter((i) => i.facing === 'north')).toHaveLength(1);
   });
 
-  it('hangs them on the south wall face, bottom 4 ft up, above the sofa', () => {
+  it('hangs it on the south wall face, bottom 4 ft up, above the sofa', () => {
     const { maxZ } = floorBounds(ASHERS_ROOM);
-    for (const { position, size } of boxes()) {
-      expect(position[2] + size[2] / 2).toBeCloseTo(maxZ);
-      expect(position[1] - size[1] / 2).toBeCloseTo(4);
-    }
+    const { position, size } = rack();
+    expect(position[2] + size[2] / 2).toBeCloseTo(maxZ);
+    expect(position[1] - size[1] / 2).toBeCloseTo(4);
     const sofaTop = sofaLong().position[1] + sofaLong().size[1] / 2;
     expect(4).toBeGreaterThan(sofaTop);
   });
 
-  it('spaces them 6 in apart in a row centred on the sofa', () => {
-    const [a, b, c] = boxes().sort((p, q) => p.position[0] - q.position[0]);
-    if (!a || !b || !c) throw new Error('expected three frames');
-    expect(b.position[0]).toBeCloseTo(sofaLong().position[0]);
-    expect(b.position[0] - a.position[0]).toBeCloseTo(c.position[0] - b.position[0]);
-    expect(b.position[0] - a.position[0] - a.size[0]).toBeCloseTo(0.5);
+  it('centres it on the sofa', () => {
+    expect(rack().position[0]).toBeCloseTo(sofaLong().position[0]);
   });
 
   it('stays below the Beam and clear of every south wall Fitting', () => {
     const { maxX } = floorBounds(ASHERS_ROOM);
-    const row = boxes();
-    for (const { position, size } of row)
-      expect(position[1] + size[1] / 2).toBeLessThan(clearHeightAtWall(ASHERS_ROOM, 'south'));
+    const { position, size } = rack();
+    expect(position[1] + size[1] / 2).toBeLessThan(clearHeightAtWall(ASHERS_ROOM, 'south'));
     for (const fitting of ASHERS_ROOM.fittings.filter((f) => f.surface === 'south')) {
       const plateX = maxX - fitting.centre[0]; // measured from the south-east corner
-      for (const { position, size } of row)
-        expect(Math.abs(position[0] - plateX)).toBeGreaterThan((size[0] + fitting.size[0]) / 2);
+      expect(Math.abs(position[0] - plateX)).toBeGreaterThan((size[0] + fitting.size[0]) / 2);
     }
   });
 });

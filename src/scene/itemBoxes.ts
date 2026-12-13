@@ -362,35 +362,45 @@ export function headphonesBoxes(item: Item): {
   };
 }
 
-/** Width of the frame's rim, of the mat inside it and the share of the art's width the accent line spans. */
-const FRAME_RIM = inches(0.6);
-const FRAME_MAT = inches(1.2);
-const FRAME_LINE_SHARE = 0.75;
+/** Thickness of the figure rack's boards and of its back panel (typical; feet). */
+const RACK_BOARD = inches(0.75);
+const RACK_BACK = inches(0.25);
 
 /**
- * A picture frame: the black body at the back, a mat inset in front of it leaving a rim, the dark art
- * inset in front of the mat leaving a border, and a thin accent line across the art.
+ * A figure rack: a thin back panel against the Wall and, in front of it, a grid of boards making
+ * `columns` × `rows` equal open cubbies. The sides run full height; the top, bottom and shelves run
+ * between them; the dividers stand between the shelves in each row, so no two boards overlap.
  */
-export function frameBoxes(item: Item): { body: Box; mat: Box; art: Box; line: Box } {
+export function rackBoxes(item: Item, columns: number, rows: number): { back: Box; boards: Box[] } {
   const [width, height, depth] = item.size;
-  const layer = inches(0.1);
-  const lineHeight = inches(0.4);
-  const bodyDepth = depth - 3 * layer;
-  const artWidth = width - 2 * (FRAME_RIM + FRAME_MAT);
-  const layerForward = (n: number) => -depth / 2 + bodyDepth + (n + 0.5) * layer;
+  const boardDepth = depth - RACK_BACK;
+  const forward = -depth / 2 + RACK_BACK + boardDepth / 2;
+  const cubbyWidth = (width - (columns + 1) * RACK_BOARD) / columns;
+  const cubbyHeight = (height - (rows + 1) * RACK_BOARD) / rows;
+  const sides = [-1, 1].map((side) =>
+    part(item, side * (width / 2 - RACK_BOARD / 2), 0, forward, [RACK_BOARD, height, boardDepth]),
+  );
+  const shelves = Array.from({ length: rows + 1 }, (_, row) =>
+    part(item, 0, row * (cubbyHeight + RACK_BOARD), forward, [
+      width - 2 * RACK_BOARD,
+      RACK_BOARD,
+      boardDepth,
+    ]),
+  );
+  const dividers = Array.from({ length: rows }, (_, row) =>
+    Array.from({ length: columns - 1 }, (_, i) =>
+      part(
+        item,
+        -width / 2 + (i + 1) * (cubbyWidth + RACK_BOARD) + RACK_BOARD / 2,
+        RACK_BOARD + row * (cubbyHeight + RACK_BOARD),
+        forward,
+        [RACK_BOARD, cubbyHeight, boardDepth],
+      ),
+    ),
+  ).flat();
   return {
-    body: part(item, 0, 0, -depth / 2 + bodyDepth / 2, [width, height, bodyDepth]),
-    mat: part(item, 0, FRAME_RIM, layerForward(0), [width - 2 * FRAME_RIM, height - 2 * FRAME_RIM, layer]),
-    art: part(item, 0, FRAME_RIM + FRAME_MAT, layerForward(1), [
-      artWidth,
-      height - 2 * (FRAME_RIM + FRAME_MAT),
-      layer,
-    ]),
-    line: part(item, 0, (height - lineHeight) / 2, layerForward(2), [
-      artWidth * FRAME_LINE_SHARE,
-      lineHeight,
-      layer,
-    ]),
+    back: part(item, 0, 0, -depth / 2 + RACK_BACK / 2, [width, height, RACK_BACK]),
+    boards: [...sides, ...shelves, ...dividers],
   };
 }
 

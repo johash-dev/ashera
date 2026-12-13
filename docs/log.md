@@ -365,3 +365,10 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
 - Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-13] feature | Figure rack replaces the picture frames
+
+- The three picture frames above the sofa are gone; in their place hangs a black figure rack of 3 × 2 open cubbies, each 1 ft, so 3 × 2 ft overall and 8 in deep, bottom 4 ft up, centred on the sofa (same spot for both sofas). Empty for now; figures and props are a later feature. Spec: [figure-rack](specs/figure-rack.md).
+- Catalog type `frame` became `figure-rack` (placeholder size); `rackBoxes` builds a thin back and ¾ in boards making six equal openings (unit-tested: within the Item box, no overlaps). One black material, one merged mesh, so the frames' four meshes each became one for the whole rack.
+- No new Room measurements, so no new "Measured values" rows. Board thickness and depth are typical until the owner picks a rack.
+- Local e2e ran against this branch's own dev server on port 5181 (a throwaway config in `.scratch/`), because another session's server held 5173; the full `npm run verify` would have reused that server. Typecheck, lint, docs-check and unit ran via `verify --fast`.

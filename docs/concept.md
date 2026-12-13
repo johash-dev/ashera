@@ -47,7 +47,7 @@ Choose hardware first. Likely Home Assistant as the hub, ASHERA talking only to 
 The order of features after the TV wall. Each gets its own `/grill` → `/spec`; planned positions are in [room-spec.md](room-spec.md) "Planned items".
 
 1. **Desk and sofa** (Phase 2) — Asher's 4 × 2 ft desk with PC, monitor, keyboard and mouse on the east wall; gaming chair; sofa on the south wall, switchable between a compact 2–3 seater and an L-shaped corner sofa; dark rug. Fixed in place.
-2. **Wall décor** (Phase 2) — pegboard above the desk, two or three picture frames above the sofa.
+2. **Wall décor** (Phase 2) — pegboard above the desk, two or three picture frames above the sofa (since replaced by a [figure rack](specs/figure-rack.md)).
 3. **Surround sound** (Phase 2) — speakers placed in the Twin. Requirement: the sound system must be controllable from ASHERA, down to switching the surround mode, so hardware is chosen with that in mind. Budget: LKR 50,000 for sound (owner, 2026-11-23).
 4. **Moving furniture and Layouts** (Phase 2) — select, move, rotate, snap, warnings, distances, saved Layouts.
 5. **Lighting preview** (Phase 3) — lamps, LED strips, the green glow under the TV stand.

@@ -20,7 +20,7 @@ export type ItemTypeId =
   | 'pegboard'
   | 'headphones'
   | 'shelf'
-  | 'frame';
+  | 'figure-rack';
 
 /** An Item type Asher can place: its name and real size. */
 export interface ItemType {
@@ -147,12 +147,18 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
     size: [1, inches(1), inches(4)], // typical small shelf
     placeholder: true,
   },
-  frame: {
-    id: 'frame',
-    name: 'Picture frame',
-    size: [1, 1.5, inches(1)], // agreed in the grill: black, portrait, typical
+  'figure-rack': {
+    id: 'figure-rack',
+    name: 'Figure rack',
+    size: [3, 2, inches(8)], // agreed in the grill: 3 × 2 cubbies of 1 ft each; depth typical
     placeholder: true,
   },
+};
+
+/** The figure rack's cubbies: columns across, rows up (owner: 3 × 2, each 1 ft × 1 ft). */
+export const FIGURE_RACK_CUBBIES: { readonly columns: number; readonly rows: number } = {
+  columns: 3,
+  rows: 2,
 };
 
 /** Doors across the front of the TV stand, side by side (owner's sketch). */

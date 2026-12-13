@@ -47,13 +47,10 @@ export const LOOK = {
   rugLine: '#3b3070',
   /** Pegboard: a black board that stands out against the lighter wall tiles. */
   pegboard: '#15161d',
-  /** The pegboard's frame, a shade lighter than its board, and the mat inside each picture frame. */
+  /** The pegboard's frame, a shade lighter than its board. */
   pegboardRim: '#262731',
-  frameMat: '#23243a',
-  /** Picture frames: black frames around dark art, with a faint accent line so they read. */
-  frame: '#0c0c11',
-  frameArt: '#1c1d2a',
-  frameLine: '#5a4aa8',
+  /** Figure rack: black boards and back, like the other black furniture. */
+  rack: '#0c0c11',
   /** Slat panel: black slats a shade lighter than the felt behind them, so the ribs read. */
   slat: '#17181f',
   slatBacking: '#050507',

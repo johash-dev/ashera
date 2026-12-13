@@ -4,7 +4,7 @@ import { type Item, starterArrangement } from '../editor';
 import {
   chairBoxes,
   deskBoxes,
-  frameBoxes,
+  rackBoxes,
   headphonesBoxes,
   keyboardBoxes,
   monitorBoxes,
@@ -941,48 +941,68 @@ describe('headphonesBoxes', () => {
   });
 });
 
-// A picture frame on the south wall (z = 4.5), facing north.
-const FRAME: Item = {
-  id: 'frame-1',
-  type: 'frame',
-  position: [-2, 4.75, 4.5 - 1 / 24],
-  size: [1, 1.5, 1 / 12],
+// The figure rack on the south wall (z = 4.5), facing north: 3 × 2 cubbies, 3 × 2 ft, 8 in deep.
+const RACK: Item = {
+  id: 'figure-rack',
+  type: 'figure-rack',
+  position: [-2.25, 5, 4.5 - 1 / 3],
+  size: [3, 2, 2 / 3],
   facing: 'north',
 };
 
-describe('frameBoxes', () => {
-  it('keeps the body, mat, art and accent line within the Item box', () => {
-    const { body, mat, art, line } = frameBoxes(FRAME);
-    const box = { position: FRAME.position, size: [1, 1.5, 1 / 12] as const };
-    for (const part of [body, mat, art, line]) expect(within(part, box)).toBe(true);
+describe('rackBoxes', () => {
+  const rack = () => rackBoxes(RACK, 3, 2);
+  const BOX = { position: RACK.position, size: [3, 2, 2 / 3] as const };
+  /** Boards that stand upright (taller than wide) and boards that lie flat. */
+  const upright = () => rack().boards.filter((b) => b.size[1] > b.size[0]);
+  const flat = () => rack().boards.filter((b) => b.size[0] > b.size[1]);
+  /** The clear gaps between neighbouring boards along an axis, sorted by position. */
+  const gaps = (boards: Box[], axis: 0 | 1) => {
+    const sorted = [...boards].sort((a, b) => a.position[axis] - b.position[axis]);
+    return sorted.slice(1).map((b, i) => {
+      const a = sorted[i];
+      if (!a) throw new Error('expected boards');
+      return b.position[axis] - b.size[axis] / 2 - (a.position[axis] + a.size[axis] / 2);
+    });
+  };
+
+  it('keeps the back and every board within the Item box', () => {
+    for (const part of [rack().back, ...rack().boards]) expect(within(part, BOX)).toBe(true);
   });
 
-  it('stacks body, mat, art and line from the wall outwards (north), each a layer in front of the last', () => {
-    const { body, mat, art, line } = frameBoxes(FRAME);
-    const layers = [body, mat, art, line];
-    for (let i = 1; i < layers.length; i++) {
-      const behind = layers[i - 1];
-      const ahead = layers[i];
-      if (!behind || !ahead) throw new Error('expected layers');
-      expect(ahead.position[2]).toBeLessThan(behind.position[2]);
-      // A layer starts where the previous one ends: no overlap, so no shared plane to flicker.
-      expect(ahead.position[2] + ahead.size[2] / 2).toBeCloseTo(behind.position[2] - behind.size[2] / 2);
+  it('puts a thin back against the wall and the boards in front of it, out to the front face', () => {
+    const { back, boards } = rack();
+    expect(back.position[2] + back.size[2] / 2).toBeCloseTo(4.5);
+    expect(back.size[2]).toBeLessThan(0.05);
+    for (const board of boards) {
+      expect(board.position[2] + board.size[2] / 2).toBeCloseTo(back.position[2] - back.size[2] / 2);
+      expect(board.position[2] - board.size[2] / 2).toBeCloseTo(4.5 - 2 / 3);
     }
-    expect(line.position[2] - line.size[2] / 2).toBeCloseTo(4.5 - 1 / 12); // flush with the frame's front face
   });
 
-  it('leaves a rim round the mat and a wider border round the art, each smaller than the one behind', () => {
-    const { body, mat, art } = frameBoxes(FRAME);
-    expect(mat.size[0]).toBeLessThan(body.size[0]);
-    expect(mat.size[1]).toBeLessThan(body.size[1]);
-    expect(art.size[0]).toBeLessThan(mat.size[0]);
-    expect(art.size[1]).toBeLessThan(mat.size[1]);
-    expect((body.size[0] - mat.size[0]) / 2).toBeLessThan((mat.size[0] - art.size[0]) / 2);
+  it('has a top, a bottom and one shelf, two sides and two dividers in each row', () => {
+    expect(flat()).toHaveLength(3);
+    expect(upright()).toHaveLength(2 + 2 * 2);
   });
 
-  it('puts the accent line across the art, narrower than it', () => {
-    const { art, line } = frameBoxes(FRAME);
-    expect(line.size[2]).toBeLessThan(0.05);
-    expect(line.size[0]).toBeLessThan(art.size[0]);
+  it('makes six equal openings: three equal columns and two equal rows', () => {
+    const lowRow = upright().filter((b) => b.position[1] - b.size[1] / 2 < 4.5);
+    const across = gaps(lowRow, 0);
+    expect(across).toHaveLength(3);
+    for (const gap of across) expect(gap).toBeCloseTo(across[0] ?? 0);
+    const up = gaps(flat(), 1);
+    expect(up).toHaveLength(2);
+    expect(up[1]).toBeCloseTo(up[0] ?? 0);
+  });
+
+  it('never overlaps two boards, so no faces fight', () => {
+    const boards = rack().boards;
+    for (const [i, a] of boards.entries())
+      for (const b of boards.slice(i + 1)) {
+        const overlaps = ([0, 1, 2] as const).every(
+          (axis) => Math.abs(a.position[axis] - b.position[axis]) < (a.size[axis] + b.size[axis]) / 2 - 1e-9,
+        );
+        expect(overlaps).toBe(false);
+      }
   });
 });
