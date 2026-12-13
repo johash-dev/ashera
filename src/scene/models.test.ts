@@ -229,29 +229,39 @@ describe('the PS5 model: its signature traits (the original disc edition, docs/l
     expect(max(covers.map((p) => p.x))).toBeCloseTo(2.05, 1);
   });
 
-  it('has a black core between the covers', async () => {
-    const all = points((await parseModels(files)).ps5);
-    const core = all.filter((p) => black(p.rgb));
-    expect(core.length).toBeGreaterThan(1000);
-    expect(max(core.map((p) => Math.abs(p.x)))).toBeLessThan(2.05);
+  it('is pinched between the flared top and bottom: about 80 mm across just above the middle', async () => {
+    const covers = points((await parseModels(files)).ps5).filter((p) => light(p.rgb));
+    const widthAt = (y: number) =>
+      2 * max(covers.filter((p) => Math.abs(p.y - y) < 0.3).map((p) => Math.abs(p.x)));
+    expect(widthAt(8.9) * INCH).toBeCloseTo(0.081, 2); // 58 % of the covers' height up
+    expect(widthAt(15.2)).toBeGreaterThan(widthAt(8.9) + 0.6); // the flared top
   });
 
-  it('stands on a small black stand: only black touches the floor, the covers start above it', async () => {
+  it('has a wide black body between the covers, its front showing between their white bands', async () => {
+    const all = points((await parseModels(files)).ps5);
+    const body = all.filter((p) => black(p.rgb) && p.y > 1);
+    expect(body.length).toBeGreaterThan(200);
+    expect(2 * max(body.map((p) => Math.abs(p.x))) * INCH).toBeCloseTo(0.068, 2);
+    const frontBand = all.filter((p) => light(p.rgb) && p.z < -5 && Math.abs(p.y - 2) < 0.3);
+    expect(min(frontBand.map((p) => Math.abs(p.x))) * INCH).toBeLessThan(0.034); // reaches across the body's edge low down
+  });
+
+  it('stands on a low black stand: only black touches the floor, the covers start on top of it', async () => {
     const all = points((await parseModels(files)).ps5);
     for (const p of all.filter((q) => q.y < 0.5)) expect(black(p.rgb)).toBe(true);
-    expect(min(all.filter((p) => light(p.rgb)).map((p) => p.y))).toBeGreaterThan(1);
+    expect(min(all.filter((p) => light(p.rgb)).map((p) => p.y))).toBeGreaterThan(0.6);
   });
 
-  it('glows at its back edge (+z, south), so its front faces north as modelled', async () => {
-    const strip = points((await parseModels(files)).ps5).filter(
-      (p) => p.rgb[2] !== undefined && !light(p.rgb) && !black(p.rgb) && Math.abs(p.x) < 1,
+  it('has its light lines and ports on its front (-z, north), so it faces north as modelled', async () => {
+    const front = points((await parseModels(files)).ps5).filter(
+      (p) => !light(p.rgb) && !black(p.rgb) && Math.abs(p.x) < 1.5,
     );
-    expect(strip.length).toBeGreaterThan(20);
-    for (const p of strip) expect(p.z).toBeGreaterThan(4);
+    expect(front.length).toBeGreaterThan(20);
+    for (const p of front) expect(p.z).toBeLessThan(-4.8);
   });
 
   it('carries a PS mark near the top of one cover', async () => {
-    const mark = points((await parseModels(files)).ps5).filter((p) => glow(p.rgb) && Math.abs(p.x) > 1.9);
+    const mark = points((await parseModels(files)).ps5).filter((p) => glow(p.rgb) && Math.abs(p.x) > 1.8);
     expect(mark.length).toBeGreaterThan(20);
     for (const p of mark) expect(p.y).toBeGreaterThan(11);
   });
