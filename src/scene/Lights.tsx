@@ -3,7 +3,14 @@ import { useEffect, useMemo } from 'react';
 import { CanvasTexture, Color, DoubleSide, Matrix4, Quaternion, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY, LOOK } from './look';
-import { type Light, lightIntensity, dimLevel, type StripLight } from './lightRig';
+import {
+  type Light,
+  lightIntensity,
+  dimLevel,
+  type StripLight,
+  type StripLine,
+  stripLines,
+} from './lightRig';
 
 /** Soft area lights need their lookup tables loaded once. */
 function useAreaLightTables() {
@@ -86,35 +93,46 @@ function GlowCard({
 }
 
 /**
- * A strip: one soft area light facing the way its glow points, and the glowing bar itself, which the stand
- * hides. The bar's colour dims with the light, so a dimmed strip also looks dimmer.
+ * A strip: for each of its lines, one soft area light facing the way its glow points and the glowing bar
+ * itself, which what holds it hides. The bar's colour dims with the light, so a dimmed strip also looks dimmer.
  */
 function StripFor({ light }: { light: StripLight }) {
-  const intensity = lightIntensity(light);
-  // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
-  const x = new Vector3(...light.along);
-  const z = new Vector3(...light.facing).negate();
-  const y = new Vector3().crossVectors(z, x);
-  const aim = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
-  const { halo } = light;
-  const spread = light.spread ?? STRIP_LIGHT_WIDTH;
-  const spill = halo === undefined ? 1 : SPILL_SHARE;
   const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
   return (
-    <group position={[...light.position]} quaternion={aim}>
+    <>
+      {stripLines(light).map((line, i) => (
+        <StripLineFor key={i} line={line} light={light} barColour={barColour} />
+      ))}
+    </>
+  );
+}
+
+function StripLineFor({ line, light, barColour }: { line: StripLine; light: StripLight; barColour: Color }) {
+  // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
+  const x = new Vector3(...line.along);
+  const z = new Vector3(...line.facing).negate();
+  const y = new Vector3().crossVectors(z, x);
+  const aim = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
+  const { halo } = line;
+  const spread = line.spread ?? STRIP_LIGHT_WIDTH;
+  const spill = halo === undefined ? 1 : SPILL_SHARE;
+  return (
+    <group position={[...line.position]} quaternion={aim}>
       <rectAreaLight
-        width={light.length}
+        width={line.length}
         height={spread}
         color={light.colour}
-        intensity={intensity * spill}
+        intensity={lightIntensity(light) * spill}
       />
       {halo !== undefined && (
-        <GlowCard light={light} width={light.length + 2 * halo} height={spread} halo={halo} />
+        <GlowCard light={light} width={line.length + 2 * halo} height={spread} halo={halo} />
       )}
-      <mesh>
-        <boxGeometry args={[light.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
-        <meshBasicMaterial color={barColour} toneMapped={false} />
-      </mesh>
+      {!line.lightOnly && (
+        <mesh>
+          <boxGeometry args={[line.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
+          <meshBasicMaterial color={barColour} toneMapped={false} />
+        </mesh>
+      )}
     </group>
   );
 }

@@ -440,3 +440,45 @@ for (const { id, label, view } of [
     expect(errors).toEqual([]);
   });
 }
+
+// The warm lights: each is in the rig in warm white, and its panel switch changes the picture from a View that shows it.
+for (const { id, label, view } of [
+  { id: 'beam-uplight', label: 'Beam uplight', view: 'entrance' },
+  { id: 'slat-wash', label: 'Slat wash', view: 'entrance' },
+] as const) {
+  test(`the ${label} is in the light rig, warm white and on`, async ({ page }) => {
+    await openView(page, 'overview');
+    const light = await page.evaluate(
+      (lightId) => window.__ASHERA__?.lights.find((l) => l.id === lightId),
+      id,
+    );
+    expect(light).toMatchObject({ kind: 'strip', colour: '#ffb46b', on: true });
+    expect(light?.intensity).toBeGreaterThan(0);
+  });
+
+  test(`the Lights panel switches the ${label}, changing the picture`, async ({ page }) => {
+    const errors = await openView(page, view);
+    const canvas = page.getByTestId('scene-canvas');
+    await page.getByRole('button', { name: 'Lights' }).click();
+    const lightSwitch = page.getByRole('switch', { name: label });
+    await expect(lightSwitch).toBeChecked();
+    // The panel overlaps the picture, so drop focus and hover first: their styling would otherwise differ.
+    const shoot = async () => {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      return canvas.screenshot();
+    };
+    await page.waitForTimeout(500); // let the first frames settle
+    const lit = await shoot();
+    await lightSwitch.uncheck();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(false);
+    expect(
+      await page.evaluate((lightId) => window.__ASHERA__?.lights.find((l) => l.id === lightId)?.on, id),
+    ).toBe(false);
+    await lightSwitch.check();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}

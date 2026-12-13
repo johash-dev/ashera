@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, type Facing, type Item, starterArrangement } from '../editor';
-import { ASHERS_ROOM as room, floorBounds } from '../room';
+import { CATALOG, SLAT_PANEL, type Facing, type Item, starterArrangement } from '../editor';
+import { ASHERS_ROOM as room, floorBounds, wallLength, type WallId } from '../room';
 import { LOOK } from './look';
 import {
   defaultLightRig,
@@ -16,6 +16,10 @@ import {
   windowLamp,
   type StripLight,
   tvBacklight,
+  beamUplight,
+  slatWash,
+  stripLines,
+  type StripLine,
   tvStandGlow,
   updateLight,
 } from './lightRig';
@@ -212,6 +216,81 @@ describe.each([
   });
 });
 
+describe('beamUplight', () => {
+  const light = beamUplight(room);
+  if (!light) throw new Error('the Room has Beams but no Beam uplight');
+  const lines = stripLines(light);
+  const { minX, maxX, minZ, maxZ } = floorBounds(room);
+
+  it('is one light with one line per Beam, warm white, facing up', () => {
+    expect(light).toMatchObject({ id: 'beam-uplight', kind: 'strip', colour: LOOK.warmWhite, on: true });
+    expect(lines).toHaveLength(room.beams.walls.length);
+    for (const line of lines) expect(line.facing).toEqual([0, 1, 0]);
+  });
+
+  it('hides each line inside its Beam, just under the ceiling, within the Room', () => {
+    for (const line of lines) {
+      const [x, y, z] = line.position;
+      expect(y).toBeLessThan(room.ceilingHeight);
+      expect(y).toBeGreaterThan(room.ceilingHeight - room.beams.drop);
+      expect(x).toBeGreaterThan(minX);
+      expect(x).toBeLessThan(maxX);
+      expect(z).toBeGreaterThan(minZ);
+      expect(z).toBeLessThan(maxZ);
+    }
+    const lineOn = (wall: WallId): StripLine => {
+      const line = lines[room.beams.walls.indexOf(wall)];
+      if (!line) throw new Error('no line for the ' + wall + ' Beam');
+      return line;
+    };
+    const [west, east, south] = [lineOn('west'), lineOn('east'), lineOn('south')];
+    expect(west.position[0] - minX).toBeLessThan(room.beams.depth);
+    expect(maxX - east.position[0]).toBeLessThan(room.beams.depth);
+    expect(maxZ - south.position[2]).toBeLessThan(room.beams.depth);
+    expect(west.along[2]).not.toBe(0); // runs north–south along the west wall
+    expect(south.along[0]).not.toBe(0); // runs west–east along the south wall
+  });
+
+  it('runs most of each Beam, following the Room', () => {
+    for (const [i, wall] of room.beams.walls.entries()) {
+      const length = lines[i]?.length ?? 0;
+      expect(length).toBeLessThan(wallLength(room, wall));
+      expect(length).toBeGreaterThan(wallLength(room, wall) * 0.7);
+    }
+    const southLength = (r: typeof room) => {
+      const wide = beamUplight(r);
+      return wide ? (stripLines(wide)[room.beams.walls.indexOf('south')]?.length ?? 0) : 0;
+    };
+    expect(southLength({ ...room, width: room.width + 4 })).toBeGreaterThan(southLength(room));
+  });
+
+  it('is no light at all in a Room without Beams', () => {
+    expect(beamUplight({ ...room, beams: { ...room.beams, walls: [] } })).toBeUndefined();
+  });
+});
+
+describe('slatWash', () => {
+  const light = slatWash(room);
+  const { minX, maxX, minZ } = floorBounds(room);
+
+  it('is warm white, at the ceiling line of the north wall, facing down, hidden in the panel depth', () => {
+    expect(light).toMatchObject({ id: 'slat-wash', kind: 'strip', colour: LOOK.warmWhite, on: true });
+    expect(light.facing).toEqual([0, -1, 0]);
+    expect(light.along).toEqual([1, 0, 0]);
+    expect(light.position[1]).toBeLessThan(room.ceilingHeight);
+    expect(light.position[1]).toBeGreaterThan(room.ceilingHeight - 0.25);
+    expect(light.position[2]).toBeGreaterThan(minZ);
+    expect(light.position[2]).toBeLessThan(minZ + SLAT_PANEL.depth);
+  });
+
+  it('runs the panel between the Beams, and follows the Room width', () => {
+    expect(light.length).toBeLessThan(room.width);
+    expect(light.position[0] - light.length / 2).toBeGreaterThan(minX);
+    expect(light.position[0] + light.length / 2).toBeLessThan(maxX);
+    expect(slatWash({ ...room, width: room.width + 4 }).length).toBeGreaterThan(light.length);
+  });
+});
+
 describe('dimLevel', () => {
   const glow = tvStandGlow(stand);
 
@@ -281,7 +360,10 @@ describe('lightRows and lightRowChange', () => {
       { id: 'pegboard-halo', label: 'Pegboard halo', on: true, level: 1 },
       { id: 'sofa-glow', label: 'Sofa glow', on: true, level: 1 },
       { id: 'window-lamp', label: 'Window lamp', on: true, level: 1 },
+      { id: 'beam-uplight', label: 'Beam uplight', on: true, level: 1 },
+      { id: 'slat-wash', label: 'Slat wash', on: true, level: 1 },
     ]);
+    expect(rows.map((row) => row.id)).not.toContain('rim');
     const dimmed = lightRows(
       rig.map((l) => (l.id === 'tv-stand-glow' ? { ...l, intensity: l.maxIntensity / 2 } : l)),
     );

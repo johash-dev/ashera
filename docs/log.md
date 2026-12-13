@@ -488,3 +488,11 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - `window-lamp`: a new light kind `lamp` (one shadowless point light inside a drum shade that glows softly) in warm white (`LOOK.warmWhite`, 2700 K), and a new Catalog Item, the floor lamp (about 5 ft, typical size, `placeholder`; code-built base and pole), placed on the floor in the window corner just north of the sofa's west end (`lampItems`). The Item rules (inside the Room, no overlap, Door swing) hold for it.
 - Costs: 3 more draw calls (base and pole, shade) and 2 more real-time lights (one area light, one point light).
 - Not done: visual baselines (via the `update-snapshots` workflow); the lamp's look is a plain placeholder, no product chosen; the amber wash fades before the top of the frames on a bright white wall; the other slices' lights.
+
+## [2026-12-13] feature | Lighting preview, slice 5: warm light over the Beams and grazing the Slat panel
+
+- Spec: lighting-preview (slice 5). Two warm white (`LOOK.warmWhite`, `#ffb46b`, 2700 K) lights in the rig, both in the Lights panel with no panel code: `beam-uplight` ("Beam uplight") and `slat-wash` ("Slat wash").
+- `beamUplight(room)` is one light with one line per Beam, placed from `room.config.ts` (the Beams' walls, drop and depth), hidden just inside each Beam's inner face under the ceiling and facing up, so a soft warm band shows on the ceiling beside it. `slatWash(room)` hides a strip at the ceiling line inside the north Slat panel's depth, facing down, so the ribs catch grazing light. Both stop short of the Beams' ends.
+- `StripLight` gained two optional things (other strips unchanged): `segments` (more lines sharing the one switch and dimmer) and `lightOnly` per line (no glowing bar). A first try drew the bars; Cutaway hides the near Walls' Beams but not the bars, which showed as bare orange lines across the overview, so these two draw only their light.
+- Four more real-time lights (three Beams, one wash); busiest View 72 draw calls (top-down). The ceiling band only shows where the ceiling is drawn (not in the overview or top-down Views, where Cutaway or the camera hides it); the slat wash shows in every View that shows the TV wall.
+- Not done: visual baselines (via the `update-snapshots` workflow); intensities are chosen by eye, not measured; the Beam depth is still a placeholder.

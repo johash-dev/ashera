@@ -1,5 +1,5 @@
-import { FLOOR_LAMP, frontDirection, inches, type Item, itemBox, TV_LEG_HEIGHT } from '../editor';
-import { type Fitting, floorBounds, type Room } from '../room';
+import { FLOOR_LAMP, frontDirection, inches, type Item, itemBox, SLAT_PANEL, TV_LEG_HEIGHT } from '../editor';
+import { type Fitting, floorBounds, type Room, wallFrame, wallLength } from '../room';
 import {
   CEILING_LIGHT_INTENSITY,
   LOOK,
@@ -9,6 +9,8 @@ import {
   MONITOR_GLOW_INTENSITY,
   PEGBOARD_HALO_INTENSITY,
   SOFA_GLOW_INTENSITY,
+  SLAT_WASH_INTENSITY,
+  BEAM_UPLIGHT_INTENSITY,
   TV_STAND_GLOW_INTENSITY,
   WINDOW_LAMP_INTENSITY,
 } from './look';
@@ -40,9 +42,9 @@ export interface RimLight extends LightBase {
   readonly kind: 'rim';
 }
 
-/** A line of light, as an LED strip: centred on `position`, running along `along`, its glow facing `facing`. */
-export interface StripLight extends LightBase {
-  readonly kind: 'strip';
+/** One line of an LED strip: centred on `position`, running along `along`, its glow facing `facing`. */
+export interface StripLine {
+  readonly position: Vec3;
   /** Feet, along `along`. */
   readonly length: number;
   /** The way the strip runs (a unit vector, square to `facing`). */
@@ -56,6 +58,22 @@ export interface StripLight extends LightBase {
    * strip's ends, fading out. The glow is as wide across as `spread`. A bare strip casts no such glow.
    */
   readonly halo?: number;
+  /** Draw only its light, no glowing bar: for a line buried in a Beam or the Slat panel, which Cutaway can hide. */
+  readonly lightOnly?: boolean;
+}
+
+/**
+ * A strip light, as an LED strip. Its own line is its first; `segments` are further lines that share its
+ * one switch and dimmer (the Beam uplight has one line per Beam).
+ */
+export interface StripLight extends LightBase, StripLine {
+  readonly kind: 'strip';
+  readonly segments?: readonly StripLine[];
+}
+
+/** Every line a strip light draws: its own, then its segments. */
+export function stripLines(light: StripLight): readonly StripLine[] {
+  return [light, ...(light.segments ?? [])];
 }
 
 /** A small round source inside a lamp shade: a point of light at `position`, with the shade glowing round it. */
@@ -217,6 +235,51 @@ export function sofaGlow(sofa: Item): StripLight {
   };
 }
 
+/**
+ * Each Beam's line sits this far in from the Beam's inner face (ft), so the bar is hidden inside the Beam and
+ * only the glow spilling past it shows; and just under the ceiling. Chosen for the look, not measured.
+ */
+const BEAM_GLOW_SETBACK = inches(0.6);
+const CEILING_GAP = inches(0.4);
+
+/**
+ * The Beam uplight: warm strips hidden along the top of each Beam, facing up, so a soft warm band shows on the
+ * ceiling beside them. One light, one line per Beam, placed from the room's Beams. None in a Room without Beams.
+ */
+export function beamUplight(room: Room): StripLight | undefined {
+  const { walls, depth } = room.beams;
+  const lines = walls.map((wall): StripLine => {
+    const frame = wallFrame(room, wall);
+    const u = wallLength(room, wall) / 2;
+    const w = -(depth - BEAM_GLOW_SETBACK);
+    return {
+      position: [
+        frame.start[0] + frame.along[0] * u + frame.outward[0] * w,
+        room.ceilingHeight - CEILING_GAP,
+        frame.start[1] + frame.along[1] * u + frame.outward[1] * w,
+      ],
+      // Stops short of each end so it never pokes through the corner Beams.
+      length: wallLength(room, wall) - 2 * depth,
+      along: [frame.along[0], 0, frame.along[1]],
+      facing: [0, 1, 0],
+      lightOnly: true,
+    };
+  });
+  const [first, ...segments] = lines;
+  if (!first) return undefined;
+  return {
+    ...first,
+    segments,
+    id: 'beam-uplight',
+    label: 'Beam uplight',
+    kind: 'strip',
+    colour: LOOK.warmWhite,
+    intensity: BEAM_UPLIGHT_INTENSITY,
+    maxIntensity: BEAM_UPLIGHT_INTENSITY,
+    on: true,
+  };
+}
+
 /** A back-glow strip sits this far in front of the wall, inside its holder (the pegboard's board is only 0.058 ft thick; ft): chosen for the look, not measured. */
 const BACK_GLOW_SETBACK = 0.025;
 /** The back-glow's light reaches this far past the holder's edges (ft): chosen for the look, not measured. */
@@ -262,6 +325,28 @@ export function windowLamp(lamp: Item): LampLight {
     colour: LOOK.warmWhite,
     intensity: WINDOW_LAMP_INTENSITY,
     maxIntensity: WINDOW_LAMP_INTENSITY,
+    on: true,
+  };
+}
+
+/**
+ * The Slat wash: a warm strip hidden at the ceiling line inside the north Slat panel's depth, shining down
+ * so the slats' ribs catch grazing light. Runs the panel between the Beams.
+ */
+export function slatWash(room: Room): StripLight {
+  const { minX, maxX, minZ } = floorBounds(room);
+  return {
+    id: 'slat-wash',
+    label: 'Slat wash',
+    kind: 'strip',
+    position: [(minX + maxX) / 2, room.ceilingHeight - CEILING_GAP, minZ + SLAT_PANEL.depth / 4],
+    length: room.width - 2 * room.beams.depth,
+    along: [1, 0, 0],
+    facing: [0, -1, 0],
+    lightOnly: true,
+    colour: LOOK.warmWhite,
+    intensity: SLAT_WASH_INTENSITY,
+    maxIntensity: SLAT_WASH_INTENSITY,
     on: true,
   };
 }
@@ -312,6 +397,7 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const pegboard = items.find((item) => item.type === 'pegboard');
   const sofa = items.find((item) => item.type === 'sofa');
   const lamp = items.find((item) => item.type === 'floor-lamp');
+  const beams = beamUplight(room);
   return [
     ...panels,
     rim,
@@ -321,6 +407,8 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
     ...(pegboard ? [pegboardHalo(pegboard)] : []),
     ...(sofa ? [sofaGlow(sofa)] : []),
     ...(lamp ? [windowLamp(lamp)] : []),
+    ...(beams ? [beams] : []),
+    slatWash(room),
   ];
 }
 
