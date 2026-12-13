@@ -389,3 +389,12 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 ## [2026-12-13] decision | `/open`: see the room, then pick where to continue
 
 - New `/open` skill: opens the app in the desktop app's browser pane (reusing it if it is already running), checks it drew without errors, then asks the owner where to continue: an open PR, the next slice, a draft spec, or something new.
+
+## [2026-12-13] feature | Bouclé sofa slice 1: the sofa in place, in shape
+
+- Owner shared a photo of an armless channelled bouclé seat. Grill: three seats of about 1.9 ft (5.7 ft in all, 3 ft deep) in the old sofa's spot on the south wall from the window corner, facing the TV; one back roll and one seat roll per seat; no arms or legs; black bouclé. Spec `docs/specs/boucle-sofa.md`.
+- New `sofa` Item in the Catalog (placeholder size) and the starter arrangement. Parts (`sofaBoxes`): a flat base set in 1 in, three back rolls 2½ ft high with a fully round top, three seat rolls 1½ ft high with a plump front. One near-black material (`LOOK.sofa`), so one draw call.
+- New pillow shape (`pillowIn`) in the shape merger: rounds up to half the thinnest side in six steps, where boxes stop at a quarter in two. That cap is why PR #46's rolls looked boxy. No other Item uses it.
+- Rug and frames unchanged. The frames stay centred 2¾ ft from the window wall; the sofa's centre is 2.85 ft, about 1 in off.
+- No new Room measurements, so no new "Measured values" rows. The sofa's sizes are estimates from the photo.
+- Not done: a side-by-side with the photo file (the photo is only in the chat, not in `docs/reference/photos/`). The render from the photo's angle is on the Approval card for comparison by eye.

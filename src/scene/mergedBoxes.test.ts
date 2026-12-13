@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { archIn, cylinderIn, type DrawnShape, ellipsoidIn, mergeBoxes } from './mergedBoxes';
+import { archIn, cylinderIn, type DrawnShape, ellipsoidIn, mergeBoxes, pillowIn } from './mergedBoxes';
 
 describe('mergeBoxes', () => {
   it('joins sharp boxes into one geometry, 24 vertices each', () => {
@@ -37,6 +37,23 @@ describe('mergeBoxes', () => {
       .filter((i) => position.getZ(i) > 0.049)
       .map((i) => Math.abs(position.getX(i)));
     expect(Math.max(...frontFaceXs)).toBeGreaterThan(4.9);
+  });
+
+  it('rounds a pillow by up to half its thinnest side, so a slim roll gets a fully round top', () => {
+    const geometry = mergeBoxes([pillowIn({ position: [0, 0, 0], size: [2, 3, 1] }, 5)]);
+    const position = geometry.getAttribute('position');
+    // At the very top (y = 1.5) a half-round over the 1 ft depth leaves no flat run front to back.
+    const topZs = Array.from({ length: position.count }, (_, i) => i)
+      .filter((i) => position.getY(i) > 1.499)
+      .map((i) => Math.abs(position.getZ(i)));
+    expect(Math.max(...topZs)).toBeLessThan(0.01);
+  });
+
+  it('keeps a pillow to its box: the bounds are the box itself', () => {
+    const geometry = mergeBoxes([pillowIn({ position: [3, 1, -2], size: [1.9, 2, 0.8] }, 0.3)]);
+    geometry.computeBoundingBox();
+    expect(geometry.boundingBox?.min.toArray().map((c) => Number(c.toFixed(4)))).toEqual([2.05, 0, -2.4]);
+    expect(geometry.boundingBox?.max.toArray().map((c) => Number(c.toFixed(4)))).toEqual([3.95, 2, -1.6]);
   });
 
   it('keeps each box where it is, so the merged bounds enclose them all', () => {

@@ -13,6 +13,7 @@ export type ItemTypeId =
   | 'keyboard'
   | 'mouse'
   | 'gaming-chair'
+  | 'sofa'
   | 'rug'
   | 'pegboard'
   | 'headphones'
@@ -100,6 +101,12 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
     id: 'gaming-chair',
     name: 'Gaming chair',
     size: [inches(27), inches(50), inches(27)], // typical
+    placeholder: true,
+  },
+  sofa: {
+    id: 'sofa',
+    name: 'Sofa',
+    size: [3 * 1.9, 2.5, 3], // owner's photo: three armless bouclé seats, about 1.9 ft each (docs/specs/boucle-sofa.md)
     placeholder: true,
   },
   rug: {

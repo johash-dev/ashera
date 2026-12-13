@@ -76,7 +76,7 @@ The rest of the Room (grill, 2026-11-22):
 
 - **Computer desk:** Asher's own desk, 4 × 2 ft, with his PC, monitor, keyboard and mouse on it. Against the east wall, long side along the Wall, between the TV stand and the Door swing; Asher sits facing east with the TV on his left.
 - **Desk sizes** are typical until measured: desk top 30 in high, 27″ monitor, mid-size PC tower (placeholders).
-- **Sofa:** none in the Twin for now — removed at the owner's request (2026-12-13).
+- **Sofa** (owner's photo, 2026-12-13): three armless bouclé seats in a row, each about 1.9 ft wide, about 5.7 ft in all and 3 ft deep, on the south wall from the window corner, facing the TV. Each seat is one plump rounded back roll (about 2½ ft high) over one plump seat roll (about 1½ ft high) rounded at the front, on a flat base with no legs. Black bouclé (a bobbly fabric). Sizes estimated, not measured.
 - **Gaming chair** at the desk (typical, about 2½ × 2½ ft) and a **dark rug** (about 5 × 3½ ft) south of the TV stand, centred between its front and a line 3 ft off the south wall.
 - Fixed in place for now, like the TV wall; moving furniture comes later as its own feature.
 - Also wanted, planned later: lamps (lighting).

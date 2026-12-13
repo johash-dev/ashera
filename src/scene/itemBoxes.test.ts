@@ -12,6 +12,7 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
+  sofaBoxes,
   soundbarBoxes,
   standBoxes,
   towerBoxes,
@@ -825,5 +826,64 @@ describe('frameBoxes', () => {
     const { art, line } = frameBoxes(FRAME);
     expect(line.size[2]).toBeLessThan(0.05);
     expect(line.size[0]).toBeLessThan(art.size[0]);
+  });
+});
+
+// The sofa on the south wall (z = 4.5), facing north, west end at x = -5: three seats of 1.9 ft.
+const SOFA: Item = {
+  id: 'sofa',
+  type: 'sofa',
+  position: [-5 + 5.7 / 2, 1.25, 4.5 - 1.5],
+  size: [5.7, 2.5, 3],
+  facing: 'north',
+};
+
+describe('sofaBoxes', () => {
+  const BOX = { position: SOFA.position, size: SOFA.size };
+  const top = (b: Box) => b.position[1] + b.size[1] / 2;
+  const north = (b: Box) => b.position[2] - b.size[2] / 2;
+
+  it('keeps the base and every roll within the Item box', () => {
+    const { base, backs, seats } = sofaBoxes(SOFA);
+    for (const part of [base, ...backs, ...seats]) expect(within(part, BOX)).toBe(true);
+  });
+
+  it('has three seats of equal width side by side, each one back roll and one seat roll', () => {
+    const { backs, seats } = sofaBoxes(SOFA);
+    expect(backs).toHaveLength(3);
+    expect(seats).toHaveLength(3);
+    for (const roll of [...backs, ...seats]) expect(roll.size[0]).toBeCloseTo(1.9);
+    expect(seats.map((roll) => roll.position[0])).toEqual(backs.map((roll) => roll.position[0]));
+    expect((seats[1]?.position[0] ?? 0) - (seats[0]?.position[0] ?? 0)).toBeCloseTo(1.9);
+  });
+
+  it('stands the back rolls 2½ ft tall against the wall, the seat rolls 1½ ft tall in front of them', () => {
+    const { backs, seats } = sofaBoxes(SOFA);
+    for (const back of backs) {
+      expect(top(back)).toBeCloseTo(2.5);
+      expect(back.position[2] + back.size[2] / 2).toBeCloseTo(4.5);
+    }
+    for (const [i, seat] of seats.entries()) {
+      expect(top(seat)).toBeCloseTo(1.5);
+      expect(north(seat)).toBeCloseTo(1.5); // the sofa's front
+      expect(north(seat)).toBeLessThan(north(backs[i] ?? seat));
+    }
+  });
+
+  it('gives the back rolls a fully round top: rounded by half their depth', () => {
+    for (const back of sofaBoxes(SOFA).backs) expect(back.radius).toBeCloseTo(back.size[2] / 2);
+  });
+
+  it('rounds the seat rolls plumply, well past the quarter a box gets', () => {
+    for (const seat of sofaBoxes(SOFA).seats)
+      expect(seat.radius).toBeGreaterThan(Math.min(...seat.size) * 0.25);
+  });
+
+  it('sits the rolls on a flat base on the floor, set in from the front and sides', () => {
+    const { base, seats } = sofaBoxes(SOFA);
+    expect(base.position[1] - base.size[1] / 2).toBeCloseTo(0);
+    expect(base.size[0]).toBeLessThan(5.7);
+    expect(north(base)).toBeGreaterThan(1.5);
+    for (const seat of seats) expect(seat.position[1] - seat.size[1] / 2).toBeCloseTo(top(base));
   });
 });

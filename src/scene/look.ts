@@ -38,6 +38,8 @@ export const LOOK = {
   /** PC tower's dark glass side panel, and the chair's accent stripes (a dim violet, no glow). */
   deviceGlass: '#07080d',
   chairStripe: '#4b3a9a',
+  /** Sofa: near-black bouclé, a shade above the black desk so its rolls read in the dim light. */
+  sofa: '#1d1d21',
   /** Rug: dark, with a faint violet cast, a shade lighter than the floor so its edge reads. */
   rug: '#2a2840',
   /** The rug's darker border and the dim accent line round it. */

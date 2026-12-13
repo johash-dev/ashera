@@ -13,6 +13,7 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
+  sofaBoxes,
   soundbarBoxes,
   standBoxes,
   towerBoxes,
@@ -42,6 +43,7 @@ type ItemMaterials = Record<
   | 'chairBody'
   | 'chairTrim'
   | 'chairStripe'
+  | 'sofa'
   | 'rug'
   | 'rugBorder'
   | 'rugLine'
@@ -258,6 +260,14 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
+function SofaMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
+  const shapes = useMemo(() => {
+    const { base, backs, seats } = sofaBoxes(item);
+    return [base, ...backs, ...seats];
+  }, [item]);
+  return <MergedBoxes boxes={shapes} material={materials.sofa} />;
+}
+
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { base, field, lines } = useMemo(() => rugBoxes(item), [item]);
   const baseBoxes = useMemo(() => [base], [base]);
@@ -292,6 +302,8 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
       return <KeyboardMeshes item={item} materials={materials} />;
     case 'mouse':
       return <MouseMeshes item={item} materials={materials} />;
+    case 'sofa':
+      return <SofaMeshes item={item} materials={materials} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
@@ -338,6 +350,7 @@ export function Items({ items }: { items: readonly Item[] }) {
       }),
       chairBody: new MeshStandardMaterial({ color: LOOK.chairBody, roughness: 0.6 }),
       chairStripe: new MeshStandardMaterial({ color: LOOK.chairStripe, roughness: 0.7 }),
+      sofa: new MeshStandardMaterial({ color: LOOK.sofa, roughness: 1 }),
       rug: new MeshStandardMaterial({ color: LOOK.rug, roughness: 1 }),
       rugBorder: new MeshStandardMaterial({ color: LOOK.rugBorder, roughness: 1 }),
       rugLine: new MeshStandardMaterial({ color: LOOK.rugLine, roughness: 0.9 }),
