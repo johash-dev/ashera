@@ -78,8 +78,7 @@ body,
   color: var(--fg);
 }
 
-.hud-tv-button,
-.hud-sofa-button {
+.hud-tv-button {
   margin-left: 12px;
   border-color: var(--muted);
   pointer-events: auto;

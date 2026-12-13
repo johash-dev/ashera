@@ -13,8 +13,6 @@ import {
   ps5Boxes,
   rugBoxes,
   shelfBoxes,
-  sofaArmSides,
-  sofaBoxes,
   soundbarBoxes,
   standBoxes,
   towerBoxes,
@@ -43,8 +41,6 @@ type ItemMaterials = Record<
   | 'chairBody'
   | 'chairTrim'
   | 'chairStripe'
-  | 'sofaFrame'
-  | 'sofaCushion'
   | 'rug'
   | 'rugBorder'
   | 'rugLine'
@@ -262,21 +258,6 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
-function SofaMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { base, back, arms, cushions, backCushions, feet } = useMemo(
-    () => sofaBoxes(item, sofaArmSides(item.type)),
-    [item],
-  );
-  const frame = useMemo(() => [base, back, ...arms, ...feet], [base, back, arms, feet]);
-  const soft = useMemo(() => [...cushions, ...backCushions], [cushions, backCushions]);
-  return (
-    <>
-      <MergedBoxes boxes={frame} material={materials.sofaFrame} />
-      <MergedBoxes boxes={soft} material={materials.sofaCushion} />
-    </>
-  );
-}
-
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { base, field, lines } = useMemo(() => rugBoxes(item), [item]);
   const baseBoxes = useMemo(() => [base], [base]);
@@ -311,10 +292,6 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
       return <KeyboardMeshes item={item} materials={materials} />;
     case 'mouse':
       return <MouseMeshes item={item} materials={materials} />;
-    case 'sofa-compact':
-    case 'sofa-l-long':
-    case 'sofa-l-short':
-      return <SofaMeshes item={item} materials={materials} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
@@ -360,8 +337,6 @@ export function Items({ items }: { items: readonly Item[] }) {
       }),
       chairBody: new MeshStandardMaterial({ color: LOOK.chairBody, roughness: 0.6 }),
       chairStripe: new MeshStandardMaterial({ color: LOOK.chairStripe, roughness: 0.7 }),
-      sofaFrame: new MeshStandardMaterial({ color: LOOK.sofaFrame, roughness: 0.9 }),
-      sofaCushion: new MeshStandardMaterial({ color: LOOK.sofaCushion, roughness: 0.9 }),
       rug: new MeshStandardMaterial({ color: LOOK.rug, roughness: 1 }),
       rugBorder: new MeshStandardMaterial({ color: LOOK.rugBorder, roughness: 1 }),
       rugLine: new MeshStandardMaterial({ color: LOOK.rugLine, roughness: 0.9 }),

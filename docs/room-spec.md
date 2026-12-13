@@ -75,15 +75,15 @@ The rest of the Room (grill, 2026-11-22):
 
 - **Computer desk:** Asher's own desk, 4 × 2 ft, with his PC, monitor, keyboard and mouse on it. Against the east wall, long side along the Wall, between the TV stand and the Door swing; Asher sits facing east with the TV on his left.
 - **Desk sizes** are typical until measured: desk top 30 in high, 27″ monitor, mid-size PC tower (placeholders).
-- **Sofa:** low back (about 2½ ft, below the window sill), slim arms, dark charcoal fabric. Two options to compare with a switch, like the TV size: a compact 2–3 seater (about 5½ × 3 ft) on the south wall from the window corner, facing the TV; or an L-shaped corner sofa, about 5½ ft along the south wall and 5 ft up the window wall, 3 ft deep, its short leg below the window sill and about 2½ ft short of the TV stand.
-- **Gaming chair** at the desk (typical, about 2½ × 2½ ft) and a **dark rug** (about 5 × 3½ ft) between the sofa and the TV.
+- **Sofa:** none in the Twin for now — removed at the owner's request (2026-12-13).
+- **Gaming chair** at the desk (typical, about 2½ × 2½ ft) and a **dark rug** (about 5 × 3½ ft) south of the TV stand, centred between its front and a line 3 ft off the south wall.
 - Fixed in place for now, like the TV wall; moving furniture comes later as its own feature.
 - Also wanted, planned later: lamps (lighting).
 
 Wall décor (grill, 2026-11-23; all sizes typical until measured):
 
 - **Pegboard:** black, 4 ft wide × 2 ft tall, on the east wall above the desk, centred on it, bottom edge about 4½ ft up (just above the monitor top). Headphones on a hook and a small shelf hang on it.
-- **Picture frames:** three black portrait frames, each 1 ft wide × 1½ ft tall, on the south wall, evenly spaced and centred over the compact sofa, hung about 4 ft up. Same spot with the L-shaped sofa. Plain dark placeholder art for now; real pictures are a later feature.
+- **Picture frames:** three black portrait frames, each 1 ft wide × 1½ ft tall, on the south wall, evenly spaced and centred 2¾ ft east of the window wall, hung about 4 ft up. Plain dark placeholder art for now; real pictures are a later feature.
 - Everything stays below the Beam underside (9 ft) and clear of the open Door leaf, which rests against the east wall's south end.
 
 ## Real colours (grill, 2026-11-25)
@@ -95,7 +95,6 @@ The Twin moves from the all-dark look toward the real room: a light room with bl
 - **TV wall:** the existing black Slat panel, unchanged.
 - **Black:** the computer desk and the TV (full black, no lit edge).
 - **Skirting:** stays dark wood, as in the photos.
-- **Sofa** (custom-made, not yet built): charcoal grey, to match the grey PC wall and black furniture.
 - Ceiling light is brightened so white reads as white; the violet accent stays for small details only.
 
 ## Still to measure

@@ -37,9 +37,6 @@ export const LOOK = {
   /** PC tower's dark glass side panel, and the chair's accent stripes (a dim violet, no glow). */
   deviceGlass: '#07080d',
   chairStripe: '#4b3a9a',
-  /** Sofa: charcoal grey fabric to match the grey wall, the seat cushions a shade lighter so they read against the frame. */
-  sofaFrame: '#3a3d46',
-  sofaCushion: '#464a55',
   /** Rug: dark, with a faint violet cast, a shade lighter than the floor so its edge reads. */
   rug: '#2a2840',
   /** The rug's darker border and the dim accent line round it. */

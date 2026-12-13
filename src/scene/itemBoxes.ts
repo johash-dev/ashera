@@ -1,4 +1,4 @@
-import { type Facing, inches, type ItemTypeId, type Item, itemBox } from '../editor';
+import { type Facing, inches, type Item, itemBox } from '../editor';
 import { type DrawnBox } from './mergedBoxes';
 import { type Box } from './roomBoxes';
 
@@ -612,104 +612,6 @@ export function chairBoxes(item: Item): {
       part(item, side * inches(11.5), seatTop, inches(2), [inches(1.5), inches(7), inches(1.5)]),
       part(item, side * inches(11.5), seatTop + inches(7), inches(3), [inches(2.5), inches(1.2), inches(10)]),
     ]),
-  };
-}
-
-/** Which end of a sofa piece an armrest stands at: -1 is the left end, 1 the right, as seen from the front. */
-export type ArmSide = -1 | 1;
-
-/**
- * Where each sofa piece has its arms. The L-shaped sofa's two sides join at the corner, so each has an
- * arm only at its free end: the long side (facing north) at its east end, the short side (facing east)
- * at its north end.
- */
-export function sofaArmSides(type: ItemTypeId): readonly ArmSide[] {
-  switch (type) {
-    case 'sofa-l-long':
-      return [1];
-    case 'sofa-l-short':
-      return [-1];
-    default:
-      return [-1, 1];
-  }
-}
-
-/** Seats wider than this get another cushion (feet). */
-const CUSHION_WIDTH = 2.2;
-
-/** Height of a sofa's feet, and the side and inset from the corners of each (feet). */
-const SOFA_FOOT = inches(3);
-const SOFA_FOOT_SIZE = inches(2);
-const SOFA_FOOT_INSET = inches(1.5);
-/** Edge round of the soft parts (feet); a thin cushion gets as much as its thinnest side allows. */
-const SOFA_PUFF = inches(2);
-/** How far the back cushions stop short of the top of the back frame. */
-const SOFA_BACK_CUSHION_CLEARANCE = inches(2);
-
-/**
- * A sofa piece: a low base on four feet, a back frame, slim arms at the given ends, seat cushions
- * between them and a back cushion in front of the frame behind each seat cushion.
- */
-export function sofaBoxes(
-  item: Item,
-  armSides: readonly ArmSide[],
-): { base: Box; back: Box; arms: DrawnBox[]; cushions: DrawnBox[]; backCushions: DrawnBox[]; feet: Box[] } {
-  const [width, height, depth] = item.size;
-  const baseHeight = inches(14);
-  const armWidth = inches(5);
-  const armHeight = inches(10);
-  const backDepth = inches(10);
-  const frameDepth = inches(5);
-  const backCushionHeight = height - baseHeight - SOFA_BACK_CUSHION_CLEARANCE;
-  const cushionHeight = inches(5);
-  const cushionGap = inches(0.5);
-  const left = armSides.includes(-1) ? armWidth : 0;
-  const right = armSides.includes(1) ? armWidth : 0;
-  const seatWidth = width - left - right;
-  const seatCentre = (left - right) / 2;
-  const cushionCount = Math.max(1, Math.round(seatWidth / CUSHION_WIDTH));
-  const cushionWidth = (seatWidth - (cushionCount - 1) * cushionGap) / cushionCount;
-  const cushionDepth = depth - backDepth;
-  const cushionLateral = (i: number) =>
-    seatCentre - seatWidth / 2 + cushionWidth / 2 + i * (cushionWidth + cushionGap);
-  return {
-    base: part(item, 0, SOFA_FOOT, 0, [width, baseHeight - SOFA_FOOT, depth]),
-    back: part(item, seatCentre, baseHeight, -depth / 2 + frameDepth / 2, [
-      seatWidth,
-      height - baseHeight,
-      frameDepth,
-    ]),
-    arms: armSides.map((side) => ({
-      ...part(item, side * (width / 2 - armWidth / 2), baseHeight, 0, [armWidth, armHeight, depth]),
-      radius: SOFA_PUFF,
-    })),
-    cushions: Array.from({ length: cushionCount }, (_, i) => ({
-      ...part(item, cushionLateral(i), baseHeight, backDepth / 2, [
-        cushionWidth,
-        cushionHeight,
-        cushionDepth,
-      ]),
-      radius: SOFA_PUFF,
-    })),
-    backCushions: Array.from({ length: cushionCount }, (_, i) => ({
-      ...part(item, cushionLateral(i), baseHeight, -depth / 2 + frameDepth + (backDepth - frameDepth) / 2, [
-        cushionWidth,
-        backCushionHeight,
-        backDepth - frameDepth,
-      ]),
-      radius: SOFA_PUFF,
-    })),
-    feet: [-1, 1].flatMap((sx) =>
-      [-1, 1].map((sz) =>
-        part(
-          item,
-          sx * (width / 2 - SOFA_FOOT_INSET - SOFA_FOOT_SIZE / 2),
-          0,
-          sz * (depth / 2 - SOFA_FOOT_INSET - SOFA_FOOT_SIZE / 2),
-          [SOFA_FOOT_SIZE, SOFA_FOOT, SOFA_FOOT_SIZE],
-        ),
-      ),
-    ),
   };
 }
 

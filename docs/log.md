@@ -365,3 +365,8 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Draw calls in the Overview are 70 (gate: under 100; was 68). Walls and ceiling do not cast, so shadows work in every View.
 - Not done: Wall-to-Wall and Wall-to-ceiling corner darkening (needs vertex colours in the merged Wall boxes); shadows from the ceiling panel light (area lights cannot cast in three.js); no test that the shadow map redraws (checked by eye only). The floor still reads very bright, which limits how visible the shadows are.
 - Noticed, not fixed: untracked `.agents/` and `.claude/skills/threejs-*` still fail Prettier in a local `npm run verify`; each check was run on its own.
+
+## [2026-12-13] feature | Sofa removed
+
+- Owner asked to remove the sofa completely (after rejecting a channel-tufted redesign, PR #46, closed). Both sofas, the Header sofa switch and `?sofa=` are gone.
+- The rug and the picture frames keep their exact spots: the rug still centres on a line 3 ft off the south wall, the frames 2¾ ft east of the window wall.
