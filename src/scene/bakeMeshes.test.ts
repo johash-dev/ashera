@@ -30,8 +30,9 @@ describe('bakeMeshes', () => {
 describe('layOutLightMaps', () => {
   it('gives every corner of every lit mesh a light-map place, and each of two meshes sharing a geometry its own', () => {
     const { root, plain, twin } = scene();
-    const atlas = layOutLightMaps(bakeMeshes(root).lit, 64);
+    const { atlas, copies } = layOutLightMaps(bakeMeshes(root).lit, 64);
     expect(plain.geometry).not.toBe(twin.geometry);
+    expect(copies).toEqual([twin.geometry]);
     for (const mesh of [plain, twin]) {
       expect(mesh.geometry.index).toBeNull();
       expect(mesh.geometry.getAttribute('uv1').count).toBe(mesh.geometry.getAttribute('position').count);

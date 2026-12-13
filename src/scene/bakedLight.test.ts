@@ -10,7 +10,7 @@ const rig = defaultLightRig(room, items);
 
 const record: BakeRecord = {
   inputs: bakeInputs(room, items, rig, ['ceiling-light']),
-  atlas: { size: 16, chartCount: 1, texelFeet: 1 },
+  atlas: { size: 16, padding: 1, chartCount: 1, texelFeet: 1, fingerprint: '0' },
   images: ['a.png'],
   lights: [{ id: 'ceiling-light', image: 0, channel: 0, scale: 2 }],
 };

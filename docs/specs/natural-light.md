@@ -35,13 +35,13 @@ Asher sees the room's lights behave like real light: the ceiling light, LED stri
 - No change to the light rig's lights apart from removing `window-lamp` and the floor-lamp Item from the Catalog: eight lights plus `ceiling-light`.
 - A **light map** set: for each light, an image of how much of its light lands on each lit surface, stored brightness-only and tinted in the app by the light's colour (three lights share one image, one per colour channel, so the app stays within what phones can read at once). Kept small; all images together at most 4 MB.
 - A bake record next to the images: what the bake was made from (Room, Item places, rig placements), so the stale-bake test can compare it with the current app.
-- The room's static surfaces and Items get a second set of texture coordinates for the light maps, made in Blender and shipped with the baked surfaces as a GLB (ADR 0005's loader; no new dependency).
+- The lit surfaces get a second set of texture coordinates for the light maps, laid out in the app (`lightmapAtlas`, one atlas for every lit mesh, deterministic) and sent to Blender with the scene, so the app and the bake use the same layout without shipping geometry. (Changed in slice 1 from "made in Blender and shipped as a GLB": laying it out in the app keeps the Room and Items code-built and needs no geometry file.) A fingerprint of the whole layout goes in the bake record.
 - Glow cards and the painted lamp are removed once their light is baked.
 
 ## Testing seams
 
-- Unit: the bake record matches the current Room, Items and rig (the stale-bake test); each light's weight in the sum follows its on/off and dimmer; every rig light has a light map channel; the baked GLB parses, carries the second texture coordinates and stays within the size budget.
-- e2e: `window.__ASHERA__.lights` lists the eight light ids plus `ceiling-light`; switching each from the panel changes the picture; the ceiling dimmer at 20 % darkens it; draw calls under 100 in every View.
+- Unit: the bake record matches the current Room, Items and rig (the stale-bake test); each light's weight in the sum follows its on/off and dimmer; every rig light has a light map channel; the atlas lays out charts without overlap at one texel size, deterministically, and its fingerprint changes when any shape changes; the light-map images stay within the size budget.
+- e2e: `window.__ASHERA__.bake.stale` is false (the app's layout fingerprint equals the baked one); `window.__ASHERA__.lights` lists the eight light ids plus `ceiling-light`; switching each from the panel changes the picture; the ceiling dimmer at 20 % darkens it; draw calls under 100 in every View.
 - Visual baselines for every View (via the `update-snapshots` workflow).
 
 ## Done when

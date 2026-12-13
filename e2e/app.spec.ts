@@ -490,3 +490,31 @@ test('the baked light matches the scene: the atlas the app lays out is the one B
   await expect.poll(() => page.evaluate(() => window.__ASHERA__?.bake?.stale)).toBe(false);
   expect(await page.evaluate(() => window.__ASHERA__?.bake?.chartCount)).toBeGreaterThan(0);
 });
+
+test('dimming the ceiling light to 20 % darkens its baked light (the panel glow is unchanged)', async ({
+  page,
+}) => {
+  await openView(page, 'overview');
+  const canvas = page.getByTestId('scene-canvas');
+  const brightness = async () => {
+    const png = await canvas.screenshot();
+    return page.evaluate(async (base64) => {
+      const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      if (!context) throw new Error('no 2D canvas');
+      context.drawImage(image, 0, 0);
+      const { data } = context.getImageData(0, 0, image.width, image.height);
+      let sum = 0;
+      for (let i = 0; i < data.length; i += 4)
+        sum += (data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0);
+      return sum;
+    }, png.toString('base64'));
+  };
+  const full = await brightness();
+  await page.evaluate(() => {
+    const ceiling = window.__ASHERA__?.lights.find((light) => light.id === 'ceiling-light');
+    if (ceiling) window.__ASHERA__?.setLight?.('ceiling-light', { intensity: ceiling.maxIntensity * 0.2 });
+  });
+  // Most of the overview is dark background, so the whole picture darkens by a few per cent.
+  await expect.poll(brightness).toBeLessThan(full * 0.97);
+});

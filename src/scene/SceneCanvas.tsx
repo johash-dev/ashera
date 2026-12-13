@@ -1,7 +1,7 @@
 import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
-import { NeutralToneMapping, PerspectiveCamera, Vector3 } from 'three';
+import { NeutralToneMapping, PerspectiveCamera, type Texture, Vector3 } from 'three';
 import { type Item } from '../editor';
 import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
 import { Items } from './Items';
@@ -14,7 +14,6 @@ import { GlowCards, Lights } from './Lights';
 import { LOOK } from './look';
 import { type CameraView } from './views';
 import { LightMaps } from './LightMaps';
-import { type Texture } from 'three';
 
 /** True for orbit-style controls: a target to look at and an update() to apply it. */
 function isOrbit(controls: object | null): controls is { target: Vector3; update: () => void } {

@@ -184,11 +184,15 @@ export function RoomShell({
   const panel = lights.find((light) => light.kind === 'panel');
   const panelColour = panel?.colour ?? LOOK.ceilingLight;
   const panelGlow = panel && lightIntensity(panel) > 0 ? CEILING_LIGHT_GLOW : 0;
-  const lightMaterial = useMemo(
-    () =>
-      new MeshStandardMaterial({ color: panelColour, emissive: panelColour, emissiveIntensity: panelGlow }),
-    [panelColour, panelGlow],
-  );
+  const lightMaterial = useMemo(() => {
+    const material = new MeshStandardMaterial({
+      color: panelColour,
+      emissive: panelColour,
+      emissiveIntensity: panelGlow,
+    });
+    material.userData.noBake = true; // the light itself: lit or not, it must not change the baked layout
+    return material;
+  }, [panelColour, panelGlow]);
   useEffect(() => () => lightMaterial.dispose(), [lightMaterial]);
   const plateMaterials = useMemo(
     () => ({ fitting: materials.fitting, light: lightMaterial }),

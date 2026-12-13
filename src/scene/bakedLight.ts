@@ -20,12 +20,21 @@ export interface BakedLightMap {
   readonly scale: number;
 }
 
+/** The light-map atlas a bake was made for (`lightmapAtlas`). */
+export interface BakeAtlas {
+  readonly size: number;
+  readonly padding: number;
+  readonly chartCount: number;
+  readonly texelFeet: number;
+  readonly fingerprint: string;
+}
+
 /** What a bake was made from and what it wrote. */
 export interface BakeRecord {
   /** The Room, Items and baked lights' places at bake time (`bakeInputs`). */
   readonly inputs: unknown;
   /** The atlas the light was baked into; the app's own layout must match it. */
-  readonly atlas: { readonly size: number; readonly chartCount: number; readonly texelFeet: number };
+  readonly atlas: BakeAtlas;
   /** Light-map image files, under `public/light/`. */
   readonly images: readonly string[];
   readonly lights: readonly BakedLightMap[];

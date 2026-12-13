@@ -53,12 +53,20 @@ function worldCorners(mesh: Mesh): Float32Array {
 
 /**
  * Gives every lit mesh its light-map coordinates (`uv1`) in one shared atlas. Indexed geometry is unshared first
- * (a corner may sit in two charts); a geometry used by two lit meshes is copied, so each has its own place.
+ * (a corner may sit in two charts); a geometry used by two lit meshes is copied, so each has its own place. The
+ * copies are returned: whoever lays out owns them and disposes them (React disposes only its own geometries).
  */
-export function layOutLightMaps(lit: readonly Mesh[], size: number): LightmapAtlas {
+export function layOutLightMaps(
+  lit: readonly Mesh[],
+  size: number,
+): { atlas: LightmapAtlas; copies: BufferGeometry[] } {
   const seen = new Set<BufferGeometry>();
+  const copies: BufferGeometry[] = [];
   for (const mesh of lit) {
-    if (seen.has(mesh.geometry)) mesh.geometry = mesh.geometry.clone();
+    if (seen.has(mesh.geometry)) {
+      mesh.geometry = mesh.geometry.clone();
+      copies.push(mesh.geometry);
+    }
     seen.add(mesh.geometry);
     if (mesh.geometry.index) unshare(mesh.geometry);
   }
@@ -66,10 +74,14 @@ export function layOutLightMaps(lit: readonly Mesh[], size: number): LightmapAtl
   lit.forEach((mesh, i) =>
     mesh.geometry.setAttribute('uv1', new BufferAttribute(atlas.uvs[i] ?? new Float32Array(), 2)),
   );
-  return atlas;
+  return { atlas, copies };
 }
 
-/** Turns an indexed geometry into one where every triangle has its own corners, in place. */
+/**
+ * Turns an indexed geometry into one where every triangle has its own corners, in place, so the mesh and whoever
+ * owns the geometry keep the same object. `dispose()` only frees its GPU buffers; three uploads the new ones on the
+ * next frame.
+ */
 function unshare(geometry: BufferGeometry): void {
   const flat = geometry.toNonIndexed();
   geometry.dispose();

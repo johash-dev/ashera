@@ -1,6 +1,7 @@
 import { type Item } from '../editor';
 import { type WallId } from '../room';
 import { type HiddenSurfaces } from './cutaway';
+import { type BakeAtlas } from './bakedLight';
 import type { Light, LightChange } from './lightRig';
 import type { ViewId } from './views';
 
@@ -8,7 +9,7 @@ import type { ViewId } from './views';
 export interface BakeExport {
   readonly glb: ArrayBuffer;
   readonly inputs: unknown;
-  readonly atlas: { readonly size: number; readonly chartCount: number; readonly texelFeet: number };
+  readonly atlas: BakeAtlas;
   readonly lights: readonly Light[];
 }
 
@@ -38,7 +39,7 @@ export interface SceneTestState {
   /** The light rig as drawn: every light's colour, brightness and on/off. */
   lights: readonly Light[];
   /** The baked light: whether it is out of date with the scene, and the atlas the scene laid out. Null until laid out. */
-  bake: { stale: boolean; chartCount: number; texelFeet: number } | null;
+  bake: { stale: boolean; chartCount: number; fingerprint: string } | null;
   /** Dev only: the scene Blender bakes, as GLB bytes (`npm run bake-light`). */
   exportBake?: () => Promise<BakeExport>;
   /** Changes one light by id, as the future device link will. */

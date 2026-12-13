@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { type BufferGeometry, type Group, type Material, MeshStandardMaterial } from 'three';
+import { useEffect, useMemo } from 'react';
+import { type BufferGeometry, type Material, MeshStandardMaterial } from 'three';
 import { type Item } from '../editor';
 import { boucleTexture } from './boucle';
 import { facingYaw, FEET_PER_METRE, type Models } from './models';
@@ -332,10 +332,8 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
     [materials],
   );
 
-  const root = useRef<Group>(null);
-
   return (
-    <group ref={root}>
+    <group>
       {items.map((item) => (
         <group key={item.id}>
           <ItemMeshes item={item} models={models} materials={materials} />

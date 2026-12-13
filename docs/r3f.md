@@ -1,6 +1,6 @@
 ---
 status: active
-updated: 2026-12-05
+updated: 2026-12-14
 ---
 
 # React Three Fiber rules
@@ -29,10 +29,10 @@ Target: smooth on Asher's PC; the Twin must not stutter while orbiting or draggi
 - The Lights panel (`src/ui/LightsPanel.tsx`) is a list driven by the rig: every light with a `label` gets a row (on/off switch, dimmer). A new light needs no panel code. It changes the rig only through `useLightRig`'s `setLight`, the same path as `window.__ASHERA__.setLight`.
 - Tone curve is Neutral; a code-made light-card environment (drei `Lightformer`, no image file) gives soft reflections at low strength.
 - **Baked light** (ADR 0007) lights the Room; there is no real-time light, shadow map or contact shadow. `npm run bake-light` (`scripts/bake-light.mjs`, dev server running) takes the scene from the app (`window.__ASHERA__.exportBake`), bakes each light in `BAKED_LIGHT_IDS` alone in Blender (`scripts/blender/bake_light.py`, Cycles, direct + bounced light without the surface colour) and writes `public/light/light-map-*.png` and `src/scene/bakeRecord.json`. Each light is stored brightness-only as v = √(light / scale) in one colour channel, three lights per image.
-- `LightMaps` (rendered after the Room and Items) lays out the light-map atlas (`lightmapAtlas.ts`, `bakeMeshes.ts`) over every **lit** mesh: one opaque `MeshStandardMaterial` that does not glow and is not `userData.noBake` (screens). Glowing meshes and screens only block light in the bake; see-through ones, lines and glow cards play no part. Each lit mesh gets its own unshared geometry with light-map coordinates in `uv1`; each lit material's light-map shader is swapped for a sum of the baked maps, each times its light's colour × dimmer weight (`bakedLightWeights`) × `BAKED_LIGHT_EXPOSURE`. Switching or dimming changes only those weights.
+- `LightMaps` (rendered after the Room and Items) lays out the light-map atlas (`lightmapAtlas.ts`, `bakeMeshes.ts`) over every **lit** mesh: one opaque `MeshStandardMaterial` that does not glow and is not `userData.noBake` (screens). Glowing meshes and screens only block light in the bake; see-through ones, lines and glow cards play no part. Each lit mesh gets its own unshared geometry with light-map coordinates in `uv1` (copies `LightMaps` made are disposed by it); the light maps have no mipmaps (charts sit a few texels apart); each lit material's light-map shader is swapped for a sum of the baked maps, each times its light's colour × dimmer weight (`bakedLightWeights`) × `BAKED_LIGHT_EXPOSURE`. Switching or dimming changes only those weights.
 - A lit mesh's geometry must not be rebuilt on re-render (memoise it on the Room or Items): a new geometry has no light-map coordinates. Instanced meshes are not lit; draw repeated parts as merged boxes instead (the Slat panel).
-- The bake is only right for the scene it was made from: the unit test compares `bakeInputs` (Room, Items, baked lights' places) with the record, and `window.__ASHERA__.bake.stale` says whether the app's atlas matches the baked one. Move anything → bake again.
-- Few real-time lights; shadows only where they clearly add to the look, with small shadow maps.
+- The bake is only right for the scene it was made from: the unit test compares `bakeInputs` (Room, Items, baked lights' places) with the record, and `window.__ASHERA__.bake.stale` says whether the app's atlas fingerprint (every corner's place) matches the baked one. Move anything → bake again.
+- No real-time lights for the light rig: light and shadow come from the bake; glow is emissive or painted.
 - Fake glow/accents with emissive materials and baked or environment lighting before reaching for post-processing. Strips and the lamp still paint glow cards until their light is baked (`docs/specs/natural-light.md`).
 
 ## Units and placement

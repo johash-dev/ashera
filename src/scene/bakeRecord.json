@@ -273,8 +273,10 @@
   },
   "atlas": {
     "size": 2048,
+    "padding": 4,
     "chartCount": 5595,
-    "texelFeet": 0.0451206638244912
+    "texelFeet": 0.0451206638244912,
+    "fingerprint": "864fc31e"
   },
   "images": ["light-map-0.png"],
   "lights": [
@@ -282,7 +284,7 @@
       "id": "ceiling-light",
       "image": 0,
       "channel": 0,
-      "scale": 0.9941105246543884
+      "scale": 0.9971569776535034
     }
   ]
 }

@@ -82,9 +82,17 @@ describe('lightmapAtlas', () => {
     expect(atlas.texelFeet).toBeCloseTo(3 / (spans[5] ?? 1), 6);
   });
 
-  it('lays out the same meshes the same way every time', () => {
+  it('lays out the same meshes the same way every time, with the same fingerprint', () => {
     const again = lightmapAtlas([box, ball], size);
     expect(again.uvs).toEqual(atlas.uvs);
     expect(again.texelFeet).toBe(atlas.texelFeet);
+    expect(again.fingerprint).toBe(atlas.fingerprint);
+  });
+
+  it('changes its fingerprint when one shape changes, even with the same number of charts', () => {
+    const longer = corners(new BoxGeometry(2, 1.1, 3));
+    const changed = lightmapAtlas([longer, ball], size);
+    expect(changed.chartCount).toBe(atlas.chartCount);
+    expect(changed.fingerprint).not.toBe(atlas.fingerprint);
   });
 });

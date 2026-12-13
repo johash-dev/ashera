@@ -7,6 +7,9 @@
  * bake export lay out the same meshes the same way.
  */
 
+/** The atlas image is this many texels square. */
+export const LIGHTMAP_SIZE = 2048;
+
 /** Texels of empty space round every chart, so light baked into one never bleeds into its neighbour. */
 export const LIGHTMAP_PADDING = 4;
 
@@ -24,6 +27,8 @@ export interface LightmapAtlas {
   readonly texelFeet: number;
   /** How many charts were packed. */
   readonly chartCount: number;
+  /** A fingerprint of every corner's place (to an eighth of a texel): equal layouts, equal fingerprints. */
+  readonly fingerprint: string;
 }
 
 interface Chart {
@@ -148,6 +153,22 @@ function pack(charts: readonly Chart[], texelFeet: number, size: number): [numbe
   return places;
 }
 
+/** FNV-1a over every mesh's corner count and each corner's place, rounded to an eighth of a texel. */
+function fingerprint(uvs: readonly Float32Array[], size: number): string {
+  let hash = 0x811c9dc5;
+  const mix = (value: number) => {
+    hash ^= value & 0xffff;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+    hash ^= value >>> 16;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  };
+  for (const mesh of uvs) {
+    mix(mesh.length);
+    for (const value of mesh) mix(Math.round(value * size * 8));
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
 /**
  * Lays out the meshes' triangles in one square image `size` texels wide, as finely as fits. Each mesh is given as
  * its triangles' corners in feet (x, y, z per corner, three corners per triangle, no shared corners).
@@ -185,5 +206,11 @@ export function lightmapAtlas(meshes: readonly Float32Array[], size: number): Li
       }
     });
   });
-  return { uvs, charts: chartOf, texelFeet: fits, chartCount: charts.length };
+  return {
+    uvs,
+    charts: chartOf,
+    texelFeet: fits,
+    chartCount: charts.length,
+    fingerprint: fingerprint(uvs, size),
+  };
 }
