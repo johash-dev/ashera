@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { ASHERS_ROOM, clearHeightAtWall, floorBounds, WALLS } from '../room';
 import { starterArrangement } from './arrangement';
 import { clearOfDoorSwing, itemBox, itemsIntersect } from './items';
-import { TV_SIZES } from './tvWall';
 
-describe.each(TV_SIZES)('starterArrangement with the %i″ TV', (tvSize) => {
-  const items = starterArrangement(ASHERS_ROOM, tvSize);
+describe('starterArrangement', () => {
+  const items = starterArrangement(ASHERS_ROOM);
 
   it('has the TV wall, the desk and its setup, and the sofa', () => {
     const types = items.map((i) => i.type);
     for (const type of [
       'tv-stand',
+      'tv-55',
       'desk',
       'monitor',
       'pc-tower',

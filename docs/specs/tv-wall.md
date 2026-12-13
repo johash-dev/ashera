@@ -6,6 +6,8 @@ phase: 2
 
 # TV wall
 
+> Update 2026-12-13: the 55″/65″ switch, the Header button and `?tv=` are gone. There is one TV, the owner's Fuji 55″ (a Blender model, `public/models/tv.glb`). Anything below about 65″ or the switch is history.
+
 ## Goal
 
 Asher sees his planned TV wall in the Twin at real size: the floating TV stand, the TV on it, the PS5, the soundbar and the black Slat panel behind them. He can switch the TV between 55″ and 65″ to compare. First Phase 2 feature: Items exist and are drawn; moving them comes later.

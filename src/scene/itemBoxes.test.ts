@@ -15,7 +15,6 @@ import {
   soundbarBoxes,
   standBoxes,
   towerBoxes,
-  tvBoxes,
 } from './itemBoxes';
 import { type Box } from './roomBoxes';
 
@@ -90,85 +89,6 @@ describe('standBoxes', () => {
       size: [8 - cabinetLength - slab, 1.5 - 2 * slab, 1],
     };
     for (const part of all()) expect(overlaps(part, shelf)).toBe(false);
-  });
-});
-
-describe('tvBoxes', () => {
-  // A 4 ft wide TV, 2.5 ft tall overall on 0.25 ft feet, standing on a floor at y = 2.
-  const TV: Item = { id: 'tv', type: 'tv-55', position: [0, 3.25, -4], size: [4, 2.5, 0.2], facing: 'south' };
-  const BOX = { position: TV.position, size: TV.size };
-
-  it('keeps the panel, housing, screen and status light within the Item box', () => {
-    const { panel, housing, screen, led } = tvBoxes(TV, 0.25);
-    for (const part of [panel, housing, screen, led]) expect(within(part, BOX)).toBe(true);
-  });
-
-  it('keeps the slanted legs within the Item box, along the width', () => {
-    const { legs } = tvBoxes(TV, 0.25);
-    for (const leg of legs) {
-      const reach =
-        (leg.size[1] / 2) * Math.sin(Math.abs(leg.angleRad)) + (leg.size[0] / 2) * Math.cos(leg.angleRad);
-      expect(Math.abs(leg.position[0]) + reach).toBeLessThanOrEqual(2 + 1e-9);
-    }
-  });
-
-  it('puts the panel above the feet, the full width of the Item, thinner than the Item', () => {
-    const { panel } = tvBoxes(TV, 0.25);
-    expect(panel.size[0]).toBe(4);
-    expect(panel.size[1]).toBeCloseTo(2.25);
-    expect(panel.size[2]).toBeLessThan(0.1);
-    expect(panel.position[1] - panel.size[1] / 2).toBeCloseTo(2.25);
-    expect(panel.position[1] + panel.size[1] / 2).toBeCloseTo(4.5);
-  });
-
-  it('puts a housing behind the panel (north), narrower and shorter than it, so the back bulges', () => {
-    const { panel, housing } = tvBoxes(TV, 0.25);
-    expect(housing.position[2]).toBeLessThan(panel.position[2]);
-    expect(housing.size[0]).toBeLessThan(panel.size[0]);
-    expect(housing.size[1]).toBeLessThan(panel.size[1]);
-    expect(housing.position[2] - housing.size[2] / 2).toBeCloseTo(-4.1); // back of the Item
-  });
-
-  it('stands on two thin legs that slant outward from under the panel down to the floor, mirrored', () => {
-    const { legs } = tvBoxes(TV, 0.25);
-    const [left, right] = legs;
-    if (!left || !right) throw new Error('expected two legs');
-    expect(left.position[0]).toBeCloseTo(-right.position[0]);
-    expect(left.angleRad).toBeCloseTo(-right.angleRad);
-    expect(left.position[1]).toBeCloseTo(2.125); // halfway between the floor (2) and the panel (2.25)
-    for (const leg of legs) {
-      // The leg spans the full drop from the panel to the floor along its slant.
-      expect(leg.size[1] * Math.cos(leg.angleRad)).toBeCloseTo(0.25);
-      expect(leg.size[0]).toBeLessThan(0.1); // thin
-    }
-    // The bottom end sits further out than the top: rotating a vertical bar by +angle tilts its top to -x.
-    const bottomX = (leg: (typeof legs)[number]) =>
-      leg.position[0] + (leg.size[1] / 2) * Math.sin(leg.angleRad);
-    expect(bottomX(left)).toBeLessThan(left.position[0]);
-    expect(bottomX(right)).toBeGreaterThan(right.position[0]);
-  });
-
-  it('keeps the legs within the TV width', () => {
-    const { legs } = tvBoxes(TV, 0.25);
-    for (const leg of legs) expect(Math.abs(leg.position[0]) + leg.size[1]).toBeLessThan(2);
-  });
-
-  it('puts the screen on the panel front, inside its edge, flush with the Item’s front', () => {
-    const { panel, screen } = tvBoxes(TV, 0.25);
-    expect(screen.size[0]).toBeLessThan(panel.size[0]);
-    expect(screen.size[1]).toBeLessThan(panel.size[1]);
-    expect(screen.position[1]).toBeCloseTo(panel.position[1]);
-    expect(screen.position[2] + screen.size[2] / 2).toBeCloseTo(-3.9); // front face (south)
-    expect(screen.position[2] - screen.size[2] / 2).toBeCloseTo(panel.position[2] + panel.size[2] / 2);
-  });
-
-  it('puts a small status light in the bottom edge, centred, below the screen', () => {
-    const { screen, led } = tvBoxes(TV, 0.25);
-    expect(led.position[0]).toBeCloseTo(0);
-    expect(led.position[1] + led.size[1] / 2).toBeLessThanOrEqual(
-      screen.position[1] - screen.size[1] / 2 + 1e-9,
-    );
-    expect(led.size[0]).toBeLessThan(0.1);
   });
 });
 

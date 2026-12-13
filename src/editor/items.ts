@@ -1,5 +1,5 @@
 import { doorSwing, type Room, type WallId } from '../room';
-import { type ItemTypeId, type Size } from './catalog';
+import { type ItemTypeId, type Size, TV_FEET } from './catalog';
 
 /** The compass direction an Item's front points. */
 export type Facing = WallId;
@@ -46,13 +46,39 @@ function footprintWithin(inner: ItemBox, outer: ItemBox): boolean {
 const holdsItems = (holder: Item, other: Item) =>
   holder.type === 'tv-stand' && footprintWithin(itemBox(other), itemBox(holder));
 
+/** Unit vector (west–east, north–south) of the way an Item's front points. */
+const FRONT: Record<Facing, readonly [number, number]> = {
+  north: [0, -1],
+  south: [0, 1],
+  east: [1, 0],
+  west: [-1, 0],
+};
+
+/**
+ * The TV: its feet stand near its ends and reach past its screen, so an Item between them, wholly in front of
+ * the screen, is clear of it.
+ */
+function standsBetweenFeet(tv: Item, other: Item): boolean {
+  if (tv.type !== 'tv-55') return false;
+  const [fx, fz] = FRONT[tv.facing];
+  const box = itemBox(other);
+  const dx = box.position[0] - tv.position[0];
+  const dz = box.position[2] - tv.position[2];
+  const across = Math.abs(dx * fz - dz * fx) + (fx === 0 ? box.size[0] : box.size[2]) / 2;
+  const backEdge = dx * fx + dz * fz - (fx === 0 ? box.size[2] : box.size[0]) / 2;
+  const screen = tv.size[2] / 2 - TV_FEET.reach;
+  return across <= tv.size[0] / 2 - TV_FEET.inset + TOUCH_TOLERANCE && backEdge >= screen - TOUCH_TOLERANCE;
+}
+
 /**
  * True when two Items' boxes overlap; boxes that only touch (one resting on another) do not, a rug
- * (a floor covering) overlaps nothing, and an Item within the TV stand's footprint rests on or in it.
+ * (a floor covering) overlaps nothing, an Item within the TV stand's footprint rests on or in it, and an
+ * Item between the TV's feet, in front of its screen, is clear of the TV.
  */
 export function itemsIntersect(a: Item, b: Item): boolean {
   if (isFloorCovering(a) || isFloorCovering(b)) return false;
   if (holdsItems(a, b) || holdsItems(b, a)) return false;
+  if (standsBetweenFeet(a, b) || standsBetweenFeet(b, a)) return false;
   const boxA = itemBox(a);
   const boxB = itemBox(b);
   return AXES.every((axis) => {

@@ -2,15 +2,10 @@ import { floorBounds, type Room } from '../room';
 import { CATALOG, inches, SLAT_PANEL, TV_STAND } from './catalog';
 import { type Item, type ItemBox } from './items';
 
-/** The TV sizes Asher compares. */
-export type TvSize = 55 | 65;
-export const TV_SIZES: readonly TvSize[] = [55, 65];
-const DEFAULT_TV_SIZE: TvSize = 55;
-
 /** The floating stand hangs this far above the floor (owner's sketch). */
 const STAND_UNDERSIDE = 0.5;
-/** The TV's back sits this far in front of the stand's back, leaving the front free for the soundbar. */
-const TV_SET_BACK = 0.25;
+/** The TV's feet start this far in front of the stand's back, leaving the front free for the soundbar. */
+const TV_SET_BACK = 0.1;
 /** The TV's west side sits this far in from the stand's west end, clear of the gaming chair. */
 const TV_IN_FROM_WEST = inches(3);
 
@@ -35,15 +30,14 @@ export function standShelf(stand: Item): ItemBox {
 }
 
 /** The fixed Items of the TV wall, all facing south, placed from the Room and the Catalog. */
-export function tvWallItems(room: Room, tvSize: TvSize): Item[] {
+export function tvWallItems(room: Room): Item[] {
   const { minX, maxX } = floorBounds(room);
   const panelFace = slatPanelFace(room);
   const centreX = (minX + maxX) / 2;
 
   const standSize = CATALOG['tv-stand'].size;
   const cabinetTop = STAND_UNDERSIDE + standSize[1] - TV_STAND.cabinetDrop;
-  const tvType = tvSize === 55 ? 'tv-55' : 'tv-65';
-  const tv = CATALOG[tvType].size;
+  const tv = CATALOG['tv-55'].size;
   const ps5 = CATALOG.ps5.size;
   const bar = CATALOG.soundbar.size;
   const standFront = tvStandFront(room);
@@ -61,7 +55,7 @@ export function tvWallItems(room: Room, tvSize: TvSize): Item[] {
     stand,
     {
       id: 'tv',
-      type: tvType,
+      type: 'tv-55',
       position: [tvCentreX, cabinetTop + tv[1] / 2, panelFace + TV_SET_BACK + tv[2] / 2],
       size: tv,
       facing: 'south',
@@ -81,10 +75,4 @@ export function tvWallItems(room: Room, tvSize: TvSize): Item[] {
       facing: 'south',
     },
   ];
-}
-
-/** The TV size asked for by `?tv=55|65`; 55 when missing or unknown. */
-export function tvSizeFromSearch(search: string): TvSize {
-  const requested = Number(new URLSearchParams(search).get('tv'));
-  return TV_SIZES.find((size) => size === requested) ?? DEFAULT_TV_SIZE;
 }

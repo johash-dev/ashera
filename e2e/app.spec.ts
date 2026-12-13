@@ -82,7 +82,6 @@ test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV 
   // In the open shelf: between the cabinet (5.8 ft from the west end) and the 1 in end panel, on the bottom slab.
   expect(ps5?.position[0]).toBeCloseTo((-4 + 5.8 + 4 - 1 / 12) / 2);
   expect((ps5?.position[1] ?? 0) - (ps5?.size[1] ?? 0) / 2).toBeCloseTo(0.5 + 1 / 12);
-  expect(await page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(55);
 });
 
 test('the desk stands against the east wall, facing west, between the TV stand and the Door', async ({
@@ -150,33 +149,6 @@ test('three frames hang on the south wall', async ({ page }) => {
   expect(frames?.[1]?.position[1]).toBeCloseTo(4.75);
   expect(frames?.[1]?.position[2]).toBeCloseTo(4.5 - 1 / 24);
   expect(frames?.[0]?.facing).toBe('north');
-});
-
-const tvWidth = (page: Page) =>
-  page.evaluate(
-    () => window.__ASHERA__?.items.find((item) => item.type === 'tv-55' || item.type === 'tv-65')?.size[0],
-  );
-
-test('the Header TV button switches the TV between 55″ and 65″', async ({ page }) => {
-  const errors = await openView(page, 'overview');
-  const button = page.getByTestId('tv-size');
-  await expect(button).toHaveText('TV 55″');
-  await button.click();
-  await expect(button).toHaveText('TV 65″');
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(65);
-  expect(await tvWidth(page)).toBeCloseTo(57 / 12);
-  await button.click();
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(55);
-  expect(await tvWidth(page)).toBeCloseTo(48.4 / 12);
-  expect(errors).toEqual([]);
-});
-
-test('?tv=65 loads the 65″ TV', async ({ page }) => {
-  await page.goto('/?view=overview&tv=65');
-  await page.waitForFunction(() => window.__ASHERA__?.ready === true);
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(65);
-  await expect(page.getByTestId('tv-size')).toHaveText('TV 65″');
-  expect(await tvWidth(page)).toBeCloseTo(57 / 12);
 });
 
 const VIEWS = [
@@ -270,13 +242,6 @@ for (const view of ['overview', 'top', 'entrance', 'window', 'left', 'right']) {
     await expect(page).toHaveScreenshot(`${view}.png`);
   });
 }
-
-test('overview with the 65″ TV matches baseline @visual', async ({ page }) => {
-  await page.goto('/?view=overview&tv=65');
-  await page.waitForFunction(() => window.__ASHERA__?.ready === true);
-  await page.waitForTimeout(500); // let the first frames settle
-  await expect(page).toHaveScreenshot('overview-tv65.png');
-});
 
 test('switching the ceiling light off and on changes the picture', async ({ page }) => {
   const errors = await openView(page, 'overview');

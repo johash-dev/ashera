@@ -2,7 +2,7 @@ import { OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useState } from 'react';
 import { NeutralToneMapping, PCFSoftShadowMap, PerspectiveCamera, Vector3 } from 'three';
-import { type Item, type TvSize } from '../editor';
+import { type Item } from '../editor';
 import { DOOR_OPEN_ANGLE_DEG, type Room, wallPieces } from '../room';
 import { ContactShadows } from './ContactShadows';
 import { Items } from './Items';
@@ -79,13 +79,11 @@ function ShadowRefresh({ items, rig }: { items: readonly Item[]; rig: readonly L
 export function SceneCanvas({
   room,
   items,
-  tvSize,
   models,
   view,
 }: {
   room: Room;
   items: readonly Item[];
-  tvSize: TvSize;
   models: Models;
   view: CameraView;
 }) {
@@ -105,7 +103,6 @@ export function SceneCanvas({
       beams: room.beams.walls,
       door: { openAngleDeg: DOOR_OPEN_ANGLE_DEG },
       items: [],
-      tvSize: null,
       fittings: 0,
       drawCalls: 0,
       hidden: null,
@@ -129,7 +126,7 @@ export function SceneCanvas({
       ),
     [rig],
   );
-  useEffect(() => reportItems(items, tvSize), [room, items, tvSize]);
+  useEffect(() => reportItems(items), [room, items]);
   useEffect(() => reportView(view.id), [view]);
 
   return (

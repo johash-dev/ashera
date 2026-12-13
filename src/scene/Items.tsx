@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
-import { type Item, TV_LEG_HEIGHT } from '../editor';
+import { type Item } from '../editor';
 import { boucleTexture } from './boucle';
 import { facingYaw, FEET_PER_METRE, type Models } from './models';
 import {
@@ -18,7 +18,6 @@ import {
   soundbarBoxes,
   standBoxes,
   towerBoxes,
-  tvBoxes,
 } from './itemBoxes';
 import { ACCENT_GLOW, LOOK, TV_EDGE_GLOW } from './look';
 import { MergedBoxes } from './MergedBoxesMesh';
@@ -29,7 +28,7 @@ type ItemMaterials = Record<
   | 'standBody'
   | 'standFront'
   | 'standSleeve'
-  | 'tvPanel'
+  | 'tv'
   | 'tvScreen'
   | 'ps5Side'
   | 'ps5Core'
@@ -65,27 +64,6 @@ function StandMeshes({ item, materials }: { item: Item; materials: ItemMaterials
       <MergedBoxes boxes={carcass} material={materials.standBody} />
       <MergedBoxes boxes={fronts} material={materials.standFront} />
       <MergedBoxes boxes={sleeve} material={materials.standSleeve} />
-    </>
-  );
-}
-
-function TvMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { panel, housing, screen, led, legs } = useMemo(() => tvBoxes(item, TV_LEG_HEIGHT), [item]);
-  const panelBoxes = useMemo(() => [panel], [panel]);
-  const housingBoxes = useMemo(() => [housing], [housing]);
-  const screenBoxes = useMemo(() => [screen], [screen]);
-  const ledBoxes = useMemo(() => [led], [led]);
-  return (
-    <>
-      <MergedBoxes boxes={panelBoxes} material={materials.tvPanel} />
-      <MergedBoxes boxes={housingBoxes} material={materials.deviceBody} />
-      <MergedBoxes boxes={screenBoxes} material={materials.tvScreen} />
-      <MergedBoxes boxes={ledBoxes} material={materials.accentGlow} />
-      {legs.map((leg, i) => (
-        <mesh key={i} position={[...leg.position]} rotation-z={leg.angleRad} material={materials.tvPanel}>
-          <boxGeometry args={[...leg.size]} />
-        </mesh>
-      ))}
     </>
   );
 }
@@ -275,6 +253,20 @@ function SofaMeshes({ item, models, materials }: { item: Item; models: Models; m
   );
 }
 
+/** The TV: the Blender model (metres, standing on the floor, screen facing north) placed in the Item's box. */
+function TvMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
+  const [x, y, z] = item.position;
+  return (
+    <mesh
+      geometry={models.tv}
+      material={materials.tv}
+      position={[x, y - item.size[1] / 2, z]}
+      rotation-y={facingYaw(item.facing)}
+      scale={FEET_PER_METRE}
+    />
+  );
+}
+
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { base, field, lines } = useMemo(() => rugBoxes(item), [item]);
   const baseBoxes = useMemo(() => [base], [base]);
@@ -293,8 +285,7 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
     case 'tv-stand':
       return <StandMeshes item={item} materials={materials} />;
     case 'tv-55':
-    case 'tv-65':
-      return <TvMeshes item={item} materials={materials} />;
+      return <TvMeshes item={item} models={models} materials={materials} />;
     case 'ps5':
       return <Ps5Meshes item={item} materials={materials} />;
     case 'soundbar':
@@ -333,11 +324,11 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
       standBody: new MeshStandardMaterial({ color: LOOK.standBody, roughness: 0.5 }),
       standFront: new MeshStandardMaterial({ color: LOOK.standFront, roughness: 0.4 }),
       standSleeve: new MeshStandardMaterial({ color: LOOK.standSleeve, roughness: 0.5 }),
-      tvPanel: new MeshStandardMaterial({
+      tv: new MeshStandardMaterial({
         color: LOOK.tvEdge,
         emissive: LOOK.tvEdge,
         emissiveIntensity: TV_EDGE_GLOW,
-        roughness: 0.4,
+        roughness: 0.3,
       }),
       tvScreen: new MeshStandardMaterial({ color: LOOK.tvScreen, roughness: 0.15 }),
       ps5Side: new MeshStandardMaterial({ color: LOOK.ps5Side, roughness: 0.35 }),

@@ -4,7 +4,6 @@ export type Size = readonly [number, number, number];
 export type ItemTypeId =
   | 'tv-stand'
   | 'tv-55'
-  | 'tv-65'
   | 'ps5'
   | 'soundbar'
   | 'desk'
@@ -32,8 +31,14 @@ export interface ItemType {
 /** Inches to feet, for sizes quoted in inches. */
 export const inches = (n: number) => n / 12;
 
-/** How tall a TV's legs are, under the panel. */
-export const TV_LEG_HEIGHT = inches(3);
+/** How tall the TV's feet are, under the panel. */
+export const TV_LEG_HEIGHT = inches(2.5);
+
+/**
+ * The TV's feet (scripts/blender/tv.py): they stand within `inset` of each end and reach `reach` in front of
+ * the screen, so the space between them, in front of the screen, is clear (the soundbar stands there).
+ */
+export const TV_FEET = { inset: inches(5), reach: inches(4.5) };
 
 /** Every Item type, by id. Item sizes live only here (docs/specs/tv-wall.md). */
 export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
@@ -45,15 +50,9 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   },
   'tv-55': {
     id: 'tv-55',
-    name: '55″ TV',
-    size: [inches(48.4), inches(27.9) + TV_LEG_HEIGHT, inches(2)], // typical 55″ panel
-    placeholder: true,
-  },
-  'tv-65': {
-    id: 'tv-65',
-    name: '65″ TV',
-    size: [inches(57), inches(32.7) + TV_LEG_HEIGHT, inches(2)], // typical 65″ panel
-    placeholder: true,
+    name: 'Fuji 55″ 4K UHD Google Smart TV',
+    size: [inches(48.4), inches(28.2) + TV_LEG_HEIGHT, inches(9.6)], // measured from the product photo; the feet set the depth
+    placeholder: false,
   },
   ps5: {
     id: 'ps5',
