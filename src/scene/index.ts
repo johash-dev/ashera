@@ -4,3 +4,4 @@ export { useModels } from './useModels';
 export { cameraViews, isViewId, VIEW_ORDER, viewFromSearch } from './views';
 export { lightRowChange, lightRows } from './lightRig';
 export { useLightRig } from './useLightRig';
+export { useLightMaps } from './useLightMaps';

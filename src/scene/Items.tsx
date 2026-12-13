@@ -20,7 +20,6 @@ import {
 } from './itemBoxes';
 import { ACCENT_GLOW, LOOK, TV_EDGE_GLOW } from './look';
 import { MergedBoxes } from './MergedBoxesMesh';
-import { useShadowFlags } from './useShadowFlags';
 import { archIn, cylinderIn, ellipsoidIn } from './mergedBoxes';
 
 type ItemMaterials = Record<
@@ -271,6 +270,13 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
   }
 }
 
+/** A screen's glass: it blocks baked light but none lands on it, as nothing lights a screen from the front. */
+function screenMaterial(colour: string, roughness: number): MeshStandardMaterial {
+  const material = new MeshStandardMaterial({ color: colour, roughness });
+  material.userData.noBake = true;
+  return material;
+}
+
 /** The Items of the starter arrangement, drawn where the editor placed them. */
 export function Items({ items, models }: { items: readonly Item[]; models: Models }) {
   const materials = useMemo<ItemMaterials>(
@@ -284,7 +290,7 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
         emissiveIntensity: TV_EDGE_GLOW,
         roughness: 0.3,
       }),
-      tvScreen: new MeshStandardMaterial({ color: LOOK.tvScreen, roughness: 0.15 }),
+      tvScreen: screenMaterial(LOOK.tvScreen, 0.15),
       ps5: new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), // the colours are in the model
       soundbarBody: new MeshStandardMaterial({ color: LOOK.soundbarBody, roughness: 0.5 }),
       soundbarGrille: new MeshStandardMaterial({ color: LOOK.soundbarGrille, roughness: 0.8 }),
@@ -292,7 +298,7 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
       deskLeg: new MeshStandardMaterial({ color: LOOK.deskLeg, roughness: 0.5 }),
       deviceBody: new MeshStandardMaterial({ color: LOOK.deviceBody, roughness: 0.5 }),
       deviceTrim: new MeshStandardMaterial({ color: LOOK.deviceTrim, roughness: 0.6 }),
-      deviceGlass: new MeshStandardMaterial({ color: LOOK.deviceGlass, roughness: 0.1 }),
+      deviceGlass: screenMaterial(LOOK.deviceGlass, 0.1),
       accentGlow: new MeshStandardMaterial({
         color: LOOK.accent,
         emissive: LOOK.accent,
@@ -327,7 +333,6 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
   );
 
   const root = useRef<Group>(null);
-  useShadowFlags(root, { cast: true, receive: true }, items);
 
   return (
     <group ref={root}>

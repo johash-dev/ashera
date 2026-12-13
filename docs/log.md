@@ -514,3 +514,16 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Merged as #59 after the owner's "looks good" on before/after screenshots of every View and the Lights panel. Spec `lighting-preview` set to done.
 - Process notes: slices 2–5 were built by four Sonnet sub agents in separate worktrees at once. Two lessons: a pre-commit run inside a linked worktree (or after `git commit -a`) leaks git's own environment into `.claude/hooks/hooks.test.mjs`, which then fails and can flip `core.bare` in the shared config — commit from the main checkout with `git add` + `git commit`; and parallel agents cannot run e2e locally because Playwright reuses whatever server is on port 5173.
 - Still open: brightness tuned by eye; no real phone tried; the lamp shade reads as a ring from the top-down View.
+
+## [2026-12-14] decision | Natural light: baked in Blender, lamp dropped, furniture fixed
+
+- Owner found the lighting preview unnatural (painted glows, nothing catches the light, lamp standing alone in front of the window). Agreed: tune the look and bake the light in Blender, one light map per light so all eight lights plus the ceiling keep their own switch and dimmer ([ADR 0007](adr/0007-baked-light.md)).
+- Floor lamp removed. Furniture stays in the real arrangement; moving furniture (roadmap 4) on hold. Look goal now real-looking light, stylized objects. Night only.
+
+## [2026-12-14] feature | Natural light, slice 1: the ceiling light baked in Blender
+
+- Spec: natural-light (slice 1, tracer bullet), ADR 0007. `npm run bake-light` exports the scene from the app, bakes the ceiling light in Blender (Cycles, direct and bounced light) into one 2048² light-map atlas and writes `public/light/light-map-0.png` (1.8 MB) and `src/scene/bakeRecord.json`. The app lays out the same atlas (`lightmapAtlas`, 5,595 charts, about ½ in per texel) and adds each baked light's map by its dimmer, so the ceiling dimmer and switch still work. Bake takes about 2½ min on this PC.
+- Removed what the bake replaces: the key light and its shadow map, the ambient fill, the rim light, the ceiling panel's area light, contact shadows and the floor's painted shading. The Slat panel is drawn as merged boxes (instanced meshes cannot hold baked light); screens are left out of the bake.
+- Fix on the way: the Door handle's geometry was rebuilt on every light change, which dropped its baked light; it is now built once per Room.
+- Checks: a unit test fails when the Room, an Item or a baked light moves without baking again (tried by moving the lamp an inch); one checks the images stay within 4 MB; an e2e test checks the app's atlas matches the baked one.
+- Not done: faint lines where two wall pieces meet, a little grain on the walls; the strips and lamp still paint their glow (slices 2–3); brightness (`BAKED_LIGHT_EXPOSURE` 1.8) chosen by eye.

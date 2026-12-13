@@ -30,6 +30,8 @@ Vocabulary only — one line per term. Use these words in code, docs and convers
 | **Placeholder**         | A measurement that is an estimate until really measured (`placeholder: true`).                                                                                    |
 | **Strip**               | A line of light (an LED strip) in the light rig: a length and the way its glow faces; hidden, so only its glow shows.                                             |
 | **Lamp**                | A light in the light rig with a shade that glows from inside; like a strip, its light is painted as glow cards (a pool on the floor, a wash on the nearest Wall). |
+| **Baked light**         | Light rendered once in Blender and stored as one light map (an image of where that light lands) per light; the app adds them up by each light's dimmer.           |
+| **Light map**           | One image of the baked light: per lit surface, how much of a light lands there, one light per colour channel.                                                     |
 | **Lights panel**        | The overlay panel (Lights button) listing the rig's named lights, each with an on/off switch and a 0–100 % dimmer.                                                |
 | **Device**              | A real smart device (light, plug, sensor) linked to the Twin (Phase 4).                                                                                           |
 | **Owner**               | The developer maintaining ASHERA (not Asher, who is the user).                                                                                                    |

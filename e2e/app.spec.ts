@@ -482,3 +482,11 @@ for (const { id, label, view } of [
     expect(errors).toEqual([]);
   });
 }
+
+test('the baked light matches the scene: the atlas the app lays out is the one Blender baked into', async ({
+  page,
+}) => {
+  await openView(page, 'overview');
+  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.bake?.stale)).toBe(false);
+  expect(await page.evaluate(() => window.__ASHERA__?.bake?.chartCount)).toBeGreaterThan(0);
+});

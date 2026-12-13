@@ -4,6 +4,14 @@ import { type HiddenSurfaces } from './cutaway';
 import type { Light, LightChange } from './lightRig';
 import type { ViewId } from './views';
 
+/** What `npm run bake-light` takes from the app: the scene for Blender and what the bake is made from. */
+export interface BakeExport {
+  readonly glb: ArrayBuffer;
+  readonly inputs: unknown;
+  readonly atlas: { readonly size: number; readonly chartCount: number; readonly texelFeet: number };
+  readonly lights: readonly Light[];
+}
+
 /**
  * Dev-only window handle that lets Playwright assert scene state without reading pixels.
  * Never relied on by app code. Absent from production builds.
@@ -29,6 +37,10 @@ export interface SceneTestState {
   hidden: HiddenSurfaces | null;
   /** The light rig as drawn: every light's colour, brightness and on/off. */
   lights: readonly Light[];
+  /** The baked light: whether it is out of date with the scene, and the atlas the scene laid out. Null until laid out. */
+  bake: { stale: boolean; chartCount: number; texelFeet: number } | null;
+  /** Dev only: the scene Blender bakes, as GLB bytes (`npm run bake-light`). */
+  exportBake?: () => Promise<BakeExport>;
   /** Changes one light by id, as the future device link will. */
   setLight?: (id: string, change: LightChange) => void;
 }
@@ -77,5 +89,15 @@ export function reportLights(
   if (import.meta.env.DEV && window.__ASHERA__) {
     window.__ASHERA__.lights = lights;
     window.__ASHERA__.setLight = setLight;
+  }
+}
+
+export function reportBake(
+  bake: NonNullable<SceneTestState['bake']>,
+  exportBake: () => Promise<BakeExport>,
+): void {
+  if (import.meta.env.DEV && window.__ASHERA__) {
+    window.__ASHERA__.bake = bake;
+    window.__ASHERA__.exportBake = exportBake;
   }
 }

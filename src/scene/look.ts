@@ -79,11 +79,8 @@ export const TV_EDGE_GLOW = 0;
 export const ACCENT_GLOW = 1.5;
 /** How strongly the ceiling panel glows. */
 export const CEILING_LIGHT_GLOW = 2.5;
-/** Brightness of the soft light cast from each ceiling light panel. */
+/** The ceiling light's brightness at 100 %: its baked light is scaled by its share of this (the dimmer). */
 export const CEILING_LIGHT_INTENSITY = 30;
-/** How much the floor dims against the Walls (0 to 1), and how far from a Wall (ft) the dimming reaches. */
-export const FLOOR_SHADE_DEPTH = 0.3;
-export const FLOOR_SHADE_RANGE = 2;
 /**
  * How strongly each LED strip's glow shows at 100 %: the opacity (0 to 1) of the soft glow cards it paints where it
  * lands. Chosen for the look, not measured.
@@ -97,17 +94,8 @@ export const BEAM_UPLIGHT_INTENSITY = 0.35;
 export const SLAT_WASH_INTENSITY = 0.22;
 /** Strength (card opacity, 0 to 1) of the window lamp's glow on the floor and Wall: chosen for the look, not measured. */
 export const WINDOW_LAMP_INTENSITY = 0.5;
-/** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
-export const RIM_LIGHT_COLOUR = '#a8b2ff';
-export const RIM_LIGHT_INTENSITY = 1.1;
-/** Faint fill so the shadowed side of the Room never goes fully black. */
-export const AMBIENT_INTENSITY = 0.25;
 /** Strength of the code-made light-card environment that gives the TV, glass and floor something soft to reflect. */
 export const ENVIRONMENT_INTENSITY = 0.35;
-export const KEY_LIGHT_INTENSITY = 0.15;
-/** How far a soft contact shadow reaches past an Item's footprint (ft), and how dark it is at its centre (0 to 1). */
-export const CONTACT_SHADOW_MARGIN = 0.4;
-export const CONTACT_SHADOW_OPACITY = 0.8;
-/** Size (pixels) and blur of the key light's one shadow map. */
-export const SHADOW_MAP_SIZE = 1024;
-export const SHADOW_SOFTNESS = 4;
+
+/** How bright baked light is drawn, for the look: one number for every baked light (ADR 0007). */
+export const BAKED_LIGHT_EXPOSURE = 1.8;

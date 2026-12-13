@@ -3,8 +3,6 @@ import { type Fitting, floorBounds, type Room, type WallId, wallFrame, wallLengt
 import {
   CEILING_LIGHT_INTENSITY,
   LOOK,
-  RIM_LIGHT_COLOUR,
-  RIM_LIGHT_INTENSITY,
   TV_BACKLIGHT_INTENSITY,
   MONITOR_GLOW_INTENSITY,
   PEGBOARD_HALO_INTENSITY,
@@ -38,11 +36,6 @@ export interface PanelLight extends LightBase {
   readonly kind: 'panel';
   /** West–east × south–north, feet. */
   readonly size: readonly [number, number];
-}
-
-/** A faint light shining from `position` towards the middle of the Room. */
-export interface RimLight extends LightBase {
-  readonly kind: 'rim';
 }
 
 /** What a glow card lies on: a Wall, the floor or the ceiling. Cutaway hides a card with its Wall or the ceiling. */
@@ -115,7 +108,7 @@ export interface LampLight extends LightBase {
   readonly glow: readonly GlowCard[];
 }
 
-export type Light = PanelLight | RimLight | StripLight | LampLight;
+export type Light = PanelLight | StripLight | LampLight;
 
 /** Every light in the Room: plain data the scene draws from. */
 export type LightRig = readonly Light[];
@@ -623,20 +616,11 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, the desk wall's monitor glow and pegboard halo, the sofa's glow, the window lamp, the Beam uplight and the Slat wash. */
+/** The look's lights: one panel per ceiling light Fitting, the TV stand's glow, the TV's backlight, the desk wall's monitor glow and pegboard halo, the sofa's glow, the window lamp, the Beam uplight and the Slat wash. */
 export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
     .map((f) => panelLight(room, f));
-  const rim: RimLight = {
-    id: 'rim',
-    kind: 'rim',
-    position: [room.width, room.ceilingHeight, -room.depth],
-    colour: RIM_LIGHT_COLOUR,
-    intensity: RIM_LIGHT_INTENSITY,
-    maxIntensity: RIM_LIGHT_INTENSITY,
-    on: true,
-  };
   const stand = items.find((item) => item.type === 'tv-stand');
   const tv = items.find((item) => item.type === 'tv-55');
   const monitor = items.find((item) => item.type === 'monitor');
@@ -646,7 +630,6 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const beams = beamUplight(room);
   return [
     ...panels,
-    rim,
     ...(stand ? [tvStandGlow(stand)] : []),
     ...(tv ? [tvBacklight(tv, room)] : []),
     ...(monitor ? [monitorGlow(monitor)] : []),
