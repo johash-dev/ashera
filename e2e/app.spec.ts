@@ -78,7 +78,7 @@ test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV 
   expect((tv?.position[0] ?? 0) - (tv?.size[0] ?? 0) / 2).toBeCloseTo(-4 + 3 / 12); // 3 in from the stand's west end
   expect(soundbar?.size[0]).toBe(2.5);
   expect(soundbar?.position[0]).toBeCloseTo(tv?.position[0] ?? NaN); // centred in front of the TV
-  expect(ps5?.size[1]).toBeCloseTo(14.1 / 12); // PS5 upright
+  expect(ps5?.size[1]).toBeCloseTo(15.35 / 12); // PS5 upright, the original disc edition
   // In the open shelf: between the cabinet (5.8 ft from the west end) and the 1 in end panel, on the bottom slab.
   expect(ps5?.position[0]).toBeCloseTo((-4 + 5.8 + 4 - 1 / 12) / 2);
   expect((ps5?.position[1] ?? 0) - (ps5?.size[1] ?? 0) / 2).toBeCloseTo(0.5 + 1 / 12);
