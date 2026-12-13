@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Item, TV_STAND } from '../editor';
 import {
-  chairBoxes,
   deskBoxes,
   frameBoxes,
   headphonesBoxes,
@@ -425,89 +424,6 @@ describe('mouseBoxes', () => {
     const { shell, wheel } = mouseBoxes(MOUSE);
     expect(wheel.position[2]).toBeCloseTo(MOUSE.position[2]);
     expect(wheel.position[1] - wheel.size[1] / 2).toBeCloseTo(shell.position[1] + shell.size[1] / 2);
-  });
-});
-
-/** Extent (feet) of a box turned about the vertical axis, as a box that holds it. */
-function yawedExtent(box: { position: Box['position']; size: Box['size']; yawRad: number }): Box {
-  const [sx, sy, sz] = box.size;
-  const cos = Math.abs(Math.cos(box.yawRad));
-  const sin = Math.abs(Math.sin(box.yawRad));
-  return { position: box.position, size: [sx * cos + sz * sin, sy, sx * sin + sz * cos] };
-}
-
-describe('chairBoxes', () => {
-  // A 27 in square, 50 in tall chair at the desk, facing east: its back is on the west side.
-  const CHAIR: Item = {
-    id: 'chair',
-    type: 'gaming-chair',
-    position: [0, 25 / 12, 0],
-    size: [27 / 12, 50 / 12, 27 / 12],
-    facing: 'east',
-  };
-  const BOX = { position: CHAIR.position, size: CHAIR.size };
-  const parts = () => {
-    const c = chairBoxes(CHAIR);
-    return {
-      c,
-      all: [
-        ...c.base.map(yawedExtent),
-        ...c.casters,
-        c.column,
-        c.seat,
-        ...c.bolsters,
-        c.back,
-        c.headrest,
-        ...c.wings,
-        ...c.stripes,
-        ...c.arms,
-      ],
-    };
-  };
-
-  it('keeps every part within the Item box', () => {
-    for (const part of parts().all) expect(within(part, BOX)).toBe(true);
-  });
-
-  it('stands on a five-star base: legs 72° apart, one pointing to the front, each ending in a caster on the floor', () => {
-    const { base, casters } = chairBoxes(CHAIR);
-    expect(base).toHaveLength(5);
-    expect(casters).toHaveLength(5);
-    const angles = base
-      .map((leg) => ((((-leg.yawRad * 180) / Math.PI) % 360) + 360) % 360)
-      .sort((a, b) => a - b);
-    angles.forEach((angle, i) => expect(angle).toBeCloseTo(i * 72, 5)); // 0° is east: the front
-    for (const caster of casters) expect(caster.position[1] - caster.size[1] / 2).toBeCloseTo(0);
-  });
-
-  it('puts the backrest behind the seat (west, as the chair faces east), the headrest reaching the full height', () => {
-    const { c } = parts();
-    expect(c.back.position[0]).toBeLessThan(c.seat.position[0]);
-    expect(c.headrest.position[1] + c.headrest.size[1] / 2).toBeCloseTo(50 / 12);
-    expect(c.headrest.position[1] - c.headrest.size[1] / 2).toBeLessThan(
-      c.back.position[1] + c.back.size[1] / 2,
-    );
-  });
-
-  it('puts the seat on the column, a bolster and an armrest at each side of it', () => {
-    const { c } = parts();
-    expect(c.seat.position[1] - c.seat.size[1] / 2).toBeGreaterThanOrEqual(
-      c.column.position[1] + c.column.size[1] / 2 - 1e-9,
-    );
-    const side = (box: Box) => Math.sign(box.position[2] - CHAIR.position[2]);
-    for (const group of [c.bolsters, c.wings, c.arms]) {
-      expect(group.map(side)).toContain(1);
-      expect(group.map(side)).toContain(-1);
-    }
-  });
-
-  it('puts two accent stripes on the backrest’s front (east) face, one each side of the middle', () => {
-    const { stripes, back } = chairBoxes(CHAIR);
-    expect(stripes).toHaveLength(2);
-    for (const stripe of stripes) {
-      expect(stripe.position[0]).toBeGreaterThan(back.position[0] + back.size[0] / 2 - 1e-9);
-    }
-    expect(stripes.map((stripe) => Math.sign(stripe.position[2] - CHAIR.position[2]))).toEqual([-1, 1]);
   });
 });
 

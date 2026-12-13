@@ -4,7 +4,6 @@ import { type Item } from '../editor';
 import { boucleTexture } from './boucle';
 import { facingYaw, FEET_PER_METRE, type Models } from './models';
 import {
-  chairBoxes,
   deskBoxes,
   frameBoxes,
   headphonesBoxes,
@@ -38,9 +37,7 @@ type ItemMaterials = Record<
   | 'deviceTrim'
   | 'deviceGlass'
   | 'accentGlow'
-  | 'chairBody'
-  | 'chairTrim'
-  | 'chairStripe'
+  | 'chairLeather'
   | 'sofa'
   | 'rug'
   | 'rugBorder'
@@ -193,37 +190,6 @@ function MouseMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
-function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const parts = useMemo(() => chairBoxes(item), [item]);
-  const body = useMemo(
-    () => [
-      ...parts.base,
-      ...parts.casters.map(ellipsoidIn),
-      cylinderIn(parts.column, 'y'),
-      ...parts.arms.filter((_, i) => i % 2 === 0),
-    ],
-    [parts],
-  );
-  const trim = useMemo(
-    () => [
-      parts.seat,
-      ...parts.bolsters,
-      parts.back,
-      parts.headrest,
-      ...parts.wings,
-      ...parts.arms.filter((_, i) => i % 2 === 1),
-    ],
-    [parts],
-  );
-  return (
-    <>
-      <MergedBoxes boxes={body} material={materials.chairBody} />
-      <MergedBoxes boxes={trim} material={materials.chairTrim} />
-      <MergedBoxes boxes={parts.stripes} material={materials.chairStripe} />
-    </>
-  );
-}
-
 /** A Blender model (metres, standing on the floor, facing north) placed in the Item's box. */
 function ModelMesh({
   item,
@@ -292,7 +258,7 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
     case 'headphones':
       return <HeadphonesMeshes item={item} materials={materials} />;
     case 'gaming-chair':
-      return <ChairMeshes item={item} materials={materials} />;
+      return <ModelMesh item={item} geometry={models.gamingChair} material={materials.chairLeather} />;
   }
 }
 
@@ -324,8 +290,7 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
         emissiveIntensity: ACCENT_GLOW,
         roughness: 0.5,
       }),
-      chairBody: new MeshStandardMaterial({ color: LOOK.chairBody, roughness: 0.6 }),
-      chairStripe: new MeshStandardMaterial({ color: LOOK.chairStripe, roughness: 0.7 }),
+      chairLeather: new MeshStandardMaterial({ color: LOOK.chairLeather, roughness: 0.45 }),
       sofa: new MeshStandardMaterial({
         color: LOOK.sofa,
         roughness: 1,
@@ -341,7 +306,6 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
       pegboard: new MeshStandardMaterial({ color: LOOK.pegboard, roughness: 0.8 }),
       pegboardRim: new MeshStandardMaterial({ color: LOOK.pegboardRim, roughness: 0.6 }),
       frameMat: new MeshStandardMaterial({ color: LOOK.frameMat, roughness: 0.9 }),
-      chairTrim: new MeshStandardMaterial({ color: LOOK.chairTrim, roughness: 0.8 }),
     }),
     [],
   );

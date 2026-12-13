@@ -99,7 +99,7 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   'gaming-chair': {
     id: 'gaming-chair',
     name: 'Gaming chair',
-    size: [inches(27), inches(50), inches(27)], // typical
+    size: [inches(26.8), inches(52.3), inches(27.4)], // Razer Iskur (black), from its Blender model
     placeholder: true,
   },
   sofa: {

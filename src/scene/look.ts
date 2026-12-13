@@ -27,14 +27,13 @@ export const LOOK = {
   /** Computer desk: full black (near-black top, black legs). */
   deskTop: '#0d0d10',
   deskLeg: '#08080b',
-  /** Desk setup: near-black PC gear (monitor, tower, keyboard, mouse) with lighter fronts and keys; the gaming chair a shade lighter than the floor. */
+  /** Desk setup: near-black PC gear (monitor, tower, keyboard, mouse) with lighter fronts and keys; */
   deviceBody: '#121218',
   deviceTrim: '#2a2c3a',
-  chairBody: '#1a1b24',
-  chairTrim: '#2e3042',
-  /** PC tower's dark glass side panel, and the chair's accent stripes (a dim violet, no glow). */
+  /** Gaming chair: full black leather, a shade above the black desk so its shapes read in the dim light. */
+  chairLeather: '#17171b',
+  /** PC tower's dark glass side panel. */
   deviceGlass: '#07080d',
-  chairStripe: '#4b3a9a',
   /** Sofa: near-black bouclé, a shade above the black desk so its rolls read in the dim light. */
   sofa: '#1d1d21',
   /** Rug: dark, with a faint violet cast, a shade lighter than the floor so its edge reads. */
