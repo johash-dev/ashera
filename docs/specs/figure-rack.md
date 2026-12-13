@@ -17,7 +17,7 @@ The three picture frames above the sofa make way for a black wall rack of six op
 ## Invariants
 
 - The rack hangs flush on the south wall face, centred on the sofa's long side (the same spot for both sofas), its bottom edge 4 ft up, below the Beam and clear of every south wall Fitting.
-- Six cubbies, 3 wide × 2 tall, each 1 ft × 1 ft (centre to centre), so the rack is 3 × 2 ft overall and 8 in deep.
+- Six equal open cubbies, 3 wide × 2 tall, in a rack 3 × 2 ft overall (the owner's 1 ft per cubby, boards included) and 8 in deep. With ¾ in boards each opening is about 11 in wide × 10⅞ in tall.
 - Every part of the rack lies within its Item box; no part's faces share a plane.
 - No Item leaves the Room, enters the Door swing or intersects another Item.
 - Draw calls in the Overview stay under 100.
@@ -32,7 +32,7 @@ No one-way door, no new dependency, nothing saved.
 
 - **Catalog:** the Picture frame type is replaced by a **Figure rack** type, 3 × 2 ft × 8 in, typical (placeholder) until the owner names a product.
 - **Wall décor:** one Figure rack Item, facing north, in place of the three frames.
-- **Rack design:** a thin back panel, outer boards round all four sides and one shelf plus two dividers inside, each board about ¾ in thick (typical); boards drawn within the 1 ft cubby grid. Black, from the look file (the frame black).
+- **Rack design:** a thin back panel, outer boards round all four sides and one shelf plus two dividers inside, each board about ¾ in thick (typical); boards drawn within the 3 × 2 ft box, making equal openings. Black, from the look file (the frame black).
 - `GLOSSARY.md` "Wall décor" and `docs/room-spec.md` wall décor section already name the rack (done in the grill).
 
 ## Testing seams
@@ -65,5 +65,5 @@ All must pass:
 
 ## Open questions
 
-- "1 ft × 1 ft" is read as the rack being 3 × 2 ft overall, so each opening is about 11 in clear inside its ¾ in boards. If you meant a full 1 ft clear inside each cubby, the rack grows by about 3 in each way.
+- "1 ft × 1 ft" is read as the rack being 3 × 2 ft overall, so each opening is about 11 in wide × 10⅞ in tall inside its ¾ in boards (not quite square). If you meant a full 1 ft clear inside each cubby, the rack grows to about 3¼ × 2⅛ ft.
 - Board thickness (¾ in) and depth (8 in) are typical until you pick a rack.

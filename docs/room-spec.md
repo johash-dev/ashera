@@ -83,7 +83,7 @@ The rest of the Room (grill, 2026-11-22):
 Wall décor (grill, 2026-11-23; all sizes typical until measured):
 
 - **Pegboard:** black, 4 ft wide × 2 ft tall, on the east wall above the desk, centred on it, bottom edge about 4½ ft up (just above the monitor top). Headphones on a hook and a small shelf hang on it.
-- **Figure rack** (grill, 2026-12-13; replaces the three picture frames): a black open wall rack of six square cubbies, 3 wide × 2 tall, each cubby 1 ft × 1 ft (owner's size; the rack is 3 × 2 ft overall), 8 in deep (typical), on the south wall centred over the compact sofa, bottom edge about 4 ft up (top about 6 ft). Same spot with the L-shaped sofa. Empty for now; action figures and props are a later feature.
+- **Figure rack** (grill, 2026-12-13; replaces the three picture frames): a black open wall rack of six equal cubbies, 3 wide × 2 tall, about 1 ft each boards included (owner's size; the rack is 3 × 2 ft overall, each opening about 11 in wide × 10⅞ in tall inside ¾ in boards), 8 in deep (typical), on the south wall centred over the compact sofa, bottom edge about 4 ft up (top about 6 ft). Same spot with the L-shaped sofa. Empty for now; action figures and props are a later feature.
 - Everything stays below the Beam underside (9 ft) and clear of the open Door leaf, which rests against the east wall's south end.
 
 ## Real colours (grill, 2026-11-25)
