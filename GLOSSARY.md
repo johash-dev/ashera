@@ -17,6 +17,7 @@ Vocabulary only — one line per term. Use these words in code, docs and convers
 | **Clear height**        | Height available under a Wall's Beam (or the ceiling if it has none).                                                                       |
 | **Skirting**            | Dark trim along the bottom of every wall; its depth is how far it stands off the wall face.                                                 |
 | **Fitting**             | A fixed electrical point in the Room: socket, switch plate, data plate or ceiling light.                                                    |
+| **Air conditioner**     | The wall-mounted split unit's indoor box, high in the window corner of the Door wall; part of the Room, fixed like a Fitting, not an Item.  |
 | **Cutaway**             | Hiding the Walls and ceiling that face an outside camera, so the Room's inside stays visible.                                               |
 | **View**                | A preset camera position (overview, top, or a reference-photo standpoint), picked with a Header button or `?view=`.                         |
 | **Item**                | A placeable piece of furniture or equipment in the Twin (Phase 2).                                                                          |
