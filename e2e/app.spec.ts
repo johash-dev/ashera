@@ -127,11 +127,11 @@ test('the figure rack hangs on the south wall above the sofa, in the same spot w
 }) => {
   await openView(page, 'overview');
   const compact = await rackOnPage(page);
-  // 3 × 2 ft × 8 in, bottom edge 4 ft up, back on the south wall (z = 4.5), centred on the sofa (x = -2.25).
+  // 3 × 2 ft × 8 in, bottom edge 6½ ft up, back on the south wall (z = 4.5), centred on the sofa (x = -2.25).
   expect(compact).toHaveLength(1);
   expect(compact?.[0]?.size).toEqual([3, 2, 8 / 12]);
   expect(compact?.[0]?.position[0]).toBeCloseTo(-2.25);
-  expect(compact?.[0]?.position[1]).toBeCloseTo(5);
+  expect(compact?.[0]?.position[1]).toBeCloseTo(7.5);
   expect(compact?.[0]?.position[2]).toBeCloseTo(4.5 - 8 / 24);
   expect(compact?.[0]?.facing).toBe('north');
   await page.goto('/?view=overview&sofa=l');

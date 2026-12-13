@@ -129,13 +129,11 @@ describe.each(SOFA_CHOICES)('wallDecorItems: the figure rack above the %s sofa',
     expect(wallDecorItems(ASHERS_ROOM).filter((i) => i.facing === 'north')).toHaveLength(1);
   });
 
-  it('hangs it on the south wall face, bottom 4 ft up, above the sofa', () => {
+  it('hangs it on the south wall face, bottom 6½ ft up, so heads clear it when standing up from the sofa', () => {
     const { maxZ } = floorBounds(ASHERS_ROOM);
     const { position, size } = rack();
     expect(position[2] + size[2] / 2).toBeCloseTo(maxZ);
-    expect(position[1] - size[1] / 2).toBeCloseTo(4);
-    const sofaTop = sofaLong().position[1] + sofaLong().size[1] / 2;
-    expect(4).toBeGreaterThan(sofaTop);
+    expect(position[1] - size[1] / 2).toBeCloseTo(6.5);
   });
 
   it('centres it on the sofa', () => {

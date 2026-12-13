@@ -16,7 +16,7 @@ The three picture frames above the sofa make way for a black wall rack of six op
 
 ## Invariants
 
-- The rack hangs flush on the south wall face, centred on the sofa's long side (the same spot for both sofas), its bottom edge 4 ft up, below the Beam and clear of every south wall Fitting.
+- The rack hangs flush on the south wall face, centred on the sofa's long side (the same spot for both sofas), its bottom edge 6½ ft up so heads clear it when standing up from the sofa, below the Beam and clear of every south wall Fitting.
 - Six equal open cubbies, 3 wide × 2 tall, in a rack 3 × 2 ft overall (the owner's 1 ft per cubby, boards included) and 8 in deep. With ¾ in boards each opening is about 11 in wide × 10⅞ in tall.
 - Every part of the rack lies within its Item box; no part's faces share a plane.
 - No Item leaves the Room, enters the Door swing or intersects another Item.
@@ -39,7 +39,7 @@ No one-way door, no new dependency, nothing saved.
 
 Unit (Vitest):
 
-- `wallDecorItems` for both sofas: one Figure rack of the Catalog size facing north, no frames; flush on the south wall, bottom 4 ft up, centred on the sofa; below the Beam and clear of south wall Fittings.
+- `wallDecorItems` for both sofas: one Figure rack of the Catalog size facing north, no frames; flush on the south wall, bottom 6½ ft up, centred on the sofa; below the Beam and clear of south wall Fittings.
 - The rack's parts: all within the Item box; a thin back on the Wall, boards out to the front face, six openings laid out 3 × 2 (equal columns, equal rows); no overlapping boards.
 - Existing starter-arrangement checks (inside Room, no intersections, Door swing) still pass for both sofas.
 
@@ -53,7 +53,7 @@ All must pass:
 
 - [ ] `npm run verify` prints ALL GREEN
 - [x] Unit tests above pass for the compact and L-shaped sofa
-- [x] `window.__ASHERA__.items` shows one `figure-rack` (3 × 2 ft × 8 in, bottom at 4 ft) and no `frame` (e2e)
+- [x] `window.__ASHERA__.items` shows one `figure-rack` (3 × 2 ft × 8 in, bottom at 6½ ft) and no `frame` (e2e)
 - [x] Overview draw calls < 100 (e2e)
 - [x] No new Room measurements, so no new "Measured values" rows (stated in the log entry)
 - [ ] Owner said "looks good" on before/after screenshots of every View
