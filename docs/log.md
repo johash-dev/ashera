@@ -447,6 +447,7 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - GitHub Pages switched on for the repository (publish from a workflow), with the owner's OK.
 - Slice 1: `.github/workflows/pages.yml` builds with `--base=/ashera/` on every push to `main` and publishes; `scripts/pages-check.mjs` (unit-tested) fails the publish if a script, style or model would load from outside `/ashera/`. Confirmed it fails for a build without the base.
 - Noticed: on Windows Git Bash, `--base=/ashera/` is rewritten to a Windows path unless `MSYS_NO_PATHCONV=1` is set; the workflow runs on Linux, so it is unaffected.
+
 ## [2026-12-13] chore | No more `gate-change` label: protected changes go on the Approval card
 
 - Owner: the label blocked every PR that touched a check (it held up the public-site PR), and they want as few clicks as possible. Agreed: drop the label, list the changes instead; keep "looks good" per slice.
