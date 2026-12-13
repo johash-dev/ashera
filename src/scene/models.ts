@@ -11,6 +11,7 @@ export const FEET_PER_METRE = 1 / 0.3048;
  */
 export interface Models {
   readonly sofa: BufferGeometry;
+  readonly tv: BufferGeometry;
 }
 
 /** The yaw that turns a north-facing model to face the given way (positive turns north towards west). */
@@ -28,6 +29,7 @@ export function facingYaw(facing: Facing): number {
 }
 
 export const SOFA_MODEL_URL = `${import.meta.env.BASE_URL}models/sofa.glb`;
+export const TV_MODEL_URL = `${import.meta.env.BASE_URL}models/tv.glb`;
 
 /** The single mesh's geometry inside a GLB file's bytes. */
 async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
@@ -43,13 +45,19 @@ async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
 }
 
 /** Parses the model files' bytes. */
-export async function parseModels(sofa: ArrayBuffer): Promise<Models> {
-  return { sofa: await parseGeometry(sofa) };
+export async function parseModels(files: { sofa: ArrayBuffer; tv: ArrayBuffer }): Promise<Models> {
+  const [sofa, tv] = await Promise.all([parseGeometry(files.sofa), parseGeometry(files.tv)]);
+  return { sofa, tv };
+}
+
+async function fetchBytes(url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`could not load ${url}: ${response.status}`);
+  return response.arrayBuffer();
 }
 
 /** Fetches and parses every model. Fails loudly: a missing file is a broken build, not an empty room. */
 export async function loadModels(): Promise<Models> {
-  const response = await fetch(SOFA_MODEL_URL);
-  if (!response.ok) throw new Error(`could not load ${SOFA_MODEL_URL}: ${response.status}`);
-  return parseModels(await response.arrayBuffer());
+  const [sofa, tv] = await Promise.all([fetchBytes(SOFA_MODEL_URL), fetchBytes(TV_MODEL_URL)]);
+  return parseModels({ sofa, tv });
 }

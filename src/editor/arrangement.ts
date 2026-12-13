@@ -3,13 +3,13 @@ import { deskItems } from './desk';
 import { type Item } from './items';
 import { rugItems } from './rug';
 import { sofaItems } from './sofa';
-import { tvWallItems, type TvSize } from './tvWall';
+import { tvWallItems } from './tvWall';
 import { wallDecorItems } from './wallDecor';
 
 /** The starter arrangement: every fixed Item in the Room, placed from the Room and the Catalog. */
-export function starterArrangement(room: Room, tvSize: TvSize): Item[] {
+export function starterArrangement(room: Room): Item[] {
   return [
-    ...tvWallItems(room, tvSize),
+    ...tvWallItems(room),
     ...deskItems(room),
     ...sofaItems(room),
     ...rugItems(room),

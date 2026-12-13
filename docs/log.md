@@ -400,3 +400,14 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Rug and frames unchanged. No new Room measurements, so no new "Measured values" rows. The sofa's sizes are estimates from the photo.
 - Not done: a side-by-side with the photo file (the photo is only in the chat, not in `docs/reference/photos/`). The Blender preview and in-app renders are on the Approval card for comparison by eye.
 - Noticed, not fixed: the Blender scene's default cube is hidden from render (preview only); the scene is unsaved.
+
+## [2026-12-13] feature | Fuji 55″ TV, modelled in Blender; the 65″ option removed
+
+- Owner: replace the TV with the Fuji 55″ 4K UHD Google Smart TV; "55 is the final decision", so the 55″/65″ switch is gone (Header button, `?tv=`, `TvSize`, the 65″ Item and its baseline).
+- First pass (a flat slab on bar feet) was "not accurate". Second pass works from the retailer's product photo of the 55FU-SG19 (stopnshop.lk), measured at about 11.3 px per inch: 48.4 × 28.2 in panel, 0.44 in frame at the sides and top, 0.6 in chin, a small half-round sensor bump under the middle of the chin, feet 2.5 in tall near the ends, a thin panel with a thicker sloped housing on the lower back.
+- Third pass, after "the stands are still wrong": the owner's angled photo shows the feet plainly, each an upside-down V of two flat legs from a block under the panel, one sloping forward and one back. Both legs splay outward 25°, so from the front they line up as the single outward lean in the product photo. 9.6 in deep overall (the feet set it). No side or back photo of this model was found online, so the back housing is typical for this class of TV, not measured.
+- The feet reach 4.5 in past the screen, so the soundbar now stands between them: `itemsIntersect` treats an Item between the TV's feet, wholly in front of its screen, as clear of the TV (`TV_FEET` in the Catalog).
+- `scripts/blender/tv.py` builds it and writes `public/models/tv.glb` (one mesh, one material, ADR 0005). A glossy screen material exists only for Blender previews. `models.ts` loads both models; `Items` places the TV like the sofa. The code-built TV (`tvBoxes`) is removed. The Catalog TV is no longer a placeholder.
+- TV set back 1.2 in from the stand's back (was 3 in) so its feet stay on the stand. Soundbar, PS5 and stand unmoved.
+- Model test parses the real GLB: size equals the Catalog size, stands on the floor centred, screen faces north.
+- Not done: screen and frame share one material in the app, so in the dark room the glossy screen and matte frame read the same. Visual baselines need the `update-snapshots` workflow (the picture changed); local visual comparisons are skipped.

@@ -3,18 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../editor';
 import { facingYaw, FEET_PER_METRE, parseModels } from './models';
 
-const file = readFileSync('public/models/sofa.glb');
-const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+function bytes(path: string): ArrayBuffer {
+  const file = readFileSync(path);
+  return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+}
+const files = { sofa: bytes('public/models/sofa.glb'), tv: bytes('public/models/tv.glb') };
 
 describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.py)', () => {
   it('is one mesh with fabric coordinates', async () => {
-    const { sofa } = await parseModels(buffer);
+    const { sofa } = await parseModels(files);
     expect(sofa.getAttribute('position').count).toBeGreaterThan(100);
     expect(sofa.getAttribute('uv')).toBeDefined();
   });
 
   it('is the Catalog sofa size, to within an inch (a rounded edge is a hair inside its box)', async () => {
-    const { sofa } = await parseModels(buffer);
+    const { sofa } = await parseModels(files);
     sofa.computeBoundingBox();
     const box = sofa.boundingBox;
     if (!box) throw new Error('expected bounds');
@@ -25,7 +28,7 @@ describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.
   });
 
   it('stands on the floor in the middle of its footprint, so the Item position places it', async () => {
-    const { sofa } = await parseModels(buffer);
+    const { sofa } = await parseModels(files);
     sofa.computeBoundingBox();
     const box = sofa.boundingBox;
     if (!box) throw new Error('expected bounds');
@@ -35,7 +38,7 @@ describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.
   });
 
   it('has its tall back at +z (south) and its seat at -z (north), so it faces north as modelled', async () => {
-    const { sofa } = await parseModels(buffer);
+    const { sofa } = await parseModels(files);
     const position = sofa.getAttribute('position');
     let backTop = -Infinity;
     let frontTop = -Infinity;
@@ -44,6 +47,60 @@ describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.
       if (position.getZ(i) < -0.2) frontTop = Math.max(frontTop, position.getY(i));
     }
     expect(backTop).toBeGreaterThan(frontTop + 0.2);
+  });
+});
+
+describe('the TV model (public/models/tv.glb, built by scripts/blender/tv.py)', () => {
+  it('is one mesh', async () => {
+    const { tv } = await parseModels(files);
+    expect(tv.getAttribute('position').count).toBeGreaterThan(50);
+  });
+
+  it('is the Catalog TV size, to within an inch', async () => {
+    const { tv } = await parseModels(files);
+    tv.computeBoundingBox();
+    const box = tv.boundingBox;
+    if (!box) throw new Error('expected bounds');
+    const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(
+      (m) => m * FEET_PER_METRE,
+    );
+    CATALOG['tv-55'].size.forEach((feet, i) => expect(size[i]).toBeCloseTo(feet, 1));
+  });
+
+  it('stands on the floor in the middle of its footprint, so the Item position places it', async () => {
+    const { tv } = await parseModels(files);
+    tv.computeBoundingBox();
+    const box = tv.boundingBox;
+    if (!box) throw new Error('expected bounds');
+    expect(box.min.y).toBeCloseTo(0, 2);
+    expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
+    expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
+  });
+
+  it('has its screen at -z and the housing behind it, so it faces north as modelled', async () => {
+    const { tv } = await parseModels(files);
+    const position = tv.getAttribute('position');
+    const feetTop = 2.7 * 0.0254; // the feet slot 0.1 in up into the panel
+    let front = Infinity;
+    let back = -Infinity;
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) < feetTop) continue; // the panel and housing, not the feet
+      front = Math.min(front, position.getZ(i));
+      back = Math.max(back, position.getZ(i));
+    }
+    // The thin panel is the front; the housing on its back is narrower, so the widest face is at the front.
+    expect(front).toBeCloseTo(-0.225 * 0.0254, 3);
+    expect(back).toBeCloseTo(2.625 * 0.0254, 3);
+    let widthAtFront = 0;
+    let widthAtBack = 0;
+    for (let i = 0; i < position.count; i++) {
+      if (position.getY(i) < feetTop) continue;
+      if (Math.abs(position.getZ(i) - front) < 1e-4)
+        widthAtFront = Math.max(widthAtFront, Math.abs(position.getX(i)));
+      if (Math.abs(position.getZ(i) - back) < 1e-4)
+        widthAtBack = Math.max(widthAtBack, Math.abs(position.getX(i)));
+    }
+    expect(widthAtFront).toBeGreaterThan(widthAtBack * 1.1);
   });
 });
 
