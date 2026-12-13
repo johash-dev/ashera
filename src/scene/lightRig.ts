@@ -396,6 +396,8 @@ export function beamUplight(room: Room): StripLight | undefined {
       height: bandWidth,
       fade: bandWidth,
       solid: 'down',
+      // Added light, not a tint: tinting the shaded ceiling made the band look brown.
+      additive: true,
     };
     return {
       position: [
