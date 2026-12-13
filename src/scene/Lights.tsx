@@ -1,6 +1,6 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
-import { Color, Quaternion, Vector3 } from 'three';
+import { Color, Matrix4, Quaternion, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { ENVIRONMENT_INTENSITY } from './look';
 import { type Light, lightIntensity, dimLevel } from './lightRig';
@@ -23,23 +23,24 @@ const STRIP_LIGHT_WIDTH = 0.3;
  */
 function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
   const intensity = lightIntensity(light);
-  // An area light shines along its local -z; turn it to face the way the strip's glow points.
-  const aim = useMemo(
-    () => new Quaternion().setFromUnitVectors(new Vector3(0, 0, -1), new Vector3(...light.facing)),
-    [light.facing],
-  );
+  // Turn the strip so its local x runs along it and its local -z, the way an area light shines, is its facing.
+  const aim = useMemo(() => {
+    const x = new Vector3(...light.along);
+    const z = new Vector3(...light.facing).negate();
+    const y = new Vector3().crossVectors(z, x);
+    return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z));
+  }, [light.along, light.facing]);
   const barColour = new Color(light.colour).multiplyScalar(light.on ? dimLevel(light) : 0);
   return (
-    <group position={[...light.position]}>
+    <group position={[...light.position]} quaternion={aim}>
       <rectAreaLight
-        quaternion={aim}
         width={light.length}
         height={STRIP_LIGHT_WIDTH}
         color={light.colour}
         intensity={intensity}
       />
       <mesh>
-        <boxGeometry args={[light.length, STRIP_BAR_THICKNESS, STRIP_BAR_WIDTH]} />
+        <boxGeometry args={[light.length, STRIP_BAR_WIDTH, STRIP_BAR_THICKNESS]} />
         <meshBasicMaterial color={barColour} toneMapped={false} />
       </mesh>
     </group>

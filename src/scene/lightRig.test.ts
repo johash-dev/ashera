@@ -80,6 +80,7 @@ describe('tvStandGlow', () => {
     expect(Math.abs(x - sx)).toBeLessThan(width / 2);
     expect(Math.abs(z - sz)).toBeLessThan(depth / 2);
     expect(glow.facing).toEqual([0, -1, 0]);
+    expect(glow.along).toEqual([1, 0, 0]); // along the stand, which faces south
     const { minX, maxX, minZ, maxZ } = floorBounds(room);
     expect(x - glow.length / 2).toBeGreaterThan(minX);
     expect(x + glow.length / 2).toBeLessThan(maxX);

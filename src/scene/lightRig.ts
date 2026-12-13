@@ -35,11 +35,13 @@ export interface RimLight extends LightBase {
   readonly kind: 'rim';
 }
 
-/** A line of light, as an LED strip: centred on `position`, running west–east, its glow facing `facing`. */
+/** A line of light, as an LED strip: centred on `position`, running along `along`, its glow facing `facing`. */
 export interface StripLight extends LightBase {
   readonly kind: 'strip';
-  /** Feet, west–east. */
+  /** Feet, along `along`. */
   readonly length: number;
+  /** The way the strip runs (a unit vector, square to `facing`). */
+  readonly along: Vec3;
   /** The way the glow points (a unit vector). */
   readonly facing: Vec3;
 }
@@ -74,6 +76,7 @@ export function tvStandGlow(stand: Item): StripLight {
     kind: 'strip',
     position: [x, y - height / 2 - GLOW_DROP, z - depth / 2 + GLOW_SETBACK],
     length: width - 2 * GLOW_END_INSET,
+    along: [1, 0, 0],
     facing: [0, -1, 0],
     colour: LOOK.accentAmber,
     intensity: TV_STAND_GLOW_INTENSITY,
