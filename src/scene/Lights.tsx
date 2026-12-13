@@ -168,7 +168,7 @@ function LampFor({ light }: { light: Extract<Light, { kind: 'lamp' }> }) {
   const rimHeight = light.height * SHADE_RIM_SHARE;
   return (
     <group position={[...light.position]}>
-      <pointLight color={light.colour} intensity={lightIntensity(light)} />
+      {/* PROBE: no point light */}
       <mesh>
         <cylinderGeometry args={[light.radius, light.radius, light.height, 32, 1, true]} />
         <meshStandardMaterial
