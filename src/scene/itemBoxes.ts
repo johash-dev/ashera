@@ -1,5 +1,4 @@
 import { type Facing, inches, type Item, itemBox, TV_STAND } from '../editor';
-import { type DrawnBox } from './mergedBoxes';
 import { type Box } from './roomBoxes';
 
 /** Gap around and between the stand's fronts, so the seams show, and each front's thickness (feet). */
@@ -412,108 +411,6 @@ export function mouseBoxes(item: Item): { shell: Box; hump: Box; buttons: Box[];
 /** A box turned about the vertical axis; a positive angle turns its x axis towards -z. */
 export interface YawedBox extends Box {
   readonly yawRad: number;
-}
-
-/** Legs in a chair's star base, and how far each reaches from the centre (feet). */
-const CHAIR_LEGS = 5;
-const CHAIR_LEG_REACH = inches(12.5);
-/** Edge round of the chair's padded parts (feet); a slim part gets as much as its thinnest side allows. */
-const CHAIR_PUFF = inches(1.5);
-
-/**
- * A gaming chair: a five-star base on casters, a column, a seat with side bolsters, a tall backrest with
- * a headrest and side wings, two accent stripes on the backrest's front, and two armrests.
- */
-export function chairBoxes(item: Item): {
-  base: YawedBox[];
-  casters: Box[];
-  column: Box;
-  seat: DrawnBox;
-  bolsters: DrawnBox[];
-  back: DrawnBox;
-  headrest: DrawnBox;
-  wings: DrawnBox[];
-  stripes: Box[];
-  arms: Box[];
-} {
-  const [, height, depth] = item.size;
-  const [x, y, z] = item.position;
-  const floor = y - height / 2;
-  const [fx, fz] = FRONT[item.facing];
-  const frontAngle = Math.atan2(fz, fx);
-  const legAngle = (i: number) => frontAngle + (i * 2 * Math.PI) / CHAIR_LEGS;
-  const casterSize = inches(1.6);
-  const legHeight = inches(1.2);
-  const legBottom = casterSize - inches(0.6);
-  const baseTop = legBottom + legHeight;
-  const seatBottom = inches(17);
-  const seatThickness = inches(3.5);
-  const seatWidth = inches(20);
-  const seatDepth = inches(20);
-  const seatTop = seatBottom + seatThickness;
-  const backBottom = inches(21);
-  const backHeight = inches(25);
-  const backDepth = inches(4);
-  const backForward = -depth / 2 + backDepth / 2;
-  const headrestHeight = height - (backBottom + backHeight - inches(2.5));
-  return {
-    base: Array.from({ length: CHAIR_LEGS }, (_, i): YawedBox => ({
-      position: [
-        x + (Math.cos(legAngle(i)) * CHAIR_LEG_REACH) / 2,
-        floor + legBottom + legHeight / 2,
-        z + (Math.sin(legAngle(i)) * CHAIR_LEG_REACH) / 2,
-      ],
-      size: [CHAIR_LEG_REACH, legHeight, inches(1.8)],
-      yawRad: -legAngle(i),
-    })),
-    casters: Array.from({ length: CHAIR_LEGS }, (_, i): Box => {
-      const reach = CHAIR_LEG_REACH - casterSize / 2;
-      return {
-        position: [
-          x + Math.cos(legAngle(i)) * reach,
-          floor + casterSize / 2,
-          z + Math.sin(legAngle(i)) * reach,
-        ],
-        size: [casterSize, casterSize, casterSize],
-      };
-    }),
-    column: part(item, 0, baseTop, 0, [inches(2.5), seatBottom - baseTop, inches(2.5)]),
-    seat: {
-      ...part(item, 0, seatBottom, inches(3), [seatWidth, seatThickness, seatDepth]),
-      radius: CHAIR_PUFF,
-    },
-    bolsters: [-1, 1].map((side) => ({
-      ...part(item, side * inches(8.75), seatTop, inches(3.5), [inches(2.5), inches(1.5), inches(17)]),
-      radius: CHAIR_PUFF,
-    })),
-    back: {
-      ...part(item, 0, backBottom, backForward, [seatWidth - inches(1), backHeight, backDepth]),
-      radius: CHAIR_PUFF,
-    },
-    headrest: {
-      ...part(item, 0, height - headrestHeight, backForward, [inches(10), headrestHeight, inches(3.5)]),
-      radius: CHAIR_PUFF,
-    },
-    wings: [-1, 1].map((side) => ({
-      ...part(item, side * inches(8.5), backBottom + inches(8), -depth / 2 + inches(3.5), [
-        inches(3),
-        inches(12),
-        inches(7),
-      ]),
-      radius: CHAIR_PUFF,
-    })),
-    stripes: [-1, 1].map((side) =>
-      part(item, side * inches(3.5), backBottom + inches(1), -depth / 2 + backDepth + inches(0.075), [
-        inches(0.8),
-        backHeight - inches(2),
-        inches(0.15),
-      ]),
-    ),
-    arms: [-1, 1].flatMap((side) => [
-      part(item, side * inches(11.5), seatTop, inches(2), [inches(1.5), inches(7), inches(1.5)]),
-      part(item, side * inches(11.5), seatTop + inches(7), inches(3), [inches(2.5), inches(1.2), inches(10)]),
-    ]),
-  };
 }
 
 /** Width of the rug's border, the thickness of its top layer and of the accent line, and the line's inset (feet). */

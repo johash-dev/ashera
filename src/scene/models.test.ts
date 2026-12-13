@@ -13,6 +13,7 @@ const files = {
   sofa: bytes('public/models/sofa.glb'),
   tv: bytes('public/models/tv.glb'),
   ps5: bytes('public/models/ps5.glb'),
+  gamingChair: bytes('public/models/gaming-chair.glb'),
 };
 
 function bounds(geometry: BufferGeometry) {
@@ -131,6 +132,37 @@ describe('the PS5 model (public/models/ps5.glb, built by scripts/blender/ps5.py)
     expect(box.min.y).toBeCloseTo(0, 2);
     expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
     expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
+  });
+});
+
+describe('the gaming chair model (public/models/gaming-chair.glb, built by scripts/blender/gaming_chair.py)', () => {
+  it('is the Catalog gaming chair size, to within an inch', async () => {
+    const { gamingChair } = await parseModels(files);
+    const box = bounds(gamingChair);
+    const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(
+      (m) => m * FEET_PER_METRE,
+    );
+    CATALOG['gaming-chair'].size.forEach((feet, i) => expect(size[i]).toBeCloseTo(feet, 1));
+  });
+
+  it('stands on the floor in the middle of its footprint', async () => {
+    const { gamingChair } = await parseModels(files);
+    const box = bounds(gamingChair);
+    expect(box.min.y).toBeCloseTo(0, 2);
+    expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
+    expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
+  });
+
+  it('has its tall backrest at +z (south) and its seat at -z (north), so it faces north as modelled', async () => {
+    const { gamingChair } = await parseModels(files);
+    const position = gamingChair.getAttribute('position');
+    let backTop = -Infinity;
+    let frontTop = -Infinity;
+    for (let i = 0; i < position.count; i++) {
+      if (position.getZ(i) > 0.15) backTop = Math.max(backTop, position.getY(i));
+      if (position.getZ(i) < -0.15) frontTop = Math.max(frontTop, position.getY(i));
+    }
+    expect(backTop).toBeGreaterThan(frontTop + 0.4);
   });
 });
 

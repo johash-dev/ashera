@@ -14,6 +14,7 @@ export interface Models {
   readonly tv: BufferGeometry;
   /** Coloured by vertex colours (white covers, black core, violet glow): its material needs `vertexColors`. */
   readonly ps5: BufferGeometry;
+  readonly gamingChair: BufferGeometry;
 }
 
 /** The yaw that turns a north-facing model to face the given way (positive turns north towards west). */
@@ -33,6 +34,7 @@ export function facingYaw(facing: Facing): number {
 export const SOFA_MODEL_URL = `${import.meta.env.BASE_URL}models/sofa.glb`;
 export const TV_MODEL_URL = `${import.meta.env.BASE_URL}models/tv.glb`;
 export const PS5_MODEL_URL = `${import.meta.env.BASE_URL}models/ps5.glb`;
+export const GAMING_CHAIR_MODEL_URL = `${import.meta.env.BASE_URL}models/gaming-chair.glb`;
 
 /** The single mesh's geometry inside a GLB file's bytes. */
 async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
@@ -49,12 +51,13 @@ async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
 
 /** Parses the model files' bytes. */
 export async function parseModels(files: Record<keyof Models, ArrayBuffer>): Promise<Models> {
-  const [sofa, tv, ps5] = await Promise.all([
+  const [sofa, tv, ps5, gamingChair] = await Promise.all([
     parseGeometry(files.sofa),
     parseGeometry(files.tv),
     parseGeometry(files.ps5),
+    parseGeometry(files.gamingChair),
   ]);
-  return { sofa, tv, ps5 };
+  return { sofa, tv, ps5, gamingChair };
 }
 
 async function fetchBytes(url: string): Promise<ArrayBuffer> {
@@ -65,10 +68,11 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
 
 /** Fetches and parses every model. Fails loudly: a missing file is a broken build, not an empty room. */
 export async function loadModels(): Promise<Models> {
-  const [sofa, tv, ps5] = await Promise.all([
+  const [sofa, tv, ps5, gamingChair] = await Promise.all([
     fetchBytes(SOFA_MODEL_URL),
     fetchBytes(TV_MODEL_URL),
     fetchBytes(PS5_MODEL_URL),
+    fetchBytes(GAMING_CHAIR_MODEL_URL),
   ]);
-  return parseModels({ sofa, tv, ps5 });
+  return parseModels({ sofa, tv, ps5, gamingChair });
 }

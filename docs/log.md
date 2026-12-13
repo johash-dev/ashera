@@ -420,3 +420,11 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - One mesh, one material, but three colours, so the colours live in the model as vertex colours and the app's PS5 material just turns `vertexColors` on (ADR 0005 said "material is made in the app"; this is the same idea, the model carries only plain colours). `Items` now draws the sofa and the PS5 through one `ModelMesh`. The code-built `ps5Boxes` and its test, and the `ps5Side`/`ps5Core` look colours, are removed.
 - Unit test parses the real GLB: vertex colours present, size equals the Catalog PS5 within an inch, stands on the floor centred.
 - Not done: no View shows the PS5 well (it sits in the shelf behind the chair), so the owner's check was a temporary close-up camera, not committed. The logo is the letters "PS" in Blender's default font, not the real mark. Not tested: the model's facing (front towards +z when the Item faces south) beyond looking at the render.
+
+## [2026-12-13] feature | Gaming chair: all-black Razer Iskur, modelled in Blender
+
+- Owner: the box-built chair looked floating and generic; asked for a full-black Razer gaming chair modelled in Blender. A research subagent gathered the Iskur's look and Razer's published Iskur V2 sizes (seat 530 mm wide, 450 mm deep, backrest 855 mm, base 690 mm across, 60 mm casters); no owner photo was shared.
+- Signature traits modelled: racing-bucket seat with raised side bolsters, tall backrest with wide shoulder wings, built-in lumbar bulge, strap-on head cushion, 4D armrests, black five-star base on casters. One black leather material (`LOOK.chairLeather`).
+- `scripts/blender/gaming_chair.py` writes `public/models/gaming-chair.glb` (about 370 KB, over the ADR's ~300 KB aim). The Catalog chair is now 26.8 × 52.3 × 27.4 in (its model's size); same spot at the desk, now standing on its casters on the floor and rug.
+- Removed the old box-built chair (`chairBoxes` and its tests, three chair colours incl. the violet stripes). `models.ts` now loads and parses the chair model too; a unit test checks the chair GLB's size, footing and facing.
+- Not done: no side-by-side with a photo of the real chair (none shared; sizes are the V2's, the original Iskur's are unverified), no Razer logo or stitching, chair does not swivel; visual snapshot baselines not updated yet.
