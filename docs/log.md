@@ -389,3 +389,14 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 ## [2026-12-13] decision | `/open`: see the room, then pick where to continue
 
 - New `/open` skill: opens the app in the desktop app's browser pane (reusing it if it is already running), checks it drew without errors, then asks the owner where to continue: an open PR, the next slice, a draft spec, or something new.
+
+## [2026-12-13] feature | Bouclé sofa, modelled in Blender
+
+- Owner shared a photo of an armless channelled bouclé seat. Grill: three seats of about 1.9 ft (5.7 ft in all, 3 ft deep) in the old sofa's spot on the south wall from the window corner, facing the TV; one roll per seat; no arms or legs; black bouclé. Spec `docs/specs/boucle-sofa.md`.
+- Two code-built versions (plain rounded rolls, then stuffed cushions with a bouclé bump) both read as "rounded boxes making up a similar shape" to the owner. Owner then directed: model 3D objects in Blender from here on. New ADR 0005 (assets and pipeline are a one-way door).
+- Sofa: `scripts/blender/sofa.py` builds three seats (the photo's side profile with large rounded corners, extruded, sides rounded, seat tops sunk a little, 1.2 cm seams) and writes `public/models/sofa.glb` (about 300 KB, one mesh, one material, metres, on the floor, facing north). Run through the Blender MCP.
+- App: `models.ts` loads and parses it (three's `GLTFLoader`, no new dependency, no CDN); `useModels` loads before the scene starts; `Items` places it from the Item's position and facing. Bouclé bump (`boucle.ts`) is laid on the material in the app. The code-built sofa (`sofaBoxes`, `cushion.ts`, the pillow shape) is removed. Still one material, one draw call.
+- Unit test parses the real GLB: size equals the Catalog sofa within an inch, stands on the floor centred, faces north.
+- Rug and frames unchanged. No new Room measurements, so no new "Measured values" rows. The sofa's sizes are estimates from the photo.
+- Not done: a side-by-side with the photo file (the photo is only in the chat, not in `docs/reference/photos/`). The Blender preview and in-app renders are on the Approval card for comparison by eye.
+- Noticed, not fixed: the Blender scene's default cube is hidden from render (preview only); the scene is unsaved.

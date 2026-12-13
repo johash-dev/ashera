@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
 import { type Item, TV_LEG_HEIGHT } from '../editor';
+import { boucleTexture } from './boucle';
+import { facingYaw, FEET_PER_METRE, type Models } from './models';
 import {
   chairBoxes,
   deskBoxes,
@@ -42,6 +44,7 @@ type ItemMaterials = Record<
   | 'chairBody'
   | 'chairTrim'
   | 'chairStripe'
+  | 'sofa'
   | 'rug'
   | 'rugBorder'
   | 'rugLine'
@@ -258,6 +261,20 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
+/** The sofa: the Blender model (metres, standing on the floor, facing north) placed in the Item's box. */
+function SofaMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
+  const [x, y, z] = item.position;
+  return (
+    <mesh
+      geometry={models.sofa}
+      material={materials.sofa}
+      position={[x, y - item.size[1] / 2, z]}
+      rotation-y={facingYaw(item.facing)}
+      scale={FEET_PER_METRE}
+    />
+  );
+}
+
 function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
   const { base, field, lines } = useMemo(() => rugBoxes(item), [item]);
   const baseBoxes = useMemo(() => [base], [base]);
@@ -271,7 +288,7 @@ function RugMeshes({ item, materials }: { item: Item; materials: ItemMaterials }
   );
 }
 
-function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
+function ItemMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
   switch (item.type) {
     case 'tv-stand':
       return <StandMeshes item={item} materials={materials} />;
@@ -292,6 +309,8 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
       return <KeyboardMeshes item={item} materials={materials} />;
     case 'mouse':
       return <MouseMeshes item={item} materials={materials} />;
+    case 'sofa':
+      return <SofaMeshes item={item} models={models} materials={materials} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
@@ -308,7 +327,7 @@ function ItemMeshes({ item, materials }: { item: Item; materials: ItemMaterials 
 }
 
 /** The Items of the starter arrangement, drawn where the editor placed them. */
-export function Items({ items }: { items: readonly Item[] }) {
+export function Items({ items, models }: { items: readonly Item[]; models: Models }) {
   const materials = useMemo<ItemMaterials>(
     () => ({
       standBody: new MeshStandardMaterial({ color: LOOK.standBody, roughness: 0.5 }),
@@ -338,6 +357,12 @@ export function Items({ items }: { items: readonly Item[] }) {
       }),
       chairBody: new MeshStandardMaterial({ color: LOOK.chairBody, roughness: 0.6 }),
       chairStripe: new MeshStandardMaterial({ color: LOOK.chairStripe, roughness: 0.7 }),
+      sofa: new MeshStandardMaterial({
+        color: LOOK.sofa,
+        roughness: 1,
+        bumpMap: boucleTexture(),
+        bumpScale: 1,
+      }),
       rug: new MeshStandardMaterial({ color: LOOK.rug, roughness: 1 }),
       rugBorder: new MeshStandardMaterial({ color: LOOK.rugBorder, roughness: 1 }),
       rugLine: new MeshStandardMaterial({ color: LOOK.rugLine, roughness: 0.9 }),
@@ -351,7 +376,13 @@ export function Items({ items }: { items: readonly Item[] }) {
     }),
     [],
   );
-  useEffect(() => () => Object.values(materials).forEach((material) => material.dispose()), [materials]);
+  useEffect(
+    () => () => {
+      materials.sofa.bumpMap?.dispose();
+      Object.values(materials).forEach((material) => material.dispose());
+    },
+    [materials],
+  );
 
   const root = useRef<Group>(null);
   useShadowFlags(root, { cast: true, receive: true }, items);
@@ -360,7 +391,7 @@ export function Items({ items }: { items: readonly Item[] }) {
     <group ref={root}>
       {items.map((item) => (
         <group key={item.id}>
-          <ItemMeshes item={item} materials={materials} />
+          <ItemMeshes item={item} models={models} materials={materials} />
         </group>
       ))}
     </group>

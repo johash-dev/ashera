@@ -11,6 +11,7 @@ Read this first. Every doc in the repo is listed here with one line; `npm run do
 ## Product
 
 - [concept.md](concept.md) — vision, decisions, phases, brand
+- [adr/0005-blender-models.md](adr/0005-blender-models.md) — real objects modelled in Blender, shown as GLB files
 - [room-spec.md](room-spec.md) — where the measurements came from and what is still unmeasured
 
 ## Engineering
@@ -39,6 +40,7 @@ One per feature, from [the template](specs/_template.md).
 - [object-detail](specs/object-detail.md) — detail pass: shapes, materials and small details for every existing Item, one group per slice
 - [real-colours](specs/real-colours.md) — real room colours: white floor and walls, grey PC wall, black desk and TV, charcoal sofa
 - [tv-console](specs/tv-console.md) — the TV stand redrawn as Asher's bought console (dark three-front cabinet, raised grey end with open shelf), TV at its left end, PS5 in the shelf
+- [boucle-sofa](specs/boucle-sofa.md) — three armless black bouclé seats on the south wall, built like the owner's photo
 
 - [photoreal-pass](specs/photoreal-pass.md) — draft, Phase 3: game-engine diorama look (live light rig, soft shadows, glow, bevels), not photoreal
 

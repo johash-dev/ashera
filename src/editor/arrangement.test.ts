@@ -7,7 +7,7 @@ import { TV_SIZES } from './tvWall';
 describe.each(TV_SIZES)('starterArrangement with the %i″ TV', (tvSize) => {
   const items = starterArrangement(ASHERS_ROOM, tvSize);
 
-  it('has the TV wall, the desk and its setup, and no sofa', () => {
+  it('has the TV wall, the desk and its setup, and the sofa', () => {
     const types = items.map((i) => i.type);
     for (const type of [
       'tv-stand',
@@ -17,6 +17,7 @@ describe.each(TV_SIZES)('starterArrangement with the %i″ TV', (tvSize) => {
       'keyboard',
       'mouse',
       'gaming-chair',
+      'sofa',
       'rug',
       'pegboard',
       'headphones',
@@ -24,7 +25,6 @@ describe.each(TV_SIZES)('starterArrangement with the %i″ TV', (tvSize) => {
       'frame',
     ])
       expect(types).toContain(type);
-    expect(types.some((type) => type.startsWith('sofa'))).toBe(false);
   });
 
   it('keeps every Item within the floor and below every Beam', () => {

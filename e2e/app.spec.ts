@@ -58,6 +58,7 @@ test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV 
     'keyboard',
     'mouse',
     'gaming-chair',
+    'sofa',
     'rug',
     'pegboard',
     'headphones',
@@ -91,6 +92,17 @@ test('the desk stands against the east wall, facing west, between the TV stand a
   const desk = await page.evaluate(() => window.__ASHERA__?.items.find((item) => item.type === 'desk'));
   // 2 ft deep off the east wall (x = 5), its 4 ft run starting at the TV stand's front (z = -3.4375).
   expect(desk).toEqual({ type: 'desk', size: [4, 2.5, 2], position: [4, 1.25, -1.4375], facing: 'west' });
+});
+
+test('the sofa stands on the south wall from the window corner, facing north', async ({ page }) => {
+  await openView(page, 'left');
+  const sofa = await page.evaluate(() => window.__ASHERA__?.items.find((item) => item.type === 'sofa'));
+  // Three 1.9 ft seats: 5.7 ft from the window wall (x = -5), 3 ft deep off the south wall (z = 4.5).
+  expect(sofa?.facing).toBe('north');
+  expect(sofa?.size[0]).toBeCloseTo(5.7);
+  expect(sofa?.size.slice(1)).toEqual([2.5, 3]);
+  expect(sofa?.position[0]).toBeCloseTo(-5 + 5.7 / 2);
+  expect(sofa?.position.slice(1)).toEqual([1.25, 3]);
 });
 
 test('the pegboard hangs on the east wall above the desk, facing west', async ({ page }) => {
