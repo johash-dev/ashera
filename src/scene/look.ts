@@ -14,9 +14,10 @@ export const LOOK = {
   doorHandle: '#6d7080',
   /** Brown wood of the Door leaf, as in docs/reference/photos. */
   doorWood: '#7a4a28',
-  /** The floating TV stand: near-black body, its doors a shade lighter so the seams show. */
+  /** The floating TV stand (Asher's console): near-black cabinet, its fronts a shade lighter so the seams show, mid-grey sleeve at the east end. */
   standBody: '#101016',
-  standDoor: '#262838',
+  standFront: '#1c1d26',
+  standSleeve: '#5a5d66',
   /** The TV: full black, a black glossy screen inside a black edge (no glow). */
   tvScreen: '#050508',
   tvEdge: '#050508',

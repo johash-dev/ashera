@@ -65,9 +65,10 @@ Wall names are **real compass directions** (north is geographic north).
 
 The TV wall, following the owner's sketch and a mood picture shared in chat:
 
-- **TV stand:** black cabinet hung on the north wall, 8 ft long × 1.5 ft high × 1 ft deep, 6 in above the floor (top at 2 ft), centred on the wall; two wide doors.
-- **TV:** 55" or 65" (undecided — compare in the app), standing on its own feet on the stand, centred.
-- **PS5:** upright on the stand, left of the TV. **Soundbar:** on the stand, centred in front of the TV.
+- **TV stand:** hung on the north wall, 8 ft long × 1.5 ft high × 1 ft deep, 6 in above the floor (top at 2 ft), centred on the wall. Design (owner's bought console, photo shared in chat 2026-12-13): a near-black cabinet with three flat, handle-less fronts on the west (left) side, and a lighter grey sleeve on the east (right) end whose top sits slightly higher than the cabinet's, with an open shelf under it, closed at the east end. Part proportions are estimated from the photo; the overall size is unchanged.
+- **TV:** 55" or 65" (undecided — compare in the app), standing on its own feet on the stand, at its west (left) end so the gaming chair does not block the view from the south side of the Room.
+- **Soundbar:** on the stand, centred in front of the TV. **PS5:** in the open shelf under the grey raised top (agreed by default 2026-12-13; was upright left of the TV).
+- **Raised grey top:** kept free for props or light sources, decided with the lighting.
 - **Slat panel:** black vertical slats covering the whole north wall, corner to corner and floor to ceiling, with cut-outs for its socket and data plate.
 - Later: controller and plant décor; green glow under the stand (Phase 3 lighting).
 

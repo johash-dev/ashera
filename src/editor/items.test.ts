@@ -43,6 +43,19 @@ describe('itemsIntersect', () => {
     expect(itemsIntersect(item([0, 0.5, 0], [1, 1, 1]), rug)).toBe(false);
   });
 
+  it('lets Items rest on or stand inside the TV stand: within its footprint is not intersecting', () => {
+    const stand: Item = { ...item([0, 1.25, 0], [8, 1.5, 1]), type: 'tv-stand' };
+    const inShelf = item([3, 1, 0], [0.3, 1.1, 0.7]);
+    expect(itemsIntersect(stand, inShelf)).toBe(false);
+    expect(itemsIntersect(inShelf, stand)).toBe(false);
+  });
+
+  it('still counts an Item reaching past the TV stand’s footprint as intersecting it', () => {
+    const stand: Item = { ...item([0, 1.25, 0], [8, 1.5, 1]), type: 'tv-stand' };
+    expect(itemsIntersect(stand, item([0, 1, 0.8], [1, 1, 1]))).toBe(true);
+    expect(itemsIntersect(item([4.2, 1, 0], [1, 1, 1]), stand)).toBe(true);
+  });
+
   it('compares the boxes along the Room axes, whichever way each Item faces', () => {
     // 4 ft wide, 1 ft deep: facing west it reaches 2 ft north and south of its centre.
     const turned = item([0, 1, 0], [4, 2, 1], 'west');

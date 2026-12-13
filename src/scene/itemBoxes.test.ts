@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Item } from '../editor';
+import { type Item, TV_STAND } from '../editor';
 import {
   chairBoxes,
   deskBoxes,
@@ -28,53 +28,68 @@ const STAND: Item = {
 };
 
 describe('standBoxes', () => {
+  // 8 ft wide, facing south, so its west end is at x = -4 and its front at z = -3.5; floor at y = 0.5.
   const BOX = { position: STAND.position, size: STAND.size };
+  const parts = () => standBoxes(STAND);
+  const all = () => {
+    const { cabinet, plinth, fronts, sleeve } = parts();
+    return [cabinet, plinth, ...fronts, ...sleeve];
+  };
+  const west = (b: Box) => b.position[0] - b.size[0] / 2;
+  const east = (b: Box) => b.position[0] + b.size[0] / 2;
+  const bottom = (b: Box) => b.position[1] - b.size[1] / 2;
+  const top = (b: Box) => b.position[1] + b.size[1] / 2;
+  const { cabinetLength, cabinetDrop, slab, sleeveTopLength, sleeveBottomLength } = TV_STAND;
 
   it('keeps every part within the Item box', () => {
-    const { body, top, doors, handles } = standBoxes(STAND, 2);
-    for (const part of [body, top, ...doors, ...handles]) expect(within(part, BOX)).toBe(true);
+    for (const part of all()) expect(within(part, BOX)).toBe(true);
   });
 
-  it('lays a top slab over the whole footprint, flush with the stand’s top', () => {
-    const { top } = standBoxes(STAND, 2);
-    expect(top.size[0]).toBe(8);
-    expect(top.size[2]).toBe(1);
-    expect(top.position[1] + top.size[1] / 2).toBeCloseTo(1.25 + 0.75);
+  it('runs the near-black cabinet from the west end, its top a little below the stand’s top', () => {
+    const { cabinet } = parts();
+    expect(west(cabinet)).toBeCloseTo(-4);
+    expect(east(cabinet)).toBeCloseTo(-4 + cabinetLength);
+    expect(top(cabinet)).toBeCloseTo(2 - cabinetDrop);
   });
 
-  it('puts the doors side by side on the front face, with equal gaps around them', () => {
-    const { doors } = standBoxes(STAND, 2);
-    expect(doors).toHaveLength(2);
-    const [left, right] = doors;
-    if (!left || !right) throw new Error('expected two doors');
-    expect(left.position[0]).toBeCloseTo(-right.position[0]);
-    expect(left.size[0]).toBeCloseTo(right.size[0]);
-    const gap = Math.abs(right.position[0] - left.position[0]) - left.size[0];
-    expect(4 - (Math.max(left.position[0], right.position[0]) + left.size[0] / 2)).toBeCloseTo(gap); // edge gap = middle gap
-    expect(left.position[2] + left.size[2] / 2).toBeLessThan(-3.5); // set into the front face (south)
-    expect(left.position[2] + left.size[2] / 2).toBeGreaterThan(-3.5 - 0.05);
+  it('puts the flat fronts side by side across the cabinet’s front only, equal in width', () => {
+    const { cabinet, fronts } = parts();
+    expect(fronts).toHaveLength(3);
+    for (const front of fronts) {
+      expect(front.size[0]).toBeCloseTo(fronts[0]?.size[0] ?? 0);
+      expect(west(front)).toBeGreaterThan(west(cabinet));
+      expect(east(front)).toBeLessThan(east(cabinet));
+      expect(top(front)).toBeLessThan(top(cabinet));
+      expect(front.position[2] + front.size[2] / 2).toBeCloseTo(-3.5); // flush with the front (south)
+    }
   });
 
-  it('keeps the doors clear of the top slab and the floor-side edge, a gap above and below', () => {
-    const { top, doors } = standBoxes(STAND, 2);
-    const [door] = doors;
-    if (!door) throw new Error('expected a door');
-    expect(door.position[1] + door.size[1] / 2).toBeLessThan(top.position[1] - top.size[1] / 2);
-    expect(door.position[1] - door.size[1] / 2).toBeGreaterThan(0.5);
+  it('wraps the east end in the grey sleeve: top slab flush with the stand’s top, end panel, bottom slab', () => {
+    const [topSlab, endPanel, bottomSlab] = parts().sleeve;
+    if (!topSlab || !endPanel || !bottomSlab) throw new Error('expected three sleeve parts');
+    expect(top(topSlab)).toBeCloseTo(2);
+    expect(topSlab.size[1]).toBeCloseTo(slab);
+    expect(west(topSlab)).toBeCloseTo(4 - sleeveTopLength);
+    expect(east(endPanel)).toBeCloseTo(4);
+    expect(endPanel.size[0]).toBeCloseTo(slab);
+    expect(bottom(bottomSlab)).toBeCloseTo(0.5);
+    expect(west(bottomSlab)).toBeCloseTo(4 - sleeveBottomLength);
   });
 
-  it('puts a handle on each door’s inner edge, in front of the door, flush with the stand’s front', () => {
-    const { doors, handles } = standBoxes(STAND, 2);
-    expect(handles).toHaveLength(2);
-    handles.forEach((handle, i) => {
-      const door = doors[i];
-      if (!door) throw new Error('expected a door');
-      expect(handle.position[2]).toBeGreaterThan(door.position[2]);
-      expect(handle.position[2] + handle.size[2] / 2).toBeCloseTo(-3.5);
-      // Towards the middle of the stand: closer to x = 0 than the door's centre.
-      expect(Math.abs(handle.position[0])).toBeLessThan(Math.abs(door.position[0]));
-      expect(Math.abs(handle.position[0] - door.position[0])).toBeLessThan(door.size[0] / 2);
-    });
+  it('raises the sleeve’s top slab clear above the cabinet where they overlap', () => {
+    const { cabinet, sleeve } = parts();
+    const [topSlab] = sleeve;
+    if (!topSlab) throw new Error('expected a top slab');
+    expect(west(topSlab)).toBeLessThan(east(cabinet));
+    expect(bottom(topSlab)).toBeGreaterThanOrEqual(top(cabinet));
+  });
+
+  it('leaves the open shelf empty: no part between the cabinet and the end panel, between the slabs', () => {
+    const shelf: Box = {
+      position: [(-4 + cabinetLength + 4 - slab) / 2, 1.25, -4],
+      size: [8 - cabinetLength - slab, 1.5 - 2 * slab, 1],
+    };
+    for (const part of all()) expect(overlaps(part, shelf)).toBe(false);
   });
 });
 
@@ -302,6 +317,13 @@ describe('deskBoxes', () => {
 });
 
 /** True when `inner` lies within `outer` on every axis (feet, with a hair of rounding). */
+/** True when two boxes share volume; boxes that only touch do not. */
+function overlaps(a: Box, b: Box): boolean {
+  return ([0, 1, 2] as const).every(
+    (axis) => Math.abs(a.position[axis] - b.position[axis]) < (a.size[axis] + b.size[axis]) / 2 - 1e-9,
+  );
+}
+
 function within(inner: Box, outer: Box): boolean {
   return ([0, 1, 2] as const).every((axis) => {
     const gap = Math.abs(inner.position[axis] - outer.position[axis]);

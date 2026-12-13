@@ -33,12 +33,26 @@ const AXES = [0, 1, 2] as const;
 /** A floor covering other Items stand on, so it never counts as intersecting them. */
 const isFloorCovering = (item: Item) => item.type === 'rug';
 
+/** True when `inner`'s footprint lies within `outer`'s (west–east and north–south). */
+function footprintWithin(inner: ItemBox, outer: ItemBox): boolean {
+  return ([0, 2] as const).every(
+    (axis) =>
+      Math.abs(inner.position[axis] - outer.position[axis]) <=
+      (outer.size[axis] - inner.size[axis]) / 2 + TOUCH_TOLERANCE,
+  );
+}
+
+/** The TV stand: its top steps down and it has an open shelf, so Items rest on or stand inside its box. */
+const holdsItems = (holder: Item, other: Item) =>
+  holder.type === 'tv-stand' && footprintWithin(itemBox(other), itemBox(holder));
+
 /**
- * True when two Items' boxes overlap; boxes that only touch (one resting on another) do not, and a
- * rug (a floor covering) overlaps nothing.
+ * True when two Items' boxes overlap; boxes that only touch (one resting on another) do not, a rug
+ * (a floor covering) overlaps nothing, and an Item within the TV stand's footprint rests on or in it.
  */
 export function itemsIntersect(a: Item, b: Item): boolean {
   if (isFloorCovering(a) || isFloorCovering(b)) return false;
+  if (holdsItems(a, b) || holdsItems(b, a)) return false;
   const boxA = itemBox(a);
   const boxB = itemBox(b);
   return AXES.every((axis) => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MeshStandardMaterial } from 'three';
-import { type Item, TV_LEG_HEIGHT, TV_STAND_DOORS } from '../editor';
+import { type Item, TV_LEG_HEIGHT } from '../editor';
 import {
   chairBoxes,
   deskBoxes,
@@ -25,7 +25,8 @@ import { archIn, cylinderIn, ellipsoidIn } from './mergedBoxes';
 
 type ItemMaterials = Record<
   | 'standBody'
-  | 'standDoor'
+  | 'standFront'
+  | 'standSleeve'
   | 'tvPanel'
   | 'tvScreen'
   | 'ps5Side'
@@ -54,14 +55,13 @@ type ItemMaterials = Record<
 >;
 
 function StandMeshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { body, top, doors, handles } = useMemo(() => standBoxes(item, TV_STAND_DOORS), [item]);
-  const carcass = useMemo(() => [body], [body]);
-  const lighter = useMemo(() => [top, ...doors], [top, doors]);
+  const { cabinet, plinth, fronts, sleeve } = useMemo(() => standBoxes(item), [item]);
+  const carcass = useMemo(() => [cabinet, plinth], [cabinet, plinth]);
   return (
     <>
       <MergedBoxes boxes={carcass} material={materials.standBody} />
-      <MergedBoxes boxes={lighter} material={materials.standDoor} />
-      <MergedBoxes boxes={handles} material={materials.deviceTrim} />
+      <MergedBoxes boxes={fronts} material={materials.standFront} />
+      <MergedBoxes boxes={sleeve} material={materials.standSleeve} />
     </>
   );
 }
@@ -312,7 +312,8 @@ export function Items({ items }: { items: readonly Item[] }) {
   const materials = useMemo<ItemMaterials>(
     () => ({
       standBody: new MeshStandardMaterial({ color: LOOK.standBody, roughness: 0.5 }),
-      standDoor: new MeshStandardMaterial({ color: LOOK.standDoor, roughness: 0.4 }),
+      standFront: new MeshStandardMaterial({ color: LOOK.standFront, roughness: 0.4 }),
+      standSleeve: new MeshStandardMaterial({ color: LOOK.standSleeve, roughness: 0.5 }),
       tvPanel: new MeshStandardMaterial({
         color: LOOK.tvEdge,
         emissive: LOOK.tvEdge,

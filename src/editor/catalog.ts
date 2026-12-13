@@ -134,8 +134,24 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   },
 };
 
-/** Doors across the front of the TV stand, side by side (owner's sketch). */
-export const TV_STAND_DOORS = 2;
+/**
+ * The TV stand's design (Asher's bought console, docs/specs/tv-console.md): a near-black cabinet from
+ * the west end with flat fronts, and a grey sleeve at the east end — a top slab a little above the
+ * cabinet's top, an end panel and a bottom slab running under the cabinet — leaving an open shelf.
+ * Lengths are measured from the stand's west end; proportions estimated from the owner's photo.
+ */
+export const TV_STAND = {
+  fronts: 3,
+  cabinetLength: 5.8,
+  /** How far the cabinet's top sits below the stand's top (the sleeve's top). */
+  cabinetDrop: inches(1.25),
+  /** Thickness of the sleeve's top slab, end panel and bottom slab. */
+  slab: inches(1),
+  /** Lengths of the sleeve's top and bottom slabs, from the east end. */
+  sleeveTopLength: 3.5,
+  sleeveBottomLength: 5.6,
+  placeholder: true,
+} as const;
 
 /** The Slat panel over the TV wall: a felt backing with vertical slats in front (typical acoustic panel). */
 export const SLAT_PANEL = {
