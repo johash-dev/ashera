@@ -469,3 +469,8 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - Each light now has a `maxIntensity` (what 100 % means) and an optional `label`. A new Lights panel (button bottom-right, works on phones) lists every labelled light with an on/off switch and a dimmer, through the existing `setLight` path; later slices only add lights. The rig's state moved from `SceneCanvas` to a `useLightRig` hook so the panel and the scene share it.
 - Drawn as one emissive bar plus one `rectAreaLight`: one more draw call and one more real-time light.
 - Not done in this slice: the other eight lights, ceiling dimmer, visual baselines (via the `update-snapshots` workflow). The Header does not yet fit a phone's width (View buttons run off the right edge); not touched here.
+
+## [2026-12-13] feature | TV backlight and a dimmable ceiling light
+
+- A neutral white (6500 K) bias light sits behind the TV panel and glows back onto the Slat panel round the TV's edges; placed from the TV Item, so it follows the TV. It never lights the screen. A strip light can now have an optional glow width (`spread`).
+- The ceiling light is named "Ceiling light", so the Lights panel has its switch and dimmer; it still starts at 100 %. Slice 2 of docs/specs/lighting-preview.md.

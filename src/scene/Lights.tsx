@@ -36,7 +36,7 @@ function StripFor({ light }: { light: Extract<Light, { kind: 'strip' }> }) {
     <group position={[...light.position]} quaternion={aim}>
       <rectAreaLight
         width={light.length}
-        height={STRIP_LIGHT_WIDTH}
+        height={light.spread ?? STRIP_LIGHT_WIDTH}
         color={light.colour}
         intensity={intensity}
       />

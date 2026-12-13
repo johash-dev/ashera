@@ -1,10 +1,11 @@
-import { frontDirection, inches, type Item, itemBox } from '../editor';
+import { frontDirection, inches, type Item, itemBox, TV_LEG_HEIGHT } from '../editor';
 import { type Fitting, floorBounds, type Room } from '../room';
 import {
   CEILING_LIGHT_INTENSITY,
   LOOK,
   RIM_LIGHT_COLOUR,
   RIM_LIGHT_INTENSITY,
+  TV_BACKLIGHT_INTENSITY,
   TV_STAND_GLOW_INTENSITY,
 } from './look';
 
@@ -44,6 +45,8 @@ export interface StripLight extends LightBase {
   readonly along: Vec3;
   /** The way the glow points (a unit vector). */
   readonly facing: Vec3;
+  /** Feet: how wide the glow is across `along`. Defaults to a narrow line, like an LED strip. */
+  readonly spread?: number;
 }
 
 export type Light = PanelLight | RimLight | StripLight;
@@ -124,11 +127,47 @@ export function tvStandGlow(stand: Item): StripLight {
   };
 }
 
+/**
+ * The TV backlight sits this far in from the panel's edges (ft) so it stays hidden behind the panel, and
+ * this far in front of the TV's back (ft): chosen for the look, not measured.
+ */
+const BACKLIGHT_EDGE_INSET = inches(2);
+const BACKLIGHT_SETBACK = inches(0.5);
+
+/**
+ * The TV's bias light: neutral white, hidden behind the panel and shining back at the Slat panel, so the wall
+ * glows evenly round the TV's edges. Placed from the TV Item, whichever way it faces; it never lights the screen.
+ */
+export function tvBacklight(tv: Item): StripLight {
+  const { centre, along, toBack, width, height, depth } = itemFrame(tv);
+  const back = depth / 2 - BACKLIGHT_SETBACK;
+  const panelHeight = height - TV_LEG_HEIGHT; // the feet are in the Item's box, under the panel
+  return {
+    id: 'tv-backlight',
+    label: 'TV backlight',
+    kind: 'strip',
+    position: [
+      centre[0] + toBack[0] * back,
+      centre[1] - height / 2 + TV_LEG_HEIGHT + panelHeight / 2,
+      centre[2] + toBack[2] * back,
+    ],
+    length: width - 2 * BACKLIGHT_EDGE_INSET,
+    spread: panelHeight - 2 * BACKLIGHT_EDGE_INSET,
+    along,
+    facing: toBack,
+    colour: LOOK.neutralWhite,
+    intensity: TV_BACKLIGHT_INTENSITY,
+    maxIntensity: TV_BACKLIGHT_INTENSITY,
+    on: true,
+  };
+}
+
 function panelLight(room: Room, fitting: Fitting): PanelLight {
   const { minX, minZ } = floorBounds(room);
   const [u, v] = fitting.centre;
   return {
     id: fitting.id,
+    label: 'Ceiling light',
     kind: 'panel',
     position: [minX + u, room.ceilingHeight - PANEL_DROP, minZ + v],
     size: fitting.size,
@@ -139,7 +178,7 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, and the TV stand's glow. */
+/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow and the TV's backlight. */
 export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
@@ -154,7 +193,8 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
     on: true,
   };
   const stand = items.find((item) => item.type === 'tv-stand');
-  return [...panels, rim, ...(stand ? [tvStandGlow(stand)] : [])];
+  const tv = items.find((item) => item.type === 'tv-55');
+  return [...panels, rim, ...(stand ? [tvStandGlow(stand)] : []), ...(tv ? [tvBacklight(tv)] : [])];
 }
 
 /** The rig with one light changed; an unknown id leaves it as it was. */

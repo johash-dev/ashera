@@ -61,6 +61,8 @@ export const LOOK = {
   accent: '#7c5cff',
   /** The warm amber (about 2000 K) of the planned LED strips (docs/specs/lighting-preview.md). */
   accentAmber: '#ffa040',
+  /** Neutral white (6500 K): the TV's backlight. */
+  neutralWhite: '#f2f4ff',
 } as const;
 
 /** Opacity of the floor-tile joints; faint on purpose. */
@@ -80,6 +82,8 @@ export const FLOOR_SHADE_DEPTH = 0.3;
 export const FLOOR_SHADE_RANGE = 2;
 /** Brightness of the amber glow under the TV stand: chosen for the look, not measured. */
 export const TV_STAND_GLOW_INTENSITY = 20;
+/** Brightness of the neutral white glow behind the TV. */
+export const TV_BACKLIGHT_INTENSITY = 20;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

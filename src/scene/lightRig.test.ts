@@ -11,6 +11,7 @@ import {
   lightRowChange,
   lightRows,
   type StripLight,
+  tvBacklight,
   tvStandGlow,
   updateLight,
 } from './lightRig';
@@ -18,6 +19,8 @@ import {
 const items = starterArrangement(room);
 const stand = items.find((item) => item.type === 'tv-stand');
 if (!stand) throw new Error('the starter arrangement has no TV stand');
+const tv = items.find((item) => item.type === 'tv-55');
+if (!tv) throw new Error('the starter arrangement has no TV');
 
 describe('defaultLightRig', () => {
   const rig = defaultLightRig(room, items);
@@ -37,6 +40,19 @@ describe('defaultLightRig', () => {
     const glow = rig.find((light) => light.id === 'tv-stand-glow');
     expect(glow).toMatchObject({ kind: 'strip', colour: LOOK.accentAmber, on: true });
     expect(LOOK.accentAmber).toBe('#ffa040');
+  });
+
+  it('has the neutral white TV backlight and a named, full-brightness ceiling light', () => {
+    expect(rig.find((light) => light.id === 'tv-backlight')).toMatchObject({
+      kind: 'strip',
+      label: 'TV backlight',
+      colour: LOOK.neutralWhite,
+      on: true,
+    });
+    expect(LOOK.neutralWhite).toBe('#f2f4ff');
+    const ceiling = rig.find((light) => light.id === 'ceiling-light');
+    expect(ceiling).toMatchObject({ label: 'Ceiling light', intensity: 30, on: true });
+    expect(ceiling && dimLevel(ceiling)).toBe(1);
   });
 
   it('starts with every light on and visible', () => {
@@ -106,6 +122,42 @@ describe('tvStandGlow', () => {
   });
 });
 
+describe('tvBacklight', () => {
+  const glow = tvBacklight(tv);
+
+  it('hides behind the panel, facing the Slat panel, inside the Room', () => {
+    const [x, y, z] = glow.position;
+    const [tx, ty, tz] = tv.position;
+    const [width, height, depth] = tv.size;
+    expect(glow.facing).toEqual([0, 0, -1]); // the TV faces south, so its back is to the north Wall
+    expect(z).toBeLessThan(tz);
+    expect(z).toBeGreaterThan(tz - depth / 2);
+    expect(glow.length).toBeLessThan(width);
+    expect(glow.length).toBeGreaterThan(width * 0.8);
+    expect(glow.spread ?? 0).toBeGreaterThan(height / 2);
+    expect(Math.abs(x - tx)).toBeLessThan(0.01);
+    expect(y).toBeGreaterThan(ty - height / 2);
+    expect(y).toBeLessThan(ty + height / 2);
+    const { minX, maxX, minZ, maxZ } = floorBounds(room);
+    expect(x - glow.length / 2).toBeGreaterThan(minX);
+    expect(x + glow.length / 2).toBeLessThan(maxX);
+    expect(z).toBeGreaterThan(minZ);
+    expect(z).toBeLessThan(maxZ);
+  });
+
+  it('follows the TV: its position, its size and its facing', () => {
+    const [x, y, z] = tv.position;
+    const moved = tvBacklight({ ...tv, position: [x + 1, y + 0.5, z] });
+    expect(moved.position[0]).toBeCloseTo(glow.position[0] + 1);
+    expect(moved.position[1]).toBeCloseTo(glow.position[1] + 0.5);
+    const wider = tvBacklight({ ...tv, size: [tv.size[0] + 1, tv.size[1], tv.size[2]] });
+    expect(wider.length).toBeCloseTo(glow.length + 1);
+    const west = tvBacklight({ ...tv, facing: 'west' });
+    expect(west.facing).toEqual([1, 0, 0]);
+    expect(west.position[0]).toBeGreaterThan(x);
+  });
+});
+
 describe('dimLevel', () => {
   const glow = tvStandGlow(stand);
 
@@ -167,11 +219,15 @@ describe('lightRows and lightRowChange', () => {
 
   it('lists only the lights that have a name, with their level', () => {
     const rows = lightRows(rig);
-    expect(rows).toEqual([{ id: 'tv-stand-glow', label: 'TV stand glow', on: true, level: 1 }]);
+    expect(rows).toEqual([
+      { id: 'ceiling-light', label: 'Ceiling light', on: true, level: 1 },
+      { id: 'tv-stand-glow', label: 'TV stand glow', on: true, level: 1 },
+      { id: 'tv-backlight', label: 'TV backlight', on: true, level: 1 },
+    ]);
     const dimmed = lightRows(
       rig.map((l) => (l.id === 'tv-stand-glow' ? { ...l, intensity: l.maxIntensity / 2 } : l)),
     );
-    expect(dimmed[0]?.level).toBeCloseTo(0.5);
+    expect(dimmed[1]?.level).toBeCloseTo(0.5);
   });
 
   it('turns a switch into on/off and a dimmer into an intensity, or both together', () => {

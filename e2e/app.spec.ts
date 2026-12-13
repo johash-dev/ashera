@@ -305,6 +305,50 @@ test('the Lights panel dimmer lowers the TV stand glow', async ({ page }) => {
   await expect.poll(glowIntensity).toBeCloseTo(full / 4);
 });
 
+test('the TV backlight is in the light rig, neutral white and on', async ({ page }) => {
+  await openView(page, 'overview');
+  const light = await page.evaluate(() => window.__ASHERA__?.lights.find((l) => l.id === 'tv-backlight'));
+  expect(light).toMatchObject({ kind: 'strip', colour: '#f2f4ff', on: true });
+  expect(light?.intensity).toBeGreaterThan(0);
+});
+
+for (const name of ['TV backlight', 'Ceiling light']) {
+  test(`the Lights panel switches the ${name}, changing the picture`, async ({ page }) => {
+    const errors = await openView(page, 'overview');
+    const canvas = page.getByTestId('scene-canvas');
+    await page.getByRole('button', { name: 'Lights' }).click();
+    const lightSwitch = page.getByRole('switch', { name });
+    await expect(lightSwitch).toBeChecked();
+    const shoot = async () => {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      return canvas.screenshot();
+    };
+    await page.waitForTimeout(500); // let the first frames settle
+    const lit = await shoot();
+    await lightSwitch.uncheck();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(false);
+    await lightSwitch.check();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('the Lights panel dims the ceiling light from 100 %', async ({ page }) => {
+  await openView(page, 'overview');
+  await page.getByRole('button', { name: 'Lights' }).click();
+  const slider = page.getByRole('slider', { name: 'Ceiling light brightness' });
+  await expect(slider).toHaveValue('100');
+  await slider.fill('50');
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.__ASHERA__?.lights.find((l) => l.id === 'ceiling-light')?.intensity),
+    )
+    .toBe(15);
+});
+
 for (const { id, label } of VIEWS) {
   test(`the ${label} View stays under 100 draw calls with the glow on`, async ({ page }) => {
     await openView(page, id);
