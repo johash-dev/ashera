@@ -385,3 +385,7 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 
 - The owner said Items keep coming out generic rather than like the real thing. New rule (CLAUDE.md "Likeness", wired into `/implement` steps 3 and 7): before building an Item modelled on a real object, list its 4–6 signature traits and rough measurements from the owner's photo and have the owner confirm them; before showing it, render it from the photo's angle beside the photo and adjust until every trait matches. The side-by-side image goes on the Approval card.
 - Considered and not adopted: a generic "no plain shapes, always detailed textures or ready-made models" rule. It clashes with the stylised look and doesn't fix proportions, which is where likeness comes from. Ready-made models stay a case-by-case one-way door.
+
+## [2026-12-13] decision | `/open`: see the room, then pick where to continue
+
+- New `/open` skill: opens the app in the desktop app's browser pane (reusing it if it is already running), checks it drew without errors, then asks the owner where to continue: an open PR, the next slice, a draft spec, or something new.
