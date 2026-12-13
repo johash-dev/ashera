@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { type Group, MeshStandardMaterial } from 'three';
+import { type BufferGeometry, type Group, type Material, MeshStandardMaterial } from 'three';
 import { type Item } from '../editor';
 import { boucleTexture } from './boucle';
 import { facingYaw, FEET_PER_METRE, type Models } from './models';
@@ -12,7 +12,6 @@ import {
   monitorBoxes,
   mouseBoxes,
   pegboardBoxes,
-  ps5Boxes,
   rugBoxes,
   shelfBoxes,
   soundbarBoxes,
@@ -30,8 +29,7 @@ type ItemMaterials = Record<
   | 'standSleeve'
   | 'tv'
   | 'tvScreen'
-  | 'ps5Side'
-  | 'ps5Core'
+  | 'ps5'
   | 'soundbarBody'
   | 'soundbarGrille'
   | 'deskTop'
@@ -64,19 +62,6 @@ function StandMeshes({ item, materials }: { item: Item; materials: ItemMaterials
       <MergedBoxes boxes={carcass} material={materials.standBody} />
       <MergedBoxes boxes={fronts} material={materials.standFront} />
       <MergedBoxes boxes={sleeve} material={materials.standSleeve} />
-    </>
-  );
-}
-
-function Ps5Meshes({ item, materials }: { item: Item; materials: ItemMaterials }) {
-  const { core, sides, base, strip } = useMemo(() => ps5Boxes(item), [item]);
-  const dark = useMemo(() => [core, base], [core, base]);
-  const stripBoxes = useMemo(() => [strip], [strip]);
-  return (
-    <>
-      <MergedBoxes boxes={dark} material={materials.ps5Core} />
-      <MergedBoxes boxes={sides} material={materials.ps5Side} />
-      <MergedBoxes boxes={stripBoxes} material={materials.accentGlow} />
     </>
   );
 }
@@ -239,27 +224,21 @@ function ChairMeshes({ item, materials }: { item: Item; materials: ItemMaterials
   );
 }
 
-/** The sofa: the Blender model (metres, standing on the floor, facing north) placed in the Item's box. */
-function SofaMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
+/** A Blender model (metres, standing on the floor, facing north) placed in the Item's box. */
+function ModelMesh({
+  item,
+  geometry,
+  material,
+}: {
+  item: Item;
+  geometry: BufferGeometry;
+  material: Material;
+}) {
   const [x, y, z] = item.position;
   return (
     <mesh
-      geometry={models.sofa}
-      material={materials.sofa}
-      position={[x, y - item.size[1] / 2, z]}
-      rotation-y={facingYaw(item.facing)}
-      scale={FEET_PER_METRE}
-    />
-  );
-}
-
-/** The TV: the Blender model (metres, standing on the floor, screen facing north) placed in the Item's box. */
-function TvMeshes({ item, models, materials }: { item: Item; models: Models; materials: ItemMaterials }) {
-  const [x, y, z] = item.position;
-  return (
-    <mesh
-      geometry={models.tv}
-      material={materials.tv}
+      geometry={geometry}
+      material={material}
       position={[x, y - item.size[1] / 2, z]}
       rotation-y={facingYaw(item.facing)}
       scale={FEET_PER_METRE}
@@ -285,9 +264,9 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
     case 'tv-stand':
       return <StandMeshes item={item} materials={materials} />;
     case 'tv-55':
-      return <TvMeshes item={item} models={models} materials={materials} />;
+      return <ModelMesh item={item} geometry={models.tv} material={materials.tv} />;
     case 'ps5':
-      return <Ps5Meshes item={item} materials={materials} />;
+      return <ModelMesh item={item} geometry={models.ps5} material={materials.ps5} />;
     case 'soundbar':
       return <SoundbarMeshes item={item} materials={materials} />;
     case 'desk':
@@ -301,7 +280,7 @@ function ItemMeshes({ item, models, materials }: { item: Item; models: Models; m
     case 'mouse':
       return <MouseMeshes item={item} materials={materials} />;
     case 'sofa':
-      return <SofaMeshes item={item} models={models} materials={materials} />;
+      return <ModelMesh item={item} geometry={models.sofa} material={materials.sofa} />;
     case 'rug':
       return <RugMeshes item={item} materials={materials} />;
     case 'pegboard':
@@ -331,8 +310,7 @@ export function Items({ items, models }: { items: readonly Item[]; models: Model
         roughness: 0.3,
       }),
       tvScreen: new MeshStandardMaterial({ color: LOOK.tvScreen, roughness: 0.15 }),
-      ps5Side: new MeshStandardMaterial({ color: LOOK.ps5Side, roughness: 0.35 }),
-      ps5Core: new MeshStandardMaterial({ color: LOOK.ps5Core, roughness: 0.4 }),
+      ps5: new MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), // the colours are in the model
       soundbarBody: new MeshStandardMaterial({ color: LOOK.soundbarBody, roughness: 0.5 }),
       soundbarGrille: new MeshStandardMaterial({ color: LOOK.soundbarGrille, roughness: 0.8 }),
       deskTop: new MeshStandardMaterial({ color: LOOK.deskTop, roughness: 0.6 }),

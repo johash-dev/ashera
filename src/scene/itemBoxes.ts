@@ -70,32 +70,6 @@ export function standBoxes(item: Item): { cabinet: Box; plinth: Box; fronts: Box
   };
 }
 
-/** Share of the PS5's width taken by each white side panel, and the height of its base plate. */
-const PS5_SIDE_SHARE = 0.3;
-const PS5_BASE = inches(0.6);
-
-/**
- * An upright PS5: a black core between white side panels on its east and west faces, a thin base plate
- * under them, and a glowing light strip down the front of the core.
- */
-export function ps5Boxes(item: Item): { core: Box; sides: Box[]; base: Box; strip: Box } {
-  const [width, height, depth] = item.size;
-  const side = width * PS5_SIDE_SHARE;
-  const stripDepth = inches(0.1);
-  return {
-    core: part(item, 0, PS5_BASE, -stripDepth / 2, [width - 2 * side, height - PS5_BASE, depth - stripDepth]),
-    sides: [-1, 1].map((dir) =>
-      part(item, (dir * (width - side)) / 2, PS5_BASE, 0, [side, height - PS5_BASE, depth]),
-    ),
-    base: part(item, 0, 0, 0, [width, PS5_BASE, depth]),
-    strip: part(item, 0, PS5_BASE + inches(1), depth / 2 - stripDepth / 2, [
-      inches(0.3),
-      height - PS5_BASE - inches(2),
-      stripDepth,
-    ]),
-  };
-}
-
 /** Width of the soundbar body left showing around its grille. */
 const SOUNDBAR_EDGE = 0.03;
 /** How far the grille is set into the soundbar front. */

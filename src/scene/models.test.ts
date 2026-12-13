@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { type BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { CATALOG } from '../editor';
 import { facingYaw, FEET_PER_METRE, parseModels } from './models';
@@ -7,7 +8,19 @@ function bytes(path: string): ArrayBuffer {
   const file = readFileSync(path);
   return file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
 }
-const files = { sofa: bytes('public/models/sofa.glb'), tv: bytes('public/models/tv.glb') };
+
+const files = {
+  sofa: bytes('public/models/sofa.glb'),
+  tv: bytes('public/models/tv.glb'),
+  ps5: bytes('public/models/ps5.glb'),
+};
+
+function bounds(geometry: BufferGeometry) {
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  if (!box) throw new Error('expected bounds');
+  return box;
+}
 
 describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.py)', () => {
   it('is one mesh with fabric coordinates', async () => {
@@ -18,9 +31,7 @@ describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.
 
   it('is the Catalog sofa size, to within an inch (a rounded edge is a hair inside its box)', async () => {
     const { sofa } = await parseModels(files);
-    sofa.computeBoundingBox();
-    const box = sofa.boundingBox;
-    if (!box) throw new Error('expected bounds');
+    const box = bounds(sofa);
     const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(
       (m) => m * FEET_PER_METRE,
     );
@@ -29,9 +40,7 @@ describe('the sofa model (public/models/sofa.glb, built by scripts/blender/sofa.
 
   it('stands on the floor in the middle of its footprint, so the Item position places it', async () => {
     const { sofa } = await parseModels(files);
-    sofa.computeBoundingBox();
-    const box = sofa.boundingBox;
-    if (!box) throw new Error('expected bounds');
+    const box = bounds(sofa);
     expect(box.min.y).toBeCloseTo(0, 2);
     expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
     expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
@@ -58,9 +67,7 @@ describe('the TV model (public/models/tv.glb, built by scripts/blender/tv.py)', 
 
   it('is the Catalog TV size, to within an inch', async () => {
     const { tv } = await parseModels(files);
-    tv.computeBoundingBox();
-    const box = tv.boundingBox;
-    if (!box) throw new Error('expected bounds');
+    const box = bounds(tv);
     const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(
       (m) => m * FEET_PER_METRE,
     );
@@ -69,9 +76,7 @@ describe('the TV model (public/models/tv.glb, built by scripts/blender/tv.py)', 
 
   it('stands on the floor in the middle of its footprint, so the Item position places it', async () => {
     const { tv } = await parseModels(files);
-    tv.computeBoundingBox();
-    const box = tv.boundingBox;
-    if (!box) throw new Error('expected bounds');
+    const box = bounds(tv);
     expect(box.min.y).toBeCloseTo(0, 2);
     expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
     expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
@@ -101,6 +106,31 @@ describe('the TV model (public/models/tv.glb, built by scripts/blender/tv.py)', 
         widthAtBack = Math.max(widthAtBack, Math.abs(position.getX(i)));
     }
     expect(widthAtFront).toBeGreaterThan(widthAtBack * 1.1);
+  });
+});
+
+describe('the PS5 model (public/models/ps5.glb, built by scripts/blender/ps5.py)', () => {
+  it('is one mesh with vertex colours, because its one material takes its colours from the model', async () => {
+    const { ps5 } = await parseModels(files);
+    expect(ps5.getAttribute('position').count).toBeGreaterThan(100);
+    expect(ps5.getAttribute('color')).toBeDefined();
+  });
+
+  it('is the Catalog PS5 size, to within an inch', async () => {
+    const { ps5 } = await parseModels(files);
+    const box = bounds(ps5);
+    const size = [box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z].map(
+      (m) => m * FEET_PER_METRE,
+    );
+    CATALOG.ps5.size.forEach((feet, i) => expect(size[i]).toBeCloseTo(feet, 1));
+  });
+
+  it('stands on the floor in the middle of its footprint, so the Item position places it', async () => {
+    const { ps5 } = await parseModels(files);
+    const box = bounds(ps5);
+    expect(box.min.y).toBeCloseTo(0, 2);
+    expect((box.min.x + box.max.x) / 2).toBeCloseTo(0, 2);
+    expect((box.min.z + box.max.z) / 2).toBeCloseTo(0, 2);
   });
 });
 

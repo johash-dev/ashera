@@ -21,9 +21,6 @@ export const LOOK = {
   /** The TV: full black, a black glossy screen inside a black edge (no glow). */
   tvScreen: '#050508',
   tvEdge: '#050508',
-  /** PS5: white side panels around a black core. */
-  ps5Side: '#c9cbd6',
-  ps5Core: '#08080c',
   /** Soundbar: near-black body, its front grille a shade lighter. */
   soundbarBody: '#0e0e13',
   soundbarGrille: '#30323f',

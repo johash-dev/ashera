@@ -9,7 +9,6 @@ import {
   monitorBoxes,
   mouseBoxes,
   pegboardBoxes,
-  ps5Boxes,
   rugBoxes,
   shelfBoxes,
   soundbarBoxes,
@@ -89,52 +88,6 @@ describe('standBoxes', () => {
       size: [8 - cabinetLength - slab, 1.5 - 2 * slab, 1],
     };
     for (const part of all()) expect(overlaps(part, shelf)).toBe(false);
-  });
-});
-
-describe('ps5Boxes', () => {
-  const PS5: Item = {
-    id: 'ps5',
-    type: 'ps5',
-    position: [-3, 2.6, -4],
-    size: [0.3, 1.2, 0.7],
-    facing: 'south',
-  };
-  const BOX = { position: PS5.position, size: PS5.size };
-
-  it('keeps every part within the Item box', () => {
-    const { core, sides, base, strip } = ps5Boxes(PS5);
-    for (const part of [core, ...sides, base, strip]) expect(within(part, BOX)).toBe(true);
-  });
-
-  it('puts the white side panels on its east and west faces around a black core, filling the Item width', () => {
-    const { core, sides } = ps5Boxes(PS5);
-    const [west, east] = [...sides].sort((p, q) => p.position[0] - q.position[0]);
-    if (!west || !east) throw new Error('expected two side panels');
-    expect(west.position[0] - west.size[0] / 2).toBeCloseTo(-3.15);
-    expect(east.position[0] + east.size[0] / 2).toBeCloseTo(-2.85);
-    expect(core.size[0] + west.size[0] + east.size[0]).toBeCloseTo(0.3);
-  });
-
-  it('stands the panels and core on a base plate that fills the footprint, reaching the full height', () => {
-    const { core, sides, base } = ps5Boxes(PS5);
-    expect(base.size[0]).toBeCloseTo(0.3);
-    expect(base.size[2]).toBeCloseTo(0.7);
-    expect(base.position[1] - base.size[1] / 2).toBeCloseTo(2);
-    for (const upright of [core, ...sides]) {
-      expect(upright.position[1] - upright.size[1] / 2).toBeCloseTo(base.position[1] + base.size[1] / 2);
-      expect(upright.position[1] + upright.size[1] / 2).toBeCloseTo(3.2);
-    }
-  });
-
-  it('runs a light strip down the front of the core, on the centre line, flush with the front (south)', () => {
-    const { core, strip } = ps5Boxes(PS5);
-    expect(strip.position[0]).toBeCloseTo(-3);
-    expect(strip.size[0]).toBeLessThan(core.size[0]);
-    expect(strip.size[1]).toBeGreaterThan(0.5);
-    expect(strip.position[2] + strip.size[2] / 2).toBeCloseTo(-4 + 0.35);
-    // In front of the core, not inside it, so their faces never overlap.
-    expect(strip.position[2] - strip.size[2] / 2).toBeCloseTo(core.position[2] + core.size[2] / 2);
   });
 });
 
