@@ -150,10 +150,11 @@ def export(collection):
     joined.materials.append(bpy.data.materials["ChairLeather"])
     for poly in joined.polygons:
         poly.use_smooth = True
-    # A (blank) UV layer: the other models all have texture coordinates, and without them the CI's
-    # software renderer (SwiftShader on Linux) stalls for seconds per frame.
+    # A blank UV layer, all one point so no vertex is split. Without UVs, or with every UV at glTF (0, 1),
+    # CI's software renderer (SwiftShader on Linux) drew no frame; at glTF (0, 0) it renders normally.
+    # Found by experiment (docs/log.md); why is not known. Blender (0, 1) exports as glTF (0, 0).
     layer = joined.uv_layers.new(name="UVMap")
-    layer.data.foreach_set("uv", [0.0] * (2 * len(layer.data)))  # all one point, so no vertex is split
+    layer.data.foreach_set("uv", [0.0, 1.0] * len(layer.data))
     final = bpy.data.objects.new("GamingChair", joined)
     bpy.context.scene.collection.objects.link(final)
     bpy.ops.object.select_all(action="DESELECT")
