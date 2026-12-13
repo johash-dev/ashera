@@ -38,3 +38,7 @@ The scene renders data; it never owns domain rules. When Phase 2 adds editor sta
 
 - Pure logic: unit tests on module functions.
 - Running app: `window.__ASHERA__` (dev only) exposes scene state for Playwright; `?view=` makes camera positions deterministic.
+
+## Hosting
+
+Static files on GitHub Pages at https://johash-dev.github.io/ashera/ ([ADR 0006](adr/0006-public-site-and-phones.md)). `.github/workflows/pages.yml` builds with `--base=/ashera/` on every push to `main` and publishes after `scripts/pages-check.mjs` confirms every script, style and model loads under that path. Asset URLs in code go through `import.meta.env.BASE_URL`, never a leading `/`.
