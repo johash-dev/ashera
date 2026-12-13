@@ -108,7 +108,7 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   'sofa-compact': {
     id: 'sofa-compact',
     name: 'Compact sofa',
-    size: [5.5, 2.5, 3], // agreed in the grill: low back, slim arms, typical 2–3 seater
+    size: [5.5, 2.5, 3], // agreed in the grill: low back, typical 2–3 seater (drawn armless, channel-tufted)
     placeholder: true,
   },
   'sofa-l-long': {
