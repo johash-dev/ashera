@@ -6,7 +6,6 @@ const clean = {
   addedLines: [],
   testsBefore: 10,
   testsAfter: 10,
-  labels: [],
 };
 
 describe('findViolations', () => {
@@ -28,7 +27,6 @@ describe('findViolations', () => {
   ])('fails %s', (_name, change) => {
     const pr = { ...clean, ...change };
     expect(findViolations(pr)).toHaveLength(1);
-    expect(findViolations({ ...pr, labels: ['gate-change'] })).toEqual([]);
   });
 
   it('ignores `.skip` outside test files', () => {

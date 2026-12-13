@@ -37,7 +37,7 @@ WebGL output differs between Windows and Linux, so baselines are **Linux-only**,
 
 ### Integrity check
 
-The first step of CI's `verify` job, `scripts/integrity-check.mjs`, fails a PR that adds `.only`/`.skip`/`.fixme`, has fewer test cases than its base, or touches a gate file (`verify`, Playwright/Vite/ESLint/TS config, workflows, Claude hooks or settings). Only the owner can allow it, by adding the `gate-change` label; git-guard stops the agent from adding it. See docs/adr/0004-owner-approval-model.md.
+The first step of CI's `verify` job, `scripts/integrity-check.mjs`, lists a PR's protected changes: added `.only`/`.skip`/`.fixme`, fewer test cases than its base, or a touched gate file (`verify`, Playwright/Vite/ESLint/TS config, workflows, Claude hooks or settings). It never fails; each one shows as a warning on the PR and goes on the owner's Approval card, whose "looks good" approves it (owner, 2026-12-13: no more `gate-change` label). See docs/adr/0004-owner-approval-model.md.
 
 ### Comparison tolerance
 

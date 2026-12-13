@@ -440,3 +440,9 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 
 - The box-built TV, PS5 and chair went with their geometry tests (a net drop of 11 test cases). Owner could not add the `gate-change` label, and asked to get `main` up to date.
 - Replaced them with checks on the real GLBs of the traits the sessions modelled: the TV's 48.4 in panel, two feet near its ends shaped as an upside-down V reaching about 4.5 in in front, panel held up on them; the PS5's white covers on both sides, black core, black stand under raised covers, glow at its back edge (so it faces north, which was only checked by eye before), the PS mark near the top of a cover; the chair being one mesh, its base about 0.7 m across and armrests on both sides.
+
+## [2026-12-13] chore | No more `gate-change` label: protected changes go on the Approval card
+
+- Owner: the label blocked every PR that touched a check (it held up the public-site PR), and they want as few clicks as possible. Agreed: drop the label, list the changes instead; keep "looks good" per slice.
+- `scripts/integrity-check.mjs` no longer fails; it lists protected changes (skipped/focused tests, fewer tests, touched gate files) as warnings on the PR. The ship skill puts them on the Approval card under "Protected changes". CI no longer re-runs on label changes. ADR 0004, CLAUDE.md and testing.md updated.
+- Left alone: git-guard still blocks the agent from adding a `gate-change` label (now unused), and the "looks good" merge guard; both are safety hooks on the agent's own actions, which the agent doesn't loosen.
