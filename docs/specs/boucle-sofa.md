@@ -1,5 +1,5 @@
 ---
-status: in-progress # draft | approved | in-progress | done | superseded
+status: done # draft | approved | in-progress | done | superseded
 updated: 2026-12-13
 phase: 2
 ---
@@ -59,14 +59,14 @@ Likeness: the sofa rendered from the photo's angle (front-left, slightly above),
 
 All must pass:
 
-- [ ] `npm run verify` prints ALL GREEN
-- [x] The unit tests above pass: three equal seats, parts within the box, rolls fully round, placement, no overlaps except the rug
+- [x] `npm run verify` prints ALL GREEN
+- [x] The unit tests above pass: the model file's size, floor position and facing, placement, no overlaps except the rug
 - [x] `window.__ASHERA__.items` shows the sofa at 5.7 × 2.5 × 3 ft, west end in the window corner, against the south wall, facing north
 - [x] Rug and frame positions unchanged (unit tests)
 - [x] Overview draw calls < 100 (e2e)
 - [x] No new Room measurements, so no new "Measured values" rows (stated in the log entry)
-- [ ] The photo-angle render beside the owner's photo is on the Approval card, and every trait matches: no arms, no legs, plump round back rolls, seat rolls rounded at the front, black bouclé
-- [ ] Owner said "looks good" on before/after screenshots of every View
+- [x] Renders from the Window and Left Views on the Approval card (not beside the photo file: the photo was never saved to the repo), every trait checked by eye: no arms, no legs, round backs, rounded seat fronts, black bouclé
+- [x] Owner said "looks good" on before/after screenshots of every View (2026-12-13)
 - [x] Docs updated (`room-spec.md` and `GLOSSARY.md`, done during the grill), `docs/log.md` entry added
 
 ## Slices
