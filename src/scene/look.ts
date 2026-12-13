@@ -63,6 +63,10 @@ export const LOOK = {
   accentAmber: '#ffa040',
   /** Neutral white (6500 K): the TV's backlight. */
   neutralWhite: '#f2f4ff',
+  /** Warm white (2700 K): the window lamp, and other warm lights. */
+  warmWhite: '#ffb46b',
+  /** The floor lamp's shade fabric when the lamp is off: off-white linen. */
+  lampShade: '#d9d3c6',
 } as const;
 
 /** Opacity of the floor-tile joints; faint on purpose. */
@@ -87,6 +91,9 @@ export const TV_BACKLIGHT_INTENSITY = 20;
 /** Brightness of the amber glow behind the monitor and round the pegboard: chosen for the look, not measured. */
 export const MONITOR_GLOW_INTENSITY = 2.5;
 export const PEGBOARD_HALO_INTENSITY = 2.5;
+/** Brightness of the amber glow behind the sofa and of the window lamp: chosen for the look, not measured. */
+export const SOFA_GLOW_INTENSITY = 30;
+export const WINDOW_LAMP_INTENSITY = 10;
 /** A faint cool light from behind the TV wall, so dark furniture catches a rim against the dark Slat panel. */
 export const RIM_LIGHT_COLOUR = '#a8b2ff';
 export const RIM_LIGHT_INTENSITY = 1.1;

@@ -1,4 +1,4 @@
-import { frontDirection, inches, type Item, itemBox, TV_LEG_HEIGHT } from '../editor';
+import { FLOOR_LAMP, frontDirection, inches, type Item, itemBox, TV_LEG_HEIGHT } from '../editor';
 import { type Fitting, floorBounds, type Room } from '../room';
 import {
   CEILING_LIGHT_INTENSITY,
@@ -8,7 +8,9 @@ import {
   TV_BACKLIGHT_INTENSITY,
   MONITOR_GLOW_INTENSITY,
   PEGBOARD_HALO_INTENSITY,
+  SOFA_GLOW_INTENSITY,
   TV_STAND_GLOW_INTENSITY,
+  WINDOW_LAMP_INTENSITY,
 } from './look';
 
 type Vec3 = readonly [number, number, number];
@@ -56,7 +58,15 @@ export interface StripLight extends LightBase {
   readonly halo?: number;
 }
 
-export type Light = PanelLight | RimLight | StripLight;
+/** A small round source inside a lamp shade: a point of light at `position`, with the shade glowing round it. */
+export interface LampLight extends LightBase {
+  readonly kind: 'lamp';
+  /** The drum shade's radius and height (feet), centred on `position`. */
+  readonly radius: number;
+  readonly height: number;
+}
+
+export type Light = PanelLight | RimLight | StripLight | LampLight;
 
 /** Every light in the Room: plain data the scene draws from. */
 export type LightRig = readonly Light[];
@@ -75,6 +85,13 @@ const GLOW_END_INSET = inches(4);
  */
 const GLOW_DROP = inches(0.5);
 const GLOW_SETBACK = inches(3);
+/**
+ * The sofa's strip sits this far in from the sofa's back and below its top (feet), and its glow leans this
+ * far (radians) from straight up towards the wall: chosen for the look, not measured.
+ */
+const SOFA_GLOW_SETBACK = inches(3);
+const SOFA_GLOW_DROP = inches(3);
+const SOFA_GLOW_LEAN = (25 * Math.PI) / 180;
 
 /** Where an Item is and which way it runs, for placing a light under, behind or on top of it. */
 export interface ItemFrame {
@@ -169,6 +186,37 @@ export function tvBacklight(tv: Item): StripLight {
   };
 }
 
+/**
+ * The sofa's back glow: an amber strip hidden inside the top of the sofa's back, near the wall, aimed up and
+ * into the wall behind it so only the wash on the wall and the frames shows. It runs along the sofa
+ * (all of its seats), whichever way it faces.
+ */
+export function sofaGlow(sofa: Item): StripLight {
+  const { centre, along, toBack, width, height, depth } = itemFrame(sofa);
+  const back = depth / 2 - SOFA_GLOW_SETBACK;
+  return {
+    id: 'sofa-glow',
+    label: 'Sofa glow',
+    kind: 'strip',
+    position: [
+      centre[0] + toBack[0] * back,
+      centre[1] + height / 2 - SOFA_GLOW_DROP,
+      centre[2] + toBack[2] * back,
+    ],
+    length: width - 2 * GLOW_END_INSET,
+    along,
+    facing: [
+      toBack[0] * Math.sin(SOFA_GLOW_LEAN),
+      Math.cos(SOFA_GLOW_LEAN),
+      toBack[2] * Math.sin(SOFA_GLOW_LEAN),
+    ],
+    colour: LOOK.accentAmber,
+    intensity: SOFA_GLOW_INTENSITY,
+    maxIntensity: SOFA_GLOW_INTENSITY,
+    on: true,
+  };
+}
+
 /** A back-glow strip sits this far in front of the wall, inside its holder (the pegboard's board is only 0.058 ft thick; ft): chosen for the look, not measured. */
 const BACK_GLOW_SETBACK = 0.025;
 /** The back-glow's light reaches this far past the holder's edges (ft): chosen for the look, not measured. */
@@ -194,6 +242,26 @@ function backGlow(holder: Item, id: string, label: string, intensity: number): S
     colour: LOOK.accentAmber,
     intensity,
     maxIntensity: intensity,
+    on: true,
+  };
+}
+
+/**
+ * The window lamp: a warm white point of light inside the drum shade at the top of the floor lamp, which
+ * glows round it. Placed from the lamp Item.
+ */
+export function windowLamp(lamp: Item): LampLight {
+  const { centre, height } = itemFrame(lamp);
+  return {
+    id: 'window-lamp',
+    label: 'Window lamp',
+    kind: 'lamp',
+    position: [centre[0], centre[1] + height / 2 - FLOOR_LAMP.shadeHeight / 2, centre[2]],
+    radius: lamp.size[0] / 2,
+    height: FLOOR_LAMP.shadeHeight,
+    colour: LOOK.warmWhite,
+    intensity: WINDOW_LAMP_INTENSITY,
+    maxIntensity: WINDOW_LAMP_INTENSITY,
     on: true,
   };
 }
@@ -224,7 +292,7 @@ function panelLight(room: Room, fitting: Fitting): PanelLight {
   };
 }
 
-/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, and the desk wall's monitor glow and pegboard halo. */
+/** The look's lights: one panel per ceiling light Fitting, the rim light behind the TV wall, the TV stand's glow, the TV's backlight, the desk wall's monitor glow and pegboard halo, the sofa's glow and the window lamp. */
 export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const panels = room.fittings
     .filter((fitting) => fitting.kind === 'ceiling-light')
@@ -242,6 +310,8 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
   const tv = items.find((item) => item.type === 'tv-55');
   const monitor = items.find((item) => item.type === 'monitor');
   const pegboard = items.find((item) => item.type === 'pegboard');
+  const sofa = items.find((item) => item.type === 'sofa');
+  const lamp = items.find((item) => item.type === 'floor-lamp');
   return [
     ...panels,
     rim,
@@ -249,6 +319,8 @@ export function defaultLightRig(room: Room, items: readonly Item[]): LightRig {
     ...(tv ? [tvBacklight(tv)] : []),
     ...(monitor ? [monitorGlow(monitor)] : []),
     ...(pegboard ? [pegboardHalo(pegboard)] : []),
+    ...(sofa ? [sofaGlow(sofa)] : []),
+    ...(lamp ? [windowLamp(lamp)] : []),
   ];
 }
 

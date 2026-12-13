@@ -18,6 +18,7 @@ describe('starterArrangement', () => {
       'mouse',
       'gaming-chair',
       'sofa',
+      'floor-lamp',
       'rug',
       'pegboard',
       'headphones',

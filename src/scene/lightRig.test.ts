@@ -12,6 +12,8 @@ import {
   lightRows,
   monitorGlow,
   pegboardHalo,
+  sofaGlow,
+  windowLamp,
   type StripLight,
   tvBacklight,
   tvStandGlow,
@@ -19,6 +21,9 @@ import {
 } from './lightRig';
 
 const items = starterArrangement(room);
+const sofa = items.find((item) => item.type === 'sofa');
+const lamp = items.find((item) => item.type === 'floor-lamp');
+if (!sofa || !lamp) throw new Error('the starter arrangement has no sofa or floor lamp');
 const stand = items.find((item) => item.type === 'tv-stand');
 if (!stand) throw new Error('the starter arrangement has no TV stand');
 const tv = items.find((item) => item.type === 'tv-55');
@@ -274,6 +279,8 @@ describe('lightRows and lightRowChange', () => {
       { id: 'tv-backlight', label: 'TV backlight', on: true, level: 1 },
       { id: 'monitor-glow', label: 'Monitor glow', on: true, level: 1 },
       { id: 'pegboard-halo', label: 'Pegboard halo', on: true, level: 1 },
+      { id: 'sofa-glow', label: 'Sofa glow', on: true, level: 1 },
+      { id: 'window-lamp', label: 'Window lamp', on: true, level: 1 },
     ]);
     const dimmed = lightRows(
       rig.map((l) => (l.id === 'tv-stand-glow' ? { ...l, intensity: l.maxIntensity / 2 } : l)),
@@ -287,5 +294,67 @@ describe('lightRows and lightRowChange', () => {
     expect(lightRowChange(glow, { level: 0.5 })).toEqual({ intensity: glow.maxIntensity / 2 });
     expect(lightRowChange(glow, { on: true, level: 2 })).toEqual({ on: true, intensity: glow.maxIntensity });
     expect(lightRowChange(glow, {})).toEqual({});
+  });
+});
+
+describe('sofaGlow', () => {
+  const glow = sofaGlow(sofa);
+
+  it('is an amber strip hidden at the top of the sofa back, facing the south wall and up', () => {
+    expect(glow).toMatchObject({
+      id: 'sofa-glow',
+      label: 'Sofa glow',
+      kind: 'strip',
+      colour: LOOK.accentAmber,
+    });
+    const frame = itemFrame(sofa);
+    const [x, y, z] = glow.position;
+    expect(y).toBeLessThan(sofa.position[1] + sofa.size[1] / 2);
+    expect(y).toBeGreaterThan(sofa.position[1]);
+    expect(z).toBeGreaterThan(sofa.position[2]);
+    expect(z).toBeLessThan(sofa.position[2] + sofa.size[2] / 2);
+    expect(Math.abs(x - sofa.position[0])).toBeLessThan(sofa.size[0] / 2);
+    expect(glow.facing[2]).toBeGreaterThan(0.3); // towards the south wall, which the sofa backs onto
+    expect(glow.facing[1]).toBeGreaterThan(0);
+    expect(glow.along).toEqual(frame.along);
+  });
+
+  it('runs along the whole sofa, following its Catalog length, and stays inside the Room', () => {
+    expect(glow.length).toBeLessThan(sofa.size[0]);
+    expect(glow.length).toBeGreaterThan(sofa.size[0] * 0.8);
+    const { minX, maxX } = floorBounds(room);
+    expect(glow.position[0] - glow.length / 2).toBeGreaterThan(minX);
+    expect(glow.position[0] + glow.length / 2).toBeLessThan(maxX);
+    expect(sofaGlow({ ...sofa, size: [9, sofa.size[1], sofa.size[2]] }).length).toBeGreaterThan(glow.length);
+  });
+
+  it('moves with the sofa', () => {
+    const moved = sofaGlow({ ...sofa, position: [sofa.position[0] + 1, sofa.position[1], sofa.position[2]] });
+    expect(moved.position[0]).toBeCloseTo(glow.position[0] + 1);
+  });
+});
+
+describe('windowLamp', () => {
+  const light = windowLamp(lamp);
+
+  it('is a warm white lamp inside the shade at the top of the floor lamp', () => {
+    expect(light).toMatchObject({
+      id: 'window-lamp',
+      label: 'Window lamp',
+      kind: 'lamp',
+      colour: LOOK.warmWhite,
+    });
+    expect(LOOK.warmWhite).toBe('#ffb46b');
+    const top = lamp.position[1] + lamp.size[1] / 2;
+    expect(light.position[1]).toBeLessThan(top);
+    expect(light.position[1] - light.height / 2).toBeGreaterThan(top - 2 * light.height);
+    expect(light.position[0]).toBeCloseTo(lamp.position[0]);
+    expect(light.position[2]).toBeCloseTo(lamp.position[2]);
+    expect(light.radius).toBeLessThanOrEqual(lamp.size[0] / 2);
+  });
+
+  it('moves with the lamp', () => {
+    const [x, y, z] = lamp.position;
+    expect(windowLamp({ ...lamp, position: [x + 1, y, z] }).position[0]).toBeCloseTo(light.position[0] + 1);
   });
 });

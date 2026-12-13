@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type Item, TV_STAND } from '../editor';
 import {
   deskBoxes,
+  floorLampBoxes,
   frameBoxes,
   headphonesBoxes,
   keyboardBoxes,
@@ -614,5 +615,31 @@ describe('frameBoxes', () => {
     const { art, line } = frameBoxes(FRAME);
     expect(line.size[2]).toBeLessThan(0.05);
     expect(line.size[0]).toBeLessThan(art.size[0]);
+  });
+});
+
+describe('floorLampBoxes', () => {
+  const LAMP: Item = {
+    id: 'floor-lamp',
+    type: 'floor-lamp',
+    position: [-4, 2.5, 1],
+    size: [1, 5, 1],
+    facing: 'east',
+  };
+  const { base, pole } = floorLampBoxes(LAMP);
+
+  it('keeps the base and pole within the Item box, the base on the floor', () => {
+    const box = { position: LAMP.position, size: LAMP.size };
+    expect(within(base, box)).toBe(true);
+    expect(within(pole, box)).toBe(true);
+    expect(base.position[1] - base.size[1] / 2).toBeCloseTo(0);
+  });
+
+  it('stands a thin pole on the base, up to where the shade begins', () => {
+    expect(pole.size[0]).toBeLessThan(base.size[0] / 4);
+    expect(pole.position[1] - pole.size[1] / 2).toBeCloseTo(base.size[1]);
+    expect(pole.position[1] + pole.size[1] / 2).toBeLessThan(5);
+    expect(pole.position[0]).toBeCloseTo(-4);
+    expect(pole.position[2]).toBeCloseTo(1);
   });
 });

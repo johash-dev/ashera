@@ -59,6 +59,7 @@ test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV 
     'mouse',
     'gaming-chair',
     'sofa',
+    'floor-lamp',
     'rug',
     'pegboard',
     'headphones',
@@ -394,5 +395,48 @@ for (const { id, label } of VIEWS) {
     await openView(page, id);
     await expect.poll(() => page.evaluate(() => window.__ASHERA__?.drawCalls)).toBeGreaterThan(0);
     expect(await page.evaluate(() => window.__ASHERA__?.drawCalls)).toBeLessThan(100);
+  });
+}
+
+test('the sofa glow is amber and the window lamp warm white, both on', async ({ page }) => {
+  await openView(page, 'left');
+  const [sofa, lamp] = await page.evaluate(() => [
+    window.__ASHERA__?.lights.find((light) => light.id === 'sofa-glow'),
+    window.__ASHERA__?.lights.find((light) => light.id === 'window-lamp'),
+  ]);
+  expect(sofa).toMatchObject({ kind: 'strip', colour: '#ffa040', on: true });
+  expect(lamp).toMatchObject({ kind: 'lamp', colour: '#ffb46b', on: true });
+  expect(sofa?.intensity).toBeGreaterThan(0);
+  expect(lamp?.intensity).toBeGreaterThan(0);
+});
+
+for (const { id, label, view } of [
+  { id: 'sofa-glow', label: 'Sofa glow', view: 'left' },
+  { id: 'window-lamp', label: 'Window lamp', view: 'window' },
+] as const) {
+  test(`the Lights panel switches the ${label}, changing the picture`, async ({ page }) => {
+    const errors = await openView(page, view);
+    const canvas = page.getByTestId('scene-canvas');
+    await page.getByRole('button', { name: 'Lights' }).click();
+    const lightSwitch = page.getByRole('switch', { name: label });
+    await expect(lightSwitch).toBeChecked();
+    // The panel overlaps the picture, so drop focus and hover first: their styling would otherwise differ.
+    const shoot = async () => {
+      await page.mouse.move(0, 0);
+      await page.evaluate(() => {
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+      return canvas.screenshot();
+    };
+    await page.waitForTimeout(500); // let the first frames settle
+    const lit = await shoot();
+    await lightSwitch.uncheck();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(false);
+    expect(
+      await page.evaluate((lightId) => window.__ASHERA__?.lights.find((l) => l.id === lightId)?.on, id),
+    ).toBe(false);
+    await lightSwitch.check();
+    await expect.poll(async () => (await shoot()).equals(lit)).toBe(true);
+    expect(errors).toEqual([]);
   });
 }

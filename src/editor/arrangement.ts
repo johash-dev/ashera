@@ -1,5 +1,6 @@
 import { type Room } from '../room';
 import { deskItems } from './desk';
+import { lampItems } from './lamp';
 import { type Item } from './items';
 import { rugItems } from './rug';
 import { sofaItems } from './sofa';
@@ -12,6 +13,7 @@ export function starterArrangement(room: Room): Item[] {
     ...tvWallItems(room),
     ...deskItems(room),
     ...sofaItems(room),
+    ...lampItems(room),
     ...rugItems(room),
     ...wallDecorItems(room),
   ];

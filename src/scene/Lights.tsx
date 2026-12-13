@@ -1,8 +1,8 @@
 import { Environment, Lightformer } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
-import { CanvasTexture, Color, Matrix4, Quaternion, Vector3 } from 'three';
+import { CanvasTexture, Color, DoubleSide, Matrix4, Quaternion, Vector3 } from 'three';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
-import { ENVIRONMENT_INTENSITY } from './look';
+import { ENVIRONMENT_INTENSITY, LOOK } from './look';
 import { type Light, lightIntensity, dimLevel, type StripLight } from './lightRig';
 
 /** Soft area lights need their lookup tables loaded once. */
@@ -119,6 +119,51 @@ function StripFor({ light }: { light: StripLight }) {
   );
 }
 
+/**
+ * How strongly the shade's fabric glows from inside at 100 %, and how much stronger its lower rim glows:
+ * chosen for the look, not measured.
+ */
+const SHADE_GLOW = 0.55;
+const SHADE_RIM_GLOW = 1.1;
+/** The brighter band along the shade's lower edge, as a share of the shade's height. */
+const SHADE_RIM_SHARE = 0.15;
+
+/**
+ * A lamp: one point light inside the drum shade (no shadows), and the shade itself, off-white linen that
+ * glows warm from inside, a little brighter at its lower rim, in step with the light's on/dim state.
+ */
+function LampFor({ light }: { light: Extract<Light, { kind: 'lamp' }> }) {
+  const level = light.on ? dimLevel(light) : 0;
+  const glow = new Color(light.colour).multiplyScalar(level * SHADE_GLOW);
+  const rimColour = new Color(light.colour).multiplyScalar(level * SHADE_RIM_GLOW);
+  const rimHeight = light.height * SHADE_RIM_SHARE;
+  return (
+    <group position={[...light.position]}>
+      <pointLight color={light.colour} intensity={lightIntensity(light)} />
+      <mesh>
+        <cylinderGeometry args={[light.radius, light.radius, light.height, 32, 1, true]} />
+        <meshStandardMaterial
+          color={LOOK.lampShade}
+          emissive={glow}
+          roughness={1}
+          side={DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh position={[0, -(light.height - rimHeight) / 2, 0]}>
+        <cylinderGeometry args={[light.radius * 1.002, light.radius * 1.002, rimHeight, 32, 1, true]} />
+        <meshStandardMaterial
+          color={LOOK.lampShade}
+          emissive={rimColour}
+          roughness={1}
+          side={DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 function LightFor({ light }: { light: Light }) {
   const intensity = lightIntensity(light);
   if (light.kind === 'panel') {
@@ -135,6 +180,7 @@ function LightFor({ light }: { light: Light }) {
     );
   }
   if (light.kind === 'strip') return <StripFor light={light} />;
+  if (light.kind === 'lamp') return <LampFor light={light} />;
   return <directionalLight position={[...light.position]} color={light.colour} intensity={intensity} />;
 }
 
