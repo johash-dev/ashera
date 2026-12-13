@@ -58,7 +58,6 @@ test('the TV stand is drawn at its real size, hung on the TV wall, the 55″ TV 
     'keyboard',
     'mouse',
     'gaming-chair',
-    'sofa-compact',
     'rug',
     'pegboard',
     'headphones',
@@ -130,20 +129,15 @@ const framesOnPage = (page: Page) =>
       .map(({ size, position, facing }) => ({ size, position, facing })),
   );
 
-test('three frames hang on the south wall above the sofa, in the same spot with either sofa', async ({
-  page,
-}) => {
+test('three frames hang on the south wall', async ({ page }) => {
   await openView(page, 'overview');
-  const compact = await framesOnPage(page);
-  // 1 × 1½ ft × 1 in, bottom edge 4 ft up, backs on the south wall (z = 4.5), centred on the sofa (x = -2.25).
-  expect(compact).toHaveLength(3);
-  expect(compact?.[1]?.position[0]).toBeCloseTo(-2.25);
-  expect(compact?.[1]?.position[1]).toBeCloseTo(4.75);
-  expect(compact?.[1]?.position[2]).toBeCloseTo(4.5 - 1 / 24);
-  expect(compact?.[0]?.facing).toBe('north');
-  await page.goto('/?view=overview&sofa=l');
-  await page.waitForFunction(() => window.__ASHERA__?.ready === true);
-  expect(await framesOnPage(page)).toEqual(compact);
+  const frames = await framesOnPage(page);
+  // 1 × 1½ ft × 1 in, bottom edge 4 ft up, backs on the south wall (z = 4.5), centred 2¾ ft east of the window wall (x = -2.25).
+  expect(frames).toHaveLength(3);
+  expect(frames?.[1]?.position[0]).toBeCloseTo(-2.25);
+  expect(frames?.[1]?.position[1]).toBeCloseTo(4.75);
+  expect(frames?.[1]?.position[2]).toBeCloseTo(4.5 - 1 / 24);
+  expect(frames?.[0]?.facing).toBe('north');
 });
 
 const tvWidth = (page: Page) =>
@@ -171,34 +165,6 @@ test('?tv=65 loads the 65″ TV', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.__ASHERA__?.tvSize)).toBe(65);
   await expect(page.getByTestId('tv-size')).toHaveText('TV 65″');
   expect(await tvWidth(page)).toBeCloseTo(57 / 12);
-});
-
-const sofaTypes = (page: Page) =>
-  page.evaluate(() =>
-    window.__ASHERA__?.items.map((item) => item.type).filter((type) => type.startsWith('sofa')),
-  );
-
-test('the Header sofa button switches between the compact sofa and the L-shaped sofa', async ({ page }) => {
-  const errors = await openView(page, 'overview');
-  const button = page.getByTestId('sofa-choice');
-  await expect(button).toHaveText('Sofa: compact');
-  expect(await sofaTypes(page)).toEqual(['sofa-compact']);
-  await button.click();
-  await expect(button).toHaveText('Sofa: L-shaped');
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.sofa)).toBe('l');
-  expect(await sofaTypes(page)).toEqual(['sofa-l-long', 'sofa-l-short']);
-  await button.click();
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.sofa)).toBe('compact');
-  expect(await sofaTypes(page)).toEqual(['sofa-compact']);
-  expect(errors).toEqual([]);
-});
-
-test('?sofa=l loads the L-shaped sofa', async ({ page }) => {
-  await page.goto('/?view=overview&sofa=l');
-  await page.waitForFunction(() => window.__ASHERA__?.ready === true);
-  await expect.poll(() => page.evaluate(() => window.__ASHERA__?.sofa)).toBe('l');
-  await expect(page.getByTestId('sofa-choice')).toHaveText('Sofa: L-shaped');
-  expect(await sofaTypes(page)).toEqual(['sofa-l-long', 'sofa-l-short']);
 });
 
 const VIEWS = [
@@ -298,13 +264,6 @@ test('overview with the 65″ TV matches baseline @visual', async ({ page }) => 
   await page.waitForFunction(() => window.__ASHERA__?.ready === true);
   await page.waitForTimeout(500); // let the first frames settle
   await expect(page).toHaveScreenshot('overview-tv65.png');
-});
-
-test('overview with the L-shaped sofa matches baseline @visual', async ({ page }) => {
-  await page.goto('/?view=overview&sofa=l');
-  await page.waitForFunction(() => window.__ASHERA__?.ready === true);
-  await page.waitForTimeout(500); // let the first frames settle
-  await expect(page).toHaveScreenshot('overview-sofa-l.png');
 });
 
 test('switching the ceiling light off and on changes the picture', async ({ page }) => {

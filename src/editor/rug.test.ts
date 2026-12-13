@@ -42,9 +42,9 @@ describe('rugItems: the rug', () => {
     expect(edges().east).toBeCloseTo(position[0] - size[0] / 2);
   });
 
-  it('is centred north–south between the TV stand’s front and the compact sofa’s front', () => {
-    const sofaFront = floorBounds(ASHERS_ROOM).maxZ - CATALOG['sofa-compact'].size[2];
-    expect((edges().north + edges().south) / 2).toBeCloseTo((tvStandFront(ASHERS_ROOM) + sofaFront) / 2);
+  it('is centred north–south between the TV stand’s front and a line 3 ft off the south wall', () => {
+    const southLine = floorBounds(ASHERS_ROOM).maxZ - 3;
+    expect((edges().north + edges().south) / 2).toBeCloseTo((tvStandFront(ASHERS_ROOM) + southLine) / 2);
   });
 
   it('stays inside the Room and out of the Door swing', () => {
