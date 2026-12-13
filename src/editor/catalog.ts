@@ -57,7 +57,7 @@ export const CATALOG: Readonly<Record<ItemTypeId, ItemType>> = {
   ps5: {
     id: 'ps5',
     name: 'PS5',
-    size: [inches(3.8), inches(14.1), inches(8.5)], // PS5 slim, standing upright
+    size: [inches(4.1), inches(15.35), inches(10.2)], // PS5 original disc edition on its stand: 104 × 390 × 260 mm
     placeholder: true,
   },
   soundbar: {

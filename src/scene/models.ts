@@ -12,6 +12,8 @@ export const FEET_PER_METRE = 1 / 0.3048;
 export interface Models {
   readonly sofa: BufferGeometry;
   readonly tv: BufferGeometry;
+  /** Coloured by vertex colours (white covers, black core, violet glow): its material needs `vertexColors`. */
+  readonly ps5: BufferGeometry;
 }
 
 /** The yaw that turns a north-facing model to face the given way (positive turns north towards west). */
@@ -30,6 +32,7 @@ export function facingYaw(facing: Facing): number {
 
 export const SOFA_MODEL_URL = `${import.meta.env.BASE_URL}models/sofa.glb`;
 export const TV_MODEL_URL = `${import.meta.env.BASE_URL}models/tv.glb`;
+export const PS5_MODEL_URL = `${import.meta.env.BASE_URL}models/ps5.glb`;
 
 /** The single mesh's geometry inside a GLB file's bytes. */
 async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
@@ -45,9 +48,13 @@ async function parseGeometry(buffer: ArrayBuffer): Promise<BufferGeometry> {
 }
 
 /** Parses the model files' bytes. */
-export async function parseModels(files: { sofa: ArrayBuffer; tv: ArrayBuffer }): Promise<Models> {
-  const [sofa, tv] = await Promise.all([parseGeometry(files.sofa), parseGeometry(files.tv)]);
-  return { sofa, tv };
+export async function parseModels(files: Record<keyof Models, ArrayBuffer>): Promise<Models> {
+  const [sofa, tv, ps5] = await Promise.all([
+    parseGeometry(files.sofa),
+    parseGeometry(files.tv),
+    parseGeometry(files.ps5),
+  ]);
+  return { sofa, tv, ps5 };
 }
 
 async function fetchBytes(url: string): Promise<ArrayBuffer> {
@@ -58,6 +65,10 @@ async function fetchBytes(url: string): Promise<ArrayBuffer> {
 
 /** Fetches and parses every model. Fails loudly: a missing file is a broken build, not an empty room. */
 export async function loadModels(): Promise<Models> {
-  const [sofa, tv] = await Promise.all([fetchBytes(SOFA_MODEL_URL), fetchBytes(TV_MODEL_URL)]);
-  return parseModels({ sofa, tv });
+  const [sofa, tv, ps5] = await Promise.all([
+    fetchBytes(SOFA_MODEL_URL),
+    fetchBytes(TV_MODEL_URL),
+    fetchBytes(PS5_MODEL_URL),
+  ]);
+  return parseModels({ sofa, tv, ps5 });
 }

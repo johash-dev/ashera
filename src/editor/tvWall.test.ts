@@ -52,8 +52,8 @@ describe('tvWallItems: the TV', () => {
 });
 
 describe('tvWallItems: the PS5 and the soundbar', () => {
-  it('uses the Catalog sizes: PS5 3.8 × 14.1 × 8.5 in upright, soundbar 2.5 ft × 2.6 in × 4 in', () => {
-    expect(find('ps5').size.map(round)).toEqual([0.3167, 1.175, 0.7083]);
+  it('uses the Catalog sizes: PS5 4.1 × 15.35 × 10.2 in upright (original disc edition), soundbar 2.5 ft × 2.6 in × 4 in', () => {
+    expect(find('ps5').size.map(round)).toEqual([0.3417, 1.2792, 0.85]);
     expect(find('soundbar').size.map(round)).toEqual([2.5, 0.2167, 0.3333]);
   });
 

@@ -411,3 +411,12 @@ Recent entries: `grep "^## \[" docs/log.md | tail -5`
 - TV set back 1.2 in from the stand's back (was 3 in) so its feet stay on the stand. Soundbar, PS5 and stand unmoved.
 - Model test parses the real GLB: size equals the Catalog size, stands on the floor centred, screen faces north.
 - Not done: screen and frame share one material in the app, so in the dark room the glossy screen and matte frame read the same. Visual baselines need the `update-snapshots` workflow (the picture changed); local visual comparisons are skipped.
+
+## [2026-12-13] feature | Real PS5, modelled in Blender
+
+- Owner asked to replace the box PS5 with a real one, built in Blender like the sofa. No photo of the owner's own console; the owner pointed at a Sketchfab PS5 page and said "capture from this". Looked at it only (three screenshots in the browser pane, nothing downloaded) and the owner confirmed the traits in plain words: original disc edition, upright on a small black oval stand, two white curved covers swelling from their rims, black core with a violet glow at the back edge, a thin disc slot low on the front edge, a PlayStation mark near the top of one cover.
+- Size: the Catalog PS5 changes from the slim's 3.8 × 14.1 × 8.5 in to the original's 4.1 × 15.35 × 10.2 in (104 × 390 × 260 mm, stand included). It still fits the TV stand's open shelf with 0.65 in to spare under the top slab (the TV wall unit test checks this).
+- `scripts/blender/ps5.py` builds it (covers from a rounded-rectangle grid with the swell, solidified; core; stand; slot; "PS" letters) and writes `public/models/ps5.glb` (about 300 KB, one mesh, metres, on the floor, facing north). Run through the Blender MCP.
+- One mesh, one material, but three colours, so the colours live in the model as vertex colours and the app's PS5 material just turns `vertexColors` on (ADR 0005 said "material is made in the app"; this is the same idea, the model carries only plain colours). `Items` now draws the sofa and the PS5 through one `ModelMesh`. The code-built `ps5Boxes` and its test, and the `ps5Side`/`ps5Core` look colours, are removed.
+- Unit test parses the real GLB: vertex colours present, size equals the Catalog PS5 within an inch, stands on the floor centred.
+- Not done: no View shows the PS5 well (it sits in the shelf behind the chair), so the owner's check was a temporary close-up camera, not committed. The logo is the letters "PS" in Blender's default font, not the real mark. Not tested: the model's facing (front towards +z when the Item faces south) beyond looking at the render.
